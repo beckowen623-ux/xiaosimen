@@ -637,8 +637,37 @@ const stagePref = progress => Object.hasOwn(STAGE_MAP, progress.stage) ? progres
 const state = {
   stage: stagePref(loadProgress()), mode: 'all', queue: [], idx: 0, streakCorrect: 0,
   keyword: '', searchSubject: '', clearPending: new Set(), clearTotal: 0, navOpen: false,
-  drillSubject: '', session: new Map(), keys: null,
+  x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
 };
+const HOME_RETURN_KEY = 'x4m_home_return_v1';
+let savedHomeReturn = null;
+function isOnHomeView() {
+  return !document.body.classList.contains('practice') && !!view.querySelector('.home-tabs');
+}
+function rememberHomePosition() {
+  if (!isOnHomeView()) return;
+  savedHomeReturn = { tab: state.homeTab || 'x4m', y: Math.max(0, Math.round(window.scrollY || 0)) };
+  try { sessionStorage.setItem(HOME_RETURN_KEY, JSON.stringify(savedHomeReturn)); } catch {}
+}
+function readStoredHomeReturn() {
+  try {
+    const raw = sessionStorage.getItem(HOME_RETURN_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(HOME_RETURN_KEY);
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.y === 'number') return parsed;
+  } catch {}
+  return null;
+}
+function restoreHomeScroll(y) {
+  if (!(y > 0)) return;
+  requestAnimationFrame(() => {
+    window.scrollTo(0, y);
+    setTimeout(() => {
+      if (isOnHomeView() && Math.abs((window.scrollY || 0) - y) > 40) window.scrollTo(0, y);
+    }, 60);
+  });
+}
 const MODE_LABEL = {
   all: '按学期练习', random: '随机练习', random20: '今日新题', unfinished: '只做未做题',
   wrong: '错题本', due: '到期复习', favorite: '收藏题', clearWrong: '错题订正',
@@ -731,10 +760,13 @@ function hasQuestionHistory(progress, q) {
   return hasAnswered(record) || !!record?.revealed;
 }
 
-function availableQueue(progress) {
+function availableQueue(progress, subjectFilter = state.x4mSubject) {
   if (!banks) return [];
   const fullAccess = hasFullAccess();
-  const queue = buildQueue(state.stage, banks, progress, fullAccess);
+  let queue = buildQueue(state.stage, banks, progress, fullAccess);
+  if (subjectFilter && subjectFilter !== 'all') {
+    queue = queue.filter(q => q.subject === subjectFilter);
+  }
   return fullAccess ? queue : queue.filter(isTrialQuestion);
 }
 
@@ -744,6 +776,13 @@ function accountingRecommendation() {
 
 view.addEventListener('click', event => {
   if (event.target.closest('[data-cross-bank]')) trackVisit('cross_click');
+  const subLink = event.target.closest('a[href]');
+  if (subLink) {
+    const href = subLink.getAttribute('href') || '';
+    if (href.startsWith('./') && !href.startsWith('./#') && subLink.target !== '_blank') {
+      rememberHomePosition();
+    }
+  }
 });
 
 // 自己人不计数：用 ?me=1 打开一次，这台设备以后的访问都不统计（?me=0 取消）
@@ -1323,28 +1362,28 @@ function subjectProgressHTML(progress) {
   if (!banks) {
     return `
     <section class="card subject-card" aria-labelledby="subjectTitle">
-      <div class="section-heading"><h2 id="subjectTitle">四科进度</h2><span class="muted">道法 · 历史 · 地理 · 生物 2,453 道</span></div>
+      <div class="section-heading"><h2 id="subjectTitle">按科直接刷 · 进度</h2><span class="muted">道法 · 历史 · 地理 · 生物 2,453 道</span></div>
       <p class="muted" style="padding:10px 0 4px">题库后台就绪中，点击上方任意按钮可直接开练…</p>
     </section>`;
   }
   const weak = (bankQuestions && bankQuestions.length) ? weakChapters(bankQuestions, progress) : [];
   return `
     <section class="card subject-card" aria-labelledby="subjectTitle">
-      <div class="section-heading"><h2 id="subjectTitle">四科进度</h2><span class="muted">选择题 ${fmt.format((bankQuestions || []).length)} 道${(subjectiveQuestions || []).length ? ` · 主观/填空 ${fmt.format(subjectiveQuestions.length)} 道` : ''}</span></div>
+      <div class="section-heading"><h2 id="subjectTitle">按科直接刷 · 进度</h2><span class="muted">点任意一科直接开刷 · 选择题 ${fmt.format((bankQuestions || []).length)} 道</span></div>
       <div class="subject-grid">
       ${SUBJECT_ORDER.map(key => {
         const items = banks?.[key]?.questions || [];
         const answered = items.map(q => qProgress(progress, q.id)).filter(hasAnswered);
         const acc = answered.length ? Math.round(answered.filter(r => r.correct).length / answered.length * 100) + '%' : '—';
-        return `<article class="subject-entry tone-${key}">
-          <div class="subject-heading"><span class="tile-icon">${icon(SUBJECT_ICON[key])}</span><div><h3>${SUBJECTS[key].label}</h3><p>${EXAM_STAGE[key] === '8-down' ? '初二会考' : '初三中考'}</p></div></div>
+        return `<button type="button" class="subject-entry subject-entry-btn tone-${key}" data-x4m-quick="${key}">
+          <div class="subject-heading"><span class="tile-icon">${icon(SUBJECT_ICON[key])}</span><div><h3>${SUBJECTS[key].label}</h3><p>${EXAM_STAGE[key] === '8-down' ? '初二会考' : '初三中考'}</p></div><span class="subject-go-pill">去刷题 ›</span></div>
           ${meter(answered.length, items.length, SUBJECTS[key].label + '练习进度')}
           <div class="subject-stats"><span>已做 ${answered.length} / ${items.length}</span><span>正确率 ${acc}</span></div>
-        </article>`;
+        </button>`;
       }).join('')}
       </div>
-      ${weak.length ? `<details class="weak-chapters"><summary>薄弱章节（${weak.length}）</summary>
-        <ul>${weak.map(w => `<li><span>${esc(w.subjectLabel)} · ${esc(w.chapter)}</span><strong>${Math.round(w.correct / w.attempted * 100)}%</strong></li>`).join('')}</ul>
+      ${weak.length ? `<details class="weak-chapters"><summary>薄弱章节（${weak.length} · 点章节直接补练）</summary>
+        <ul>${weak.map(w => `<li><button type="button" class="weak-chapter-btn" data-x4m-weak-subject="${esc(w.subject)}" data-x4m-weak-chapter="${esc(w.chapter)}"><span>${esc(w.subjectLabel)} · ${esc(w.chapter)}</span><strong>${Math.round(w.correct / w.attempted * 100)}% · 去补练 ›</strong></button></li>`).join('')}</ul>
       </details>` : ''}
     </section>`;
 }
@@ -2234,18 +2273,34 @@ function subjectSectionsHTML() {
   </section>`;
 }
 function x4mGroupHTML(queue, progress) {
+  const activeSubs = activeSubjectsForStage(state.stage);
+  if (state.x4mSubject !== 'all' && !activeSubs.includes(state.x4mSubject)) {
+    state.x4mSubject = 'all';
+    queue = availableQueue(progress, 'all');
+  }
+  const allStageQueue = banks ? availableQueue(progress, 'all') : [];
   const idx = resumeIndex(queue, progress);
   const x4mOriginals = (nationalCatalog || []).filter(p => SUBJECT_ORDER.includes(p.subject) || p.subject === 'daode' || p.subject === 'lishi');
   const open = state.x4mOpen ?? Object.keys(progress.banks || {}).some(id => !isNationalId(id));
+  const curLabel = state.x4mSubject === 'all' ? '全部四科' : SUBJECTS[state.x4mSubject]?.short || '本学科';
   const countText = banks ? `${fmt.format(queue.length)} 道` : '2,453 道';
+  const subjectChips = [
+    `<button type="button" class="drill-chip ${state.x4mSubject === 'all' ? 'active' : ''}" data-x4m-subject="all" aria-pressed="${state.x4mSubject === 'all'}">全部${banks ? `（${fmt.format(allStageQueue.length)}）` : ''}</button>`,
+    ...activeSubs.map(k => {
+      const cnt = banks ? allStageQueue.filter(q => q.subject === k).length : 0;
+      const active = state.x4mSubject === k;
+      return `<button type="button" class="drill-chip ${active ? 'active' : ''}" data-x4m-subject="${k}" aria-pressed="${active}">${SUBJECTS[k].short}${banks ? `（${fmt.format(cnt)}）` : ''}</button>`;
+    }),
+  ].join('');
   return `<details class="card x4m-group" id="x4mGroup" ${open ? 'open' : ''}>
-    <summary><b>🧭 小四门 · 道法 / 历史 / 地理 / 生物</b><span>按年级学期刷 · 主观题 · 冲刺卷</span></summary>
+    <summary><b>🧭 小四门 · 道法 / 历史 / 地理 / 生物</b><span>可按单科选刷 · 主观题 · 冲刺卷</span></summary>
     <div class="x4m-bar">
       <div class="stage-field"><label for="stageSelect">年级学期</label>
         <select id="stageSelect">${STAGES.map(s => `<option value="${s.stage}" ${s.stage === state.stage ? 'selected' : ''}>${s.label}</option>`).join('')}</select></div>
-      <p class="muted">${activeSubjectsForStage(state.stage).map(k => SUBJECTS[k].short).join(' · ')} · ${countText} · ${idx > 0 ? `上次练到第 ${idx + 1} 题` : esc(STAGE_HINT[state.stage] || '')}</p>
+      <div class="drill-chips x4m-subject-chips" role="group" aria-label="选择小四门刷题科目">${subjectChips}</div>
+      <p class="muted">当前：<b>${esc(curLabel)}</b> · ${countText} · ${idx > 0 ? `上次练到第 ${idx + 1} 题` : esc(STAGE_HINT[state.stage] || '')}</p>
       <div class="x4m-actions">
-        <button class="btn primary" type="button" data-mode="all">${idx > 0 ? '继续练习' : '按学期刷题'} ${icon('arrow-right')}</button>
+        <button class="btn primary" type="button" data-mode="all">${idx > 0 ? `继续刷${curLabel}` : `刷${curLabel}`} ${icon('arrow-right')}</button>
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
@@ -2702,7 +2757,15 @@ function renderHome(focus = '') {
     <section class="card cross-bank-card">${accountingRecommendation()}</section>`;
   wireHome();
   if (byId('knowledgeHome')) window.KnowledgeHub.wireHome(byId('knowledgeHome'));
-  if (focus) moveFocus(byId(focus), focus === 'homeTitle');
+  if (focus === 'homeTitle' && savedHomeReturn && savedHomeReturn.y > 0) {
+    const targetY = savedHomeReturn.y;
+    savedHomeReturn = null;
+    try { sessionStorage.removeItem(HOME_RETURN_KEY); } catch {}
+    moveFocus(byId('homeTitle'), false);
+    restoreHomeScroll(targetY);
+  } else if (focus) {
+    moveFocus(byId(focus), focus === 'homeTitle');
+  }
   updateLegacyCountdown();
 }
 function wireSubjectSections() {
@@ -2866,6 +2929,22 @@ function wireHome() {
     renderHome('stageSelect');
   });
   byId('x4mGroup')?.addEventListener('toggle', event => { state.x4mOpen = event.currentTarget.open; });
+  view.querySelectorAll('[data-x4m-subject]').forEach(btn => btn.addEventListener('click', () => {
+    state.x4mSubject = btn.dataset.x4mSubject || 'all';
+    rerenderHomeInPlace('x4mGroup');
+    view.querySelector(`[data-x4m-subject="${state.x4mSubject}"]`)?.focus({ preventScroll: true });
+  }));
+  view.querySelectorAll('[data-x4m-quick]').forEach(btn => btn.addEventListener('click', () => {
+    state.x4mSubject = btn.dataset.x4mQuick || 'all';
+    void startPractice('all');
+  }));
+  view.querySelectorAll('[data-x4m-weak-subject]').forEach(btn => btn.addEventListener('click', () => {
+    const subj = btn.dataset.x4mWeakSubject;
+    const chap = btn.dataset.x4mWeakChapter;
+    const list = (banks?.[subj]?.questions || []).filter(q => q.chapter === chap);
+    if (!list.length) { toast('该章节暂无可练题目。'); return; }
+    beginPractice(list, 'chapter');
+  }));
   view.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => { void startPractice(btn.dataset.mode); }));
   view.querySelectorAll('[data-wrong-print]').forEach(btn => btn.addEventListener('click', () => { void openWrongPrintSheet(btn.dataset.wrongPrint); }));
   view.querySelectorAll('[data-weekly-poster]').forEach(btn => btn.addEventListener('click', () => { void openWeeklyPoster(); }));
@@ -2881,6 +2960,7 @@ function wireHome() {
   }));
   view.querySelectorAll('[data-weekly]').forEach(btn => btn.addEventListener('click', () => { void runWeekly(btn.dataset.weekly); }));
   view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
+    rememberHomePosition();
     void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
   }));
   wireSubjectSections();
@@ -3033,6 +3113,7 @@ async function startPractice(mode) {
 function beginPractice(queue, mode, index = 0) {
   const selected = queue[index];
   if (!selected) return;
+  rememberHomePosition();
   if (!hasFullAccess()) {
     const retryAllowed = mode === 'retry' && queue.length && queue.every(isTrialQuestion);
     if (FULL_ONLY_MODES.has(mode) && !retryAllowed) {
@@ -4480,6 +4561,7 @@ async function init() {
     window.KnowledgeHub?.attach({
       view,
       home: () => renderHome('homeTitle'),
+      beforeLeaveHome: rememberHomePosition,
       practice: questions => beginPractice(questions, 'knowledge'),
       progress: loadProgress,
       hasAccess: hasFullAccess,
@@ -4506,7 +4588,13 @@ async function init() {
     } else if (location.hash === '#knowledge' && window.KnowledgeHub) {
       await window.KnowledgeHub.open();
     } else if (!document.body.classList.contains('practice')) {
-      renderHome();
+      const hasGoParam = new URLSearchParams(location.search).has('go');
+      const storedReturn = hasGoParam ? null : readStoredHomeReturn();
+      if (storedReturn) {
+        if (['x4m', 'kp', 'yy', 'papers', 'review'].includes(storedReturn.tab)) state.homeTab = storedReturn.tab;
+        savedHomeReturn = storedReturn;
+      }
+      renderHome(storedReturn ? 'homeTitle' : '');
       jumpToGoTarget();
     }
 

@@ -747,6 +747,245 @@
 
   let reciteMaskOn = false;
 
+  function buildMathVisualSVG(point, chapter) {
+    const key = `${point?.name || ''} ${chapter?.name || ''}`;
+    // 1. 数轴 / 正负数 / 相反数 / 绝对值 / 大小比较 / 不等式
+    if (/数轴|正数|负数|相反数|绝对值|大小比较|不等式|实数/.test(key)) {
+      return {
+        label: '数轴直觉图：右边总比左边大，距离就是绝对值',
+        svg: `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="数轴直觉图">
+          <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+          <line x1="26" y1="64" x2="332" y2="64" stroke="#334155" stroke-width="2.5"/>
+          <polygon points="332,58 344,64 332,70" fill="#334155"/>
+          ${[-3,-2,-1,0,1,2,3].map((n, idx) => {
+            const x = 58 + idx * 40;
+            return `<line x1="${x}" y1="58" x2="${x}" y2="70" stroke="#475569" stroke-width="2"/>
+              <text x="${x}" y="86" text-anchor="middle" font-size="12" font-weight="${n===0?'700':'600'}" fill="${n<0?'#b45309':n>0?'#0f766e':'#0f172a'}">${n>0?'+'+n:n}</text>`;
+          }).join('')}
+          <circle cx="98" cy="64" r="5.5" fill="#d97706"/>
+          <circle cx="258" cy="64" r="5.5" fill="#0f766e"/>
+          <path d="M 98 54 Q 138 28 178 54" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M 178 54 Q 218 28 258 54" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="138" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">|-2| = 2</text>
+          <text x="218" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">|+2| = 2</text>
+          <text x="178" y="18" text-anchor="middle" font-size="11" fill="#475569">← 越往左越小 · 原点 0 · 越往右越大 →</text>
+          <text x="178" y="103" text-anchor="middle" font-size="11" fill="#64748b">相反数关于 0 对称 · 两点距离 = |大数 − 小数|</text>
+        </svg>`,
+      };
+    }
+    // 2. 乘法公式 / 完全平方 / 平方差 / 因式分解
+    if (/完全平方|平方差|乘法公式|因式分解|整式的乘/.test(key)) {
+      return {
+        label: '面积拼图秒懂：为什么 (a+b)² 不能漏掉 2ab',
+        svg: `<svg viewBox="0 0 360 126" width="100%" role="img" aria-label="完全平方公式面积拼图">
+          <rect x="0" y="0" width="360" height="126" rx="12" fill="#f8fafc"/>
+          <rect x="24" y="20" width="60" height="54" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <rect x="84" y="20" width="32" height="54" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+          <rect x="24" y="74" width="60" height="32" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+          <rect x="84" y="74" width="32" height="32" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+          <text x="54" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">a²</text>
+          <text x="100" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">ab</text>
+          <text x="54" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">ab</text>
+          <text x="100" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">b²</text>
+          <text x="54" y="14" text-anchor="middle" font-size="11" fill="#475569">a</text>
+          <text x="100" y="14" text-anchor="middle" font-size="11" fill="#475569">b</text>
+          <text x="14" y="50" text-anchor="middle" font-size="11" fill="#475569">a</text>
+          <text x="14" y="93" text-anchor="middle" font-size="11" fill="#475569">b</text>
+          <text x="136" y="42" font-size="13.5" font-weight="700" fill="#0f172a">(a + b)² = a² + 2ab + b²</text>
+          <text x="136" y="65" font-size="12" fill="#b45309">★ 两块黄色 ab 千万别漏！</text>
+          <text x="136" y="88" font-size="12.5" font-weight="700" fill="#0f766e">a² − b² = (a + b)(a − b)</text>
+          <text x="136" y="108" font-size="11" fill="#64748b">因式分解口诀：一提公因式 → 二套公式 → 三查彻底</text>
+        </svg>`,
+      };
+    }
+    // 3. 行程 / 工程 / 利润 / 方案 / 分段应用题
+    if (/行程|相遇|追及|利润|销售|方案|分段|工程|配套|应用/.test(key)) {
+      const isProfit = /利润|销售|折扣/.test(key);
+      return {
+        label: isProfit ? '销售利润关系链：顺着箭头直接列方程' : '应用题画图套路：先画线段找等量关系',
+        svg: isProfit
+          ? `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="销售利润关系图">
+              <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+              <rect x="18" y="34" width="76" height="38" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+              <text x="56" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">进价</text>
+              <rect x="142" y="34" width="76" height="38" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+              <text x="180" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">售价</text>
+              <rect x="266" y="34" width="76" height="38" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+              <text x="304" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">标价</text>
+              <line x1="96" y1="53" x2="138" y2="53" stroke="#0f766e" stroke-width="2"/>
+              <polygon points="136,48 144,53 136,58" fill="#0f766e"/>
+              <line x1="264" y1="53" x2="222" y2="53" stroke="#d97706" stroke-width="2"/>
+              <polygon points="224,48 216,53 224,58" fill="#d97706"/>
+              <text x="118" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">×(1+利润率)</text>
+              <text x="242" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">× 折扣</text>
+              <text x="180" y="96" text-anchor="middle" font-size="11.5" fill="#475569">利润 = 售价 − 进价 · 利润率永远除以「进价」！</text>
+            </svg>`
+          : `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="行程线段图">
+              <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+              <line x1="34" y1="58" x2="326" y2="58" stroke="#334155" stroke-width="3"/>
+              <circle cx="34" cy="58" r="5.5" fill="#2563eb"/>
+              <circle cx="326" cy="58" r="5.5" fill="#d97706"/>
+              <circle cx="204" cy="58" r="6" fill="#16a34a"/>
+              <path d="M 38 44 L 196 44" stroke="#2563eb" stroke-width="2.2"/>
+              <polygon points="194,39 203,44 194,49" fill="#2563eb"/>
+              <path d="M 322 44 L 212 44" stroke="#d97706" stroke-width="2.2"/>
+              <polygon points="214,39 205,44 214,49" fill="#d97706"/>
+              <text x="116" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">甲的路程 = v₁·t</text>
+              <text x="266" y="35" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">乙的路程 = v₂·t</text>
+              <text x="204" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">相遇点</text>
+              <text x="180" y="100" text-anchor="middle" font-size="11.5" fill="#475569">相遇：路程和 = 总距离 ｜ 追及：快 − 慢 = 初始距</text>
+            </svg>`,
+      };
+    }
+    // 4. 方程 / 移项 / 去分母 / 消元
+    if (/方程|移项|去分母|等式|消元|求根|韦达/.test(key)) {
+      return {
+        label: '解方程 5 步流水线：一步只做一件事，绝不跳步错号',
+        svg: `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="解方程步骤流程图">
+          <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+          ${[['①去分母','#e0f2fe','#0369a1',14],['②去括号','#ede9fe','#6d28d9',82],['③移项变号','#fef3c7','#b45309',150],['④合并','#dcfce7','#15803d',226],['⑤系数化1','#fee2e2','#b91c1c',286]].map(([t,bg,fg,x], idx) => {
+            const w = idx === 2 ? 68 : idx === 3 ? 52 : 60;
+            return `<rect x="${x}" y="28" width="${w}" height="34" rx="8" fill="${bg}" stroke="${fg}" stroke-width="1.3"/>
+              <text x="${x + w/2}" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="${fg}">${t}</text>`;
+          }).join('')}
+          <text x="180" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">等式就像天平：左边怎么变，右边就跟着怎么变</text>
+          <text x="180" y="102" text-anchor="middle" font-size="11" fill="#b45309">⚠️ 两大高频坑：① 去分母别漏乘常数项 ② 移项过等号必变号</text>
+        </svg>`,
+      };
+    }
+    // 5. 二次函数 / 抛物线
+    if (/二次函数|抛物线/.test(key)) {
+      return {
+        label: '抛物线一眼看懂：开口看 a，对称轴 x = −b/(2a)，顶点定最值',
+        svg: `<svg viewBox="0 0 360 124" width="100%" role="img" aria-label="二次函数抛物线图">
+          <rect x="0" y="0" width="360" height="124" rx="12" fill="#f8fafc"/>
+          <line x1="28" y1="88" x2="210" y2="88" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="94" y1="14" x2="94" y2="112" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="132" y1="16" x2="132" y2="108" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M 82 22 Q 132 146 182 22" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+          <circle cx="132" cy="84" r="4.5" fill="#dc2626"/>
+          <text x="132" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">顶点 (h, k)</text>
+          <text x="136" y="25" font-size="10.5" fill="#b45309">对称轴</text>
+          <text x="218" y="34" font-size="12.5" font-weight="700" fill="#1d4ed8">y = a(x − h)² + k</text>
+          <text x="218" y="56" font-size="11.5" fill="#0f766e">• a &gt; 0 开口向上（有最小值）</text>
+          <text x="218" y="75" font-size="11.5" fill="#b45309">• a &lt; 0 开口向下（有最大值）</text>
+          <text x="218" y="96" font-size="11" fill="#475569">• 平移口诀：左加右减，上加下减</text>
+        </svg>`,
+      };
+    }
+    // 6. 一次函数 / 反比例 / 平面直角坐标系
+    if (/函数|坐标系|象限|平移/.test(key)) {
+      return {
+        label: '坐标系与一次函数：k 定升降，b 定与 y 轴交点',
+        svg: `<svg viewBox="0 0 360 120" width="100%" role="img" aria-label="坐标系与函数图像">
+          <rect x="0" y="0" width="360" height="120" rx="12" fill="#f8fafc"/>
+          <line x1="26" y1="66" x2="186" y2="66" stroke="#475569" stroke-width="1.6"/>
+          <line x1="106" y1="14" x2="106" y2="112" stroke="#475569" stroke-width="1.6"/>
+          <text x="150" y="32" font-size="11" fill="#94a3b8">Ⅰ(+,+)</text>
+          <text x="48" y="32" font-size="11" fill="#94a3b8">Ⅱ(-,+)</text>
+          <text x="48" y="102" font-size="11" fill="#94a3b8">Ⅲ(-,-)</text>
+          <text x="150" y="102" font-size="11" fill="#94a3b8">Ⅳ(+,-)</text>
+          <line x1="48" y1="96" x2="168" y2="22" stroke="#0f766e" stroke-width="2.5"/>
+          <circle cx="106" cy="60" r="4" fill="#dc2626"/>
+          <text x="206" y="36" font-size="12.5" font-weight="700" fill="#0f766e">y = kx + b</text>
+          <text x="206" y="58" font-size="11.5" fill="#0f172a">• k &gt; 0 图像向上爬 ↗</text>
+          <text x="206" y="77" font-size="11.5" fill="#b45309">• k &lt; 0 图像向下滑 ↘</text>
+          <text x="206" y="96" font-size="11" fill="#475569">• 截距 b 决定与 y 轴交点 (0, b)</text>
+        </svg>`,
+      };
+    }
+    // 7. 圆 / 切线 / 圆周角
+    if (/圆|切线|弧长|扇形|垂径/.test(key)) {
+      return {
+        label: '圆的核心辅助线：见切线连半径得 90°，见弦作垂线平分弦',
+        svg: `<svg viewBox="0 0 360 120" width="100%" role="img" aria-label="圆与切线辅助线图">
+          <rect x="0" y="0" width="360" height="120" rx="12" fill="#f8fafc"/>
+          <circle cx="94" cy="60" r="40" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+          <circle cx="94" cy="60" r="3" fill="#0f172a"/>
+          <line x1="94" y1="60" x2="134" y2="60" stroke="#dc2626" stroke-width="2"/>
+          <line x1="134" y1="16" x2="134" y2="104" stroke="#0f766e" stroke-width="2.2"/>
+          <rect x="126" y="52" width="8" height="8" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="86" y="64" font-size="11" font-weight="700" fill="#0f172a">O</text>
+          <text x="114" y="55" font-size="11" font-weight="700" fill="#dc2626">r</text>
+          <text x="166" y="38" font-size="12.5" font-weight="700" fill="#0f172a">圆的三大秒杀辅助线：</text>
+          <text x="166" y="60" font-size="11.5" fill="#0f766e">① 见切线 → 连半径，必垂直 (90°)</text>
+          <text x="166" y="80" font-size="11.5" fill="#1d4ed8">② 见直径 → 找所对圆周角 = 90°</text>
+          <text x="166" y="100" font-size="11.5" fill="#b45309">③ 见弦长 → 作垂径，构直角用勾股</text>
+        </svg>`,
+      };
+    }
+    // 8. 勾股 / 三角形 / 全等 / 相似 / 四边形 / 三角函数
+    if (/勾股|三角形|全等|相似|平行四边形|矩形|菱形|正方形|三角函数|几何/.test(key)) {
+      return {
+        label: '几何解题直觉：先在图上标已知边角，再找直角 / 全等 / 相似',
+        svg: `<svg viewBox="0 0 360 120" width="100%" role="img" aria-label="直角三角形与勾股图">
+          <rect x="0" y="0" width="360" height="120" rx="12" fill="#f8fafc"/>
+          <polygon points="42,96 142,96 42,26" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+          <rect x="42" y="86" width="10" height="10" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="30" y="64" font-size="12" font-weight="700" fill="#1d4ed8">a</text>
+          <text x="90" y="110" font-size="12" font-weight="700" fill="#1d4ed8">b</text>
+          <text x="102" y="56" font-size="12" font-weight="700" fill="#dc2626">c (斜边)</text>
+          <text x="172" y="36" font-size="12.5" font-weight="700" fill="#0f172a">几何读图 3 步不发懵：</text>
+          <text x="172" y="58" font-size="11.5" fill="#1d4ed8">① 边标同号、角标同弧，把条件画在图上</text>
+          <text x="172" y="78" font-size="11.5" fill="#0f766e">② 直角找勾股 a²+b²=c² / 30° 对半斜边</text>
+          <text x="172" y="98" font-size="11.5" fill="#b45309">③ 证相等找全等(SSS/SAS/ASA/AAS/HL)</text>
+        </svg>`,
+      };
+    }
+    // 9. 统计与概率
+    if (/统计|概率|平均数|中位数|众数|方差|抽样/.test(key)) {
+      return {
+        label: '统计与概率一眼懂：先排序找中位数，画树状图算概率不重不漏',
+        svg: `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="统计与概率示意图">
+          <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+          <rect x="28" y="56" width="20" height="34" rx="4" fill="#93c5fd"/>
+          <rect x="54" y="34" width="20" height="56" rx="4" fill="#2563eb"/>
+          <rect x="80" y="46" width="20" height="44" rx="4" fill="#60a5fa"/>
+          <rect x="106" y="64" width="20" height="26" rx="4" fill="#bfdbfe"/>
+          <line x1="20" y1="90" x2="136" y2="90" stroke="#475569" stroke-width="1.6"/>
+          <text x="156" y="36" font-size="12.5" font-weight="700" fill="#0f172a">P(A) = 目标情况数 ÷ 总等可能数</text>
+          <text x="156" y="60" font-size="11.5" fill="#0f766e">• 中位数：必须先从小到大排好序再找中间！</text>
+          <text x="156" y="80" font-size="11.5" fill="#b45309">• 方差越小 = 数据越稳定（波动越小）</text>
+          <text x="156" y="99" font-size="11" fill="#475569">• 放回 vs 不放回：分母是否减 1 要看清</text>
+        </svg>`,
+      };
+    }
+    // 10. 运算 / 乘方 / 整式 / 通用数学 3 步卡
+    if (/加|减|乘|除|乘方|幂|科学记数|近似|整式|单项式|多项式|同类项|去括号|代数|分式|二次根式/.test(key)) {
+      return {
+        label: '计算零失误口诀：先定正负符号，再按优先级算数值',
+        svg: `<svg viewBox="0 0 360 112" width="100%" role="img" aria-label="计算优先级与符号法则">
+          <rect x="0" y="0" width="360" height="112" rx="12" fill="#f8fafc"/>
+          <rect x="18" y="20" width="102" height="44" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="69" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">① 先定符号</text>
+          <text x="69" y="56" text-anchor="middle" font-size="10.5" fill="#7f1d1d">同号得+ · 异号得−</text>
+          <rect x="130" y="20" width="102" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="181" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">② 算乘方括号</text>
+          <text x="181" y="56" text-anchor="middle" font-size="10.5" fill="#78350f">−3²=−9 ｜ (−3)²=9</text>
+          <rect x="242" y="20" width="100" height="44" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="292" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">③ 乘除后加减</text>
+          <text x="292" y="56" text-anchor="middle" font-size="10.5" fill="#14532d">同级从左到右算</text>
+          <text x="180" y="92" text-anchor="middle" font-size="11.5" font-weight="600" fill="#475569">代入负数先加括号！一步只做一件事，草稿写清就能拿满分</text>
+        </svg>`,
+      };
+    }
+    return {
+      label: '3 步秒懂套路：抓题眼 → 套方法 → 避坑拿分',
+      svg: `<svg viewBox="0 0 360 96" width="100%" role="img" aria-label="数学考点三步速通图">
+        <rect x="0" y="0" width="360" height="96" rx="12" fill="#f8fafc"/>
+        <rect x="16" y="24" width="96" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <text x="64" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">① 圈出关键词</text>
+        <text x="64" y="62" text-anchor="middle" font-size="10.5" fill="#0c4a6e">看清已知与求啥</text>
+        <rect x="132" y="24" width="96" height="48" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="180" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">② 画图/套公式</text>
+        <text x="180" y="62" text-anchor="middle" font-size="10.5" fill="#14532d">把文字变式子</text>
+        <rect x="248" y="24" width="96" height="48" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="296" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">③ 检查易错坑</text>
+        <text x="296" y="62" text-anchor="middle" font-size="10.5" fill="#78350f">符号/单位/双解</text>
+      </svg>`,
+    };
+  }
+
   function drawPoint(idx, data) {
     let point; let chapter;
     for (const c of data.chapters) for (const p of c.points) if (p.id === state.point) { point = p; chapter = c; }
@@ -795,15 +1034,46 @@
         <h3>🧭 名师通法 3 步走</h3>
         <ol class="kp-steps-ol">${(deep.steps || []).map(t => `<li>${reciteMaskOn ? maskKpText(t) : esc(t)}</li>`).join('')}</ol>
       </section>
-      <section class="kp-deep-block kp-deep-variants">
-        <h3>🔀 常考变式对照（从保底到压轴）</h3>
-        <ul>${li(deep.variants)}</ul>
-      </section>
-      ${deep.parentGuide ? `<section class="kp-parent-box">
-        <h3>👨‍👩‍👧 家长 30 秒陪练抽查（不懂数理化也能考孩子）</h3>
-        <p class="kp-parent-ask"><b>直接这样问孩子：</b>${esc(deep.parentGuide.ask)}</p>
-        <details><summary>点开看孩子要答到哪些核心得分词</summary><p class="kp-parent-key">${esc(deep.parentGuide.key)}</p></details>
-      </section>` : ''}` : '';
+      <details class="kp-deep-fold">
+        <summary>🔀 展开看：常考变式对照${deep.parentGuide ? ' ＋ 家长 30 秒抽查' : ''}</summary>
+        <section class="kp-deep-block kp-deep-variants">
+          <h3>🔀 常考变式对照（从保底到压轴）</h3>
+          <ul>${li(deep.variants)}</ul>
+        </section>
+        ${deep.parentGuide ? `<section class="kp-parent-box">
+          <h3>👨‍👩‍👧 家长 30 秒陪练抽查（不懂数理化也能考孩子）</h3>
+          <p class="kp-parent-ask"><b>直接这样问孩子：</b>${esc(deep.parentGuide.ask)}</p>
+          <details><summary>点开看孩子要答到哪些核心得分词</summary><p class="kp-parent-key">${esc(deep.parentGuide.key)}</p></details>
+        </section>` : ''}
+      </details>` : '';
+
+    const coreSentence = (card.concept && card.concept[0]) || '';
+    const restConcepts = (card.concept || []).slice(1);
+    const visualBlockHtml = card.example?.img
+      ? `<figure class="kp-visual-box">
+          <figcaption>🖼️ 看图先秒懂（结合图形记概念，比死背文字快 3 倍）</figcaption>
+          <img class="kp-fig" src="${esc(card.example.img)}" alt="${esc(point.name)}示意图" loading="lazy">
+        </figure>`
+      : data.subject === 'math'
+        ? (() => {
+            const v = buildMathVisualSVG(point, chapter);
+            return `<figure class="kp-visual-box"><figcaption>🖼️ 一图秒懂 · ${esc(v.label)}</figcaption>${v.svg}</figure>`;
+          })()
+        : '';
+
+    const warmupQ = (mastery.s1.list || []).find(q => q.type === 'single' && Array.isArray(q.options) && q.options.length >= 2 && Array.isArray(q.answer) && q.answer.length === 1);
+    const warmupHtml = warmupQ ? `
+      <section class="kp-warmup-box" data-kp-warmup data-ans="${esc(warmupQ.answer[0])}">
+        <div class="kp-warmup-head">
+          <span class="kp-warmup-badge">⚡ 5 秒小热身 · 试 1 道基础题</span>
+          <span class="muted">刚看完图和公式，趁热试一下（免费）</span>
+        </div>
+        <p class="kp-warmup-stem">${esc(warmupQ.stem)}</p>
+        <div class="kp-warmup-opts">
+          ${warmupQ.options.map(opt => `<button type="button" class="kp-warmup-opt" data-wu-key="${esc(opt.key)}"><b>${esc(opt.key)}</b><span>${esc(opt.text)}</span></button>`).join('')}
+        </div>
+        <div class="kp-warmup-fb" data-wu-fb hidden></div>
+      </section>` : '';
 
     shell(`${semTabs(idx)}
       <button type="button" class="btn text-button kp-back" data-back>← ${esc(chapter.name)} · 全部知识点</button>
@@ -829,10 +1099,13 @@
           <button type="button" class="btn ${reciteMaskOn ? 'primary' : ''}" id="kpMaskToggle">${reciteMaskOn ? '👁️ 关闭背诵遮罩' : '👁️ 开启背诵遮罩'}</button>
         </div>
         ${reciteMaskOn ? '<div class="kp-mask-hint"><span>已遮住核心公式、条件与关键词，先默背再轻点绿色色块核对。</span><div class="kp-mask-tools"><button type="button" class="btn" id="kpRevealAll">👁️ 全部揭晓</button><button type="button" class="btn" id="kpHideAll">🙈 全部重遮</button></div></div>' : ''}
-        <section><h3>知识要点</h3><ul>${li(card.concept)}</ul></section>
-        <section><h3>公式与方法</h3><ul>${li(card.formula)}</ul></section>
-        <section class="kp-pitfall"><h3>⚠️ 防错红线（高频扣分坑）</h3><ul>${li(card.pitfall)}</ul></section>
+        ${coreSentence ? `<div class="kp-core-callout"><b>💡 一句话先懂</b><p>${reciteMaskOn ? maskKpText(coreSentence) : esc(coreSentence)}</p></div>` : ''}
+        ${visualBlockHtml}
+        ${(card.formula || []).length ? `<section class="kp-formula-sec"><h3>📐 核心公式与秒杀口诀</h3><div class="kp-formula-cards">${(card.formula || []).map(f => `<div class="kp-formula-card">${reciteMaskOn ? maskKpText(f) : esc(f)}</div>`).join('')}</div></section>` : ''}
+        ${restConcepts.length ? `<section class="kp-points-sec"><h3>📝 补充要点</h3><ol class="kp-num-list">${restConcepts.map((t, idx2) => `<li><span class="kp-num-dot">${idx2 + 1}</span><span>${reciteMaskOn ? maskKpText(t) : esc(t)}</span></li>`).join('')}</ol></section>` : ''}
+        <section class="kp-pitfall"><h3>🚫 千万别踩这些坑（高频扣分红线）</h3><ul>${li(card.pitfall)}</ul></section>
         ${deepBlocksHtml}
+        ${warmupHtml}
       </article>
 
       <section class="card kp-example-card">
@@ -911,6 +1184,28 @@
         btn.classList.toggle('primary', !nextHidden);
       }));
     });
+    app.view.querySelectorAll('[data-kp-warmup]').forEach(box => {
+      const ans = box.dataset.ans;
+      const fb = box.querySelector('[data-wu-fb]');
+      const exp = warmupQ?.explanation || '';
+      box.querySelectorAll('[data-wu-key]').forEach(btn => btn.addEventListener('click', () => {
+        const picked = btn.dataset.wuKey;
+        const ok = picked === ans;
+        box.querySelectorAll('[data-wu-key]').forEach(b => {
+          b.disabled = true;
+          b.classList.toggle('is-right', b.dataset.wuKey === ans);
+          if (b === btn && !ok) b.classList.add('is-wrong');
+        });
+        if (fb) {
+          fb.hidden = false;
+          fb.className = `kp-warmup-fb ${ok ? 'is-ok' : 'is-bad'}`;
+          fb.innerHTML = ok
+            ? `<b>🎉 秒杀答对！这个考点你已经看懂了！</b><p>${esc(exp)}</p><button type="button" class="btn primary" data-wu-go>趁热闯第 1 关（${mastery.s1.total} 题免费）→</button>`
+            : `<b>💡 差一点点！正确答案是 ${esc(ans)}</b><p>${esc(exp)}</p><button type="button" class="btn" data-wu-go>去第 1 关练透这类题 →</button>`;
+          fb.querySelector('[data-wu-go]')?.addEventListener('click', () => startList(mastery.s1.list));
+        }
+      }));
+    });
     app.view.querySelector('[data-start="s1"]')?.addEventListener('click', () => startList(mastery.s1.list));
     app.view.querySelector('[data-start="s2"]')?.addEventListener('click', () => startList(mastery.s2.list));
     app.view.querySelector('[data-start="s3"]')?.addEventListener('click', () => startList(mastery.s3.list));
@@ -928,6 +1223,7 @@
   }
 
   async function open(opts = {}) {
+    app.beforeLeaveHome?.();
     const idx = await loadIndex().catch(() => null);
     if (!idx) { app.toast('知识点资料加载失败，请检查网络后重试。'); return; }
     if (opts.point && (!opts.subject || !opts.semester)) {

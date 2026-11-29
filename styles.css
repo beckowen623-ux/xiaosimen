@@ -175,15 +175,22 @@ input[type=search]::placeholder { color: #67736c; }
 
 .subject-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .subject-entry { padding: 12px; background: #fff; border: 1px solid #e8e6de; border-radius: 12px; min-width: 0; }
+.subject-entry-btn { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease; }
+.subject-entry-btn:hover { border-color: var(--accent, var(--green)); box-shadow: 0 4px 14px rgba(30, 41, 59, .08); transform: translateY(-1px); }
+.subject-entry-btn:active { transform: translateY(0); }
 .subject-heading { display: flex; align-items: center; gap: 8px; }
 .subject-heading p { color: var(--muted); font-size: 12px; }
+.subject-go-pill { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--accent, var(--green-dark)); background: var(--wash, var(--green-soft)); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 .subject-entry .meter { height: 6px; margin-top: 11px; }
 .subject-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; color: var(--muted); font-size: 12px; }
+.x4m-subject-chips { margin-bottom: 2px; }
 .weak-chapters { margin-top: 13px; }
 .weak-chapters summary { color: var(--bad); }
 .weak-chapters ul { padding: 0; list-style: none; }
-.weak-chapters li { display: flex; gap: 8px; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.weak-chapters strong { color: var(--bad); }
+.weak-chapters li { display: flex; gap: 8px; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.weak-chapter-btn { width: 100%; display: flex; gap: 8px; justify-content: space-between; align-items: center; background: none; border: 0; padding: 4px 2px; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.weak-chapter-btn:hover { background: var(--wash, #f1f5f9); }
+.weak-chapters strong { color: var(--bad); white-space: nowrap; }
 .daily-column { display: grid; gap: 12px; }
 .daily-card { background: #fcf8ea; }
 .daily-stem {
