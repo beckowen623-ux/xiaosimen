@@ -758,57 +758,65 @@
     const eps = state.audioFilter === 'all' ? allEps : allEps.filter(e => (e.lang || 'zh') === state.audioFilter);
     const cur = eps.find(e => e.id === state.audioId) || eps[0] || allEps[0];
     if (!cur) return '';
+    const curIdx = Math.max(0, eps.findIndex(e => e.id === cur.id));
     const locked = !paidAccess && !cur.free;
     const isEn = cur.lang === 'en';
 
     return `
-      <div class="yy-actions" style="margin-bottom:10px">
+      <div class="yy-actions" style="margin-bottom:8px">
         <button type="button" class="yy-pill ${state.audioFilter === 'all' ? 'is-cur' : ''}" data-af="all">全部音频（${allEps.length} 期）</button>
         <button type="button" class="yy-pill ${state.audioFilter === 'zh' ? 'is-cur' : ''}" data-af="zh">🇨🇳 语文听写（${allEps.filter(e => e.lang !== 'en').length} 期）</button>
         <button type="button" class="yy-pill ${state.audioFilter === 'en' ? 'is-cur' : ''}" data-af="en">🇬🇧 英语听力与跟读（${allEps.filter(e => e.lang === 'en').length} 期）</button>
       </div>
+
+      <details class="yy-ep-drawer">
+        <summary>
+          <span>📂 选集目录：当前 <b>第 ${curIdx + 1} 期</b> · ${esc(cur.title)}</span>
+          <span class="yy-ep-drawer-hint">展开全部 ${eps.length} 期 ▾</span>
+        </summary>
+        <div class="yy-ep-list">
+          ${eps.map((ep, idx) => {
+            const epLocked = !paidAccess && !ep.free;
+            return `<button type="button" class="yy-ep-row ${ep.id === cur.id ? 'is-active' : ''}" data-ep="${esc(ep.id)}">
+              <div>
+                <div style="font-weight:700;font-size:14px">${epLocked ? '🔒 ' : '▶ '}第 ${idx + 1} 期 · ${ep.lang === 'en' ? '🇬🇧 ' : '🇨🇳 '}${esc(ep.title)}</div>
+                <div class="yy-sub">${esc(ep.subtitle)}</div>
+              </div>
+              <span class="yy-chip ${ep.free ? '' : 'gold'}">${ep.free ? '免费' : '完整版'}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </details>
+
       <div class="yy-audio-player">
         <span class="yy-badge" style="justify-self:start">${isEn ? '🇬🇧 美式标准发音 · 英语听力与高分句跟读' : '🇨🇳 专属女声 · 古诗文与字音文言听写磨耳朵'}</span>
         <div class="yy-ap-title">${esc(cur.title)}</div>
         <div class="yy-ap-sub">${esc(cur.subtitle)} · ${esc(cur.duration)}</div>
         ${locked ? `
           <div style="padding:12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13.5px">
-            本讲为完整版专属（前 5 期中英音频免费听）。开通完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）立即解锁全 9 期中英音频＋小四门 6 期故事！
+            本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 先用 30 天，或永久完整版（单买 ¥99.9，3 人拼团 ¥59.9/人）解锁全 9 期中英音频＋小四门 6 期故事！
             <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?from=lab-yy-audio">去首页解锁完整版 →</a></div>
           </div>
         ` : `
-          <audio id="yyAudioEl" controls preload="metadata" src="${esc(cur.src)}"></audio>
+          <audio id="yyAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(cur.src)}"></audio>
           <div class="yy-ap-controls">
             <span style="font-size:12px;color:#cfe2f2">语速：</span>
-            ${[0.85, 1, 1.15].map(r => `<button type="button" class="yy-ap-btn ${state.audioRate === r ? 'is-on' : ''}" data-ar="${r}">${r}x</button>`).join('')}
-            <button type="button" class="yy-ap-btn ${state.audioMask ? 'is-on' : ''}" id="yyAudioMaskBtn">${state.audioMask ? '🔓 揭晓全部红线词' : '🙈 遮住红线词盲听默写'}</button>
+            ${[0.75, 0.85, 1, 1.15, 1.25].map(r => `<button type="button" class="yy-ap-btn ${state.audioRate === r ? 'is-on' : ''}" data-ar="${r}">${r}x</button>`).join('')}
+            <button type="button" class="yy-ap-btn ${state.audioMask ? 'is-on' : ''}" id="yyAudioMaskBtn">${state.audioMask ? '🔓 揭晓全部红线词' : '🙈 遮住红线词并开始盲听'}</button>
           </div>
         `}
       </div>
 
-      <div class="yy-ep-list">
-        ${eps.map(ep => {
-          const epLocked = !paidAccess && !ep.free;
-          return `<button type="button" class="yy-ep-row ${ep.id === cur.id ? 'is-active' : ''}" data-ep="${esc(ep.id)}">
-            <div>
-              <div style="font-weight:700;font-size:14.5px">${epLocked ? '🔒 ' : '▶ '}${ep.lang === 'en' ? '🇬🇧 ' : '🇨🇳 '}${esc(ep.title)}</div>
-              <div class="yy-sub">${esc(ep.subtitle)}</div>
-            </div>
-            <span class="yy-chip ${ep.free ? '' : 'gold'}">${ep.free ? '免费' : '完整版'}</span>
-          </button>`;
-        }).join('')}
-      </div>
-
       ${!locked ? `
-        <article class="yy-card">
+        <article class="yy-card ${state.audioMask ? 'is-dictating' : ''}" id="yyDictationCard">
           <div class="yy-card-head">
             <span class="yy-chip gold">📝 本期必听必默红线（${cur.checkpoints.length} 组）</span>
-            <span class="yy-sub">${state.audioMask ? '已遮罩：点击任意词块单独核对' : '建议先点上方“遮住红线词”边听边默写/跟读'}</span>
+            <span class="yy-sub" id="yyMaskHint">${state.audioMask ? '🎧 盲听默写已开启：边听边写，点深色词块单独核对' : '点上方「遮住红线词并开始盲听」立刻遮罩并自动开播'}</span>
           </div>
           <div class="yy-cp-chips">
-            ${cur.checkpoints.map(cp => `<span class="yy-cp-chip ${state.audioMask ? 'is-masked' : ''}" data-cp-chip>${esc(cp)}</span>`).join('')}
+            ${cur.checkpoints.map(cp => `<button type="button" class="yy-cp-chip ${state.audioMask ? 'is-masked' : ''}" data-cp-chip><span class="yy-cp-val">${esc(cp)}</span><span class="yy-cp-cover">点我核对</span></button>`).join('')}
           </div>
-          <details>
+          <details style="margin-top:6px">
             <summary style="cursor:pointer;font-weight:700;color:var(--indigo)">展开本期完整规范文字稿（核对拼写/字形用）›</summary>
             <div style="margin-top:8px;display:grid;gap:8px;font-size:14px;line-height:1.75;color:#2b3530">
               ${cur.displayScript.map(p => `<p style="margin:0">${esc(p)}</p>`).join('')}
@@ -1057,7 +1065,7 @@
     stageEl.querySelectorAll('[data-ar]').forEach(b => b.addEventListener('click', () => {
       state.audioRate = Number(b.dataset.ar) || 1;
       if (audioEl) audioEl.playbackRate = state.audioRate;
-      render();
+      stageEl.querySelectorAll('[data-ar]').forEach(x => x.classList.toggle('is-on', x === b));
     }));
     stageEl.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => {
       state.audioId = b.dataset.ep;
@@ -1065,7 +1073,27 @@
     }));
     stageEl.querySelector('#yyAudioMaskBtn')?.addEventListener('click', () => {
       state.audioMask = !state.audioMask;
-      render();
+      const btn = stageEl.querySelector('#yyAudioMaskBtn');
+      const card = stageEl.querySelector('#yyDictationCard');
+      const hint = stageEl.querySelector('#yyMaskHint');
+      if (btn) {
+        btn.classList.toggle('is-on', state.audioMask);
+        btn.textContent = state.audioMask ? '🔓 揭晓全部红线词' : '🙈 遮住红线词并开始盲听';
+      }
+      if (card) card.classList.toggle('is-dictating', state.audioMask);
+      if (hint) {
+        hint.textContent = state.audioMask
+          ? '🎧 盲听默写已开启：边听边写，点深色词块单独核对'
+          : '点上方「遮住红线词并开始盲听」立刻遮罩并自动开播';
+      }
+      stageEl.querySelectorAll('[data-cp-chip]').forEach(el => el.classList.toggle('is-masked', state.audioMask));
+      if (state.audioMask) {
+        if (audioEl && audioEl.paused) {
+          audioEl.playbackRate = state.audioRate;
+          audioEl.play().catch(() => {});
+        }
+        card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     });
     stageEl.querySelectorAll('[data-cp-chip]').forEach(el => el.addEventListener('click', () => {
       el.classList.toggle('is-masked');

@@ -522,7 +522,7 @@
         <div class="lx-ap-title">${esc(curEp.badge)} ${esc(curEp.title)}</div>
         <div class="lx-ap-sub">${esc(curEp.sub || '专属女声纯净讲述 · 上学路上 / 睡前 2 分钟听懂核心考点')}</div>
         ${curAllowed
-          ? `<audio id="lxAudioEl" controls preload="metadata" src="${esc(curEp.src)}"></audio>
+          ? `<audio id="lxAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(curEp.src)}"></audio>
              <div class="lx-ap-controls">
                <button type="button" class="lx-ap-btn" id="lxSeekBack">↺ -15s</button>
                <button type="button" class="lx-ap-btn" id="lxSeekFwd">+15s ↻</button>
