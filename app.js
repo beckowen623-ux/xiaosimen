@@ -677,8 +677,20 @@ let library = [];
 let toastTimer;
 
 const paidLaunchDate = document.querySelector('meta[name="xiaosimen-paid-launch-date"]')?.content || '';
+let trialMeta = (() => {
+  try { return JSON.parse(localStorage.getItem('xiaosimen_trial_meta') || 'null') || {}; } catch { return {}; }
+})();
 let paidAccess = (() => {
-  try { return localStorage.getItem('xiaosimen_paid') === '1'; } catch { return false; }
+  try {
+    if (localStorage.getItem('xiaosimen_paid') !== '1') return false;
+    if (trialMeta.expiresAt && Date.parse(trialMeta.expiresAt) <= Date.now()) {
+      trialMeta = { ...trialMeta, isTrial: false, expired: true };
+      localStorage.setItem('xiaosimen_paid', '0');
+      localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta));
+      return false;
+    }
+    return true;
+  } catch { return false; }
 })();
 let legacyCountdownTimer;
 let referralProfile = null;
@@ -757,8 +769,18 @@ async function restoreAccess() {
   try {
     const response = await fetch('/api/access/status', { cache: 'no-store' });
     if (response.ok) {
-      const authed = (await response.json()).authenticated === true;
-      if (paidAccess !== authed) {
+      const data = await response.json();
+      const authed = data.authenticated === true;
+      const nextMeta = {
+        isTrial: Boolean(data.isTrial),
+        expiresAt: data.expiresAt || null,
+        expired: Boolean(data.expired),
+        remainingDays: data.remainingDays ?? null,
+      };
+      const metaChanged = JSON.stringify(nextMeta) !== JSON.stringify(trialMeta);
+      trialMeta = nextMeta;
+      try { localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta)); } catch {}
+      if (paidAccess !== authed || metaChanged) {
         paidAccess = authed;
         try { localStorage.setItem('xiaosimen_paid', authed ? '1' : '0'); } catch {}
         if (byId('subjectSections')) renderHome();
@@ -987,7 +1009,8 @@ redeemForm.addEventListener('submit', async event => {
     const data = await response.json();
     if (!response.ok || !data.ok) {
       const messages = {
-        DEVICE_LIMIT: '这个兑换码在本题库已激活 3 个浏览器（换设备超出名额可到闲鱼联系我免费重置）。',
+        TRIAL_EXPIRED: '这个 30 天体验月卡已到期（全部刷题与错题记录已保留），到闲鱼联系作者补差价即可原码一键升级永久版，不用换码。',
+        DEVICE_LIMIT: '这个兑换码在本题库已激活设备名额已满（换设备超出名额可到闲鱼联系我免费重置）。',
         INVALID_CODE: '兑换码无效，或不适用于爱丽克丝中考题库。',
         INVALID_REFERRAL: '邀请码有误，请核对或留空后继续。',
         REFERRAL_REQUIRED: '这是好友价兑换码，请填写邀请你的朋友的邀请码（ALIX- 开头，问朋友要）。',
@@ -999,13 +1022,19 @@ redeemForm.addEventListener('submit', async event => {
       return;
     }
     paidAccess = true;
+    trialMeta = { isTrial: Boolean(data.isTrial), expiresAt: data.expiresAt || null, expired: false, remainingDays: data.remainingDays ?? null };
     trackVisit('redeem_success');
-    try { localStorage.setItem('xiaosimen_paid', '1'); } catch {}
+    try {
+      localStorage.setItem('xiaosimen_paid', '1');
+      localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta));
+    } catch {}
     input.value = '';
     unlockDialog.close();
     renderHome('homeTitle');
     void refreshReferralProfile();
-    toast('已解锁完整版！可在「进度管理」一键云端备份错题本与两座实验室通关进度。');
+    toast(data.isTrial
+      ? `30 天体验月卡已激活！全部功能已开放，满意随时补差价原码升永久。`
+      : '已解锁永久完整版！可在「进度管理」一键云端备份错题本与两座实验室通关进度。');
   } catch {
     redeemMessage.textContent = '兑换服务暂时不可用，请稍后再试。';
   } finally {
@@ -1014,18 +1043,30 @@ redeemForm.addEventListener('submit', async event => {
 });
 
 function accessNoticeHTML(days) {
-  if (paidAccess) return '<section id="referralPanel" class="quiz-referral" hidden></section>';
+  if (paidAccess) {
+    if (trialMeta.isTrial && trialMeta.expiresAt) {
+      const rem = Math.max(0, Math.ceil((Date.parse(trialMeta.expiresAt) - Date.now()) / 86400_000));
+      return `<section class="card mini-card access-notice slim-notice">
+        <div><p><b>⏳ 30 天 ¥19.9 体验月卡中 · 剩余 ${rem} 天</b></p>
+        <p class="muted access-value-line">全科功能与永久版完全一致；体验满意随时闲鱼联系作者补差价（原价补 ¥80 / 分享价补 ¥60 / 3 人团补 ¥40）原码一键升级永久版，错题与进度 100% 保留。</p></div>
+        <button class="btn" type="button" id="openUnlock">查看补差价升永久</button>
+      </section><section id="referralPanel" class="quiz-referral" hidden></section>`;
+    }
+    return '<section id="referralPanel" class="quiz-referral" hidden></section>';
+  }
   if (days > 0) {
     return `<section class="card mini-card access-notice legacy-trial-notice">
       <div><h2 id="legacyTrialCountdown">完整版体验还剩 ${days} 天</h2><p class="muted">上线前的作答记录已保留。体验期间可练习全部题目、复习到期错题和订正。</p></div>
       <button class="btn" type="button" id="openUnlock">兑换完整版</button>
     </section>`;
   }
-  const expired = legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
+  const expired = trialMeta.expired
+    ? '<p class="muted"><b>🔒 你的 30 天 ¥19.9 体验月卡已到期（全部刷题与错题记录已保留）</b>，闲鱼联系作者补差价即可原码一键升级永久版。</p>'
+    : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
     <div>${expired}<p><b>免费送：</b>每个家庭 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）+ 1 次整卷打印（${freeUses.print ? '已用' : '未用'}），任选一套；其他卷子前 5 题免费，各地原卷免费看。</p>
-    <p class="muted access-value-line"><b>作者自家孩子同步自用，每天都在完善</b>，涵盖全科三大提分主线（<b>单买 ¥99.9，3 人拼团低至 ¥59.9/人</b>，一次买断初一用到初三）：3 台设备共用 · 云端错题本与实验室进度同步 · 后续新课新题全部免费更新。</p></div>
-    <button class="btn primary" type="button" id="openUnlock">开通完整版 ¥99.9（3 人团 ¥59.9）</button>
+    <p class="muted access-value-line"><b>作者自家孩子同步自用，每天都在完善</b>，涵盖全科三大提分主线（支持 <b>¥19.9 先体验 30 天</b>，满意补差价原码升永久；永久版单买 <b>¥99.9，3 人拼团 ¥59.9/人</b>）：云端错题本同步 · 后续新课新题全部免费更新。</p></div>
+    <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 用 30 天）'}</button>
   </section>`;
 }
 

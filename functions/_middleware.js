@@ -154,11 +154,14 @@ async function redeem({ request, env }) {
   }
 
   const codeRow = await env.DB.prepare(
-    "SELECT id, used_at, reward_for_code_id, friend_price FROM access_codes WHERE code_hash = ? AND access_scope IN (" + scopeParams + ") LIMIT 1"
+    "SELECT id, used_at, reward_for_code_id, friend_price, duration_days, expires_at FROM access_codes WHERE code_hash = ? AND access_scope IN (" + scopeParams + ") LIMIT 1"
   ).bind(await sha256(normalizedCode), ...PRODUCT_SCOPES).first();
   if (!codeRow) {
     await env.DB.prepare("INSERT INTO redeem_failures (ip, failed_at) VALUES (?, ?)").bind(ip, new Date().toISOString()).run();
     return json({ ok: false, reason: "INVALID_CODE", message: "Access code could not be redeemed." }, 403);
+  }
+  if (codeRow.expires_at && Date.parse(codeRow.expires_at) <= Date.now()) {
+    return json({ ok: false, reason: "TRIAL_EXPIRED", expiresAt: codeRow.expires_at, message: "30 天体验月卡已到期，联系作者补差价即可原码升级永久版。" }, 403);
   }
 
   // Re-entering the same code in an unlocked browser keeps its device slot.
@@ -184,19 +187,22 @@ async function redeem({ request, env }) {
   const sessionHash = await sha256(sessionToken);
   const now = new Date().toISOString();
   const userAgent = (request.headers.get("User-Agent") || "").slice(0, 500);
+  const trialDays = Number(codeRow.duration_days) > 0 ? Number(codeRow.duration_days) : null;
+  const computedExpiresAt = codeRow.expires_at || (trialDays ? new Date(Date.now() + trialDays * 86400_000).toISOString() : null);
 
   // Claim a site-specific slot and record first use in one transaction.
   const [inserted] = await env.DB.batch([
     env.DB.prepare(
       "INSERT INTO access_sessions (code_id, session_token_hash, created_at, ip, user_agent, site) " +
       "SELECT id, ?, ?, ?, ?, ? FROM access_codes WHERE id = ? AND access_scope IN (" + scopeParams + ") " +
+      "AND (expires_at IS NULL OR expires_at > ?) " +
       "AND (SELECT COUNT(*) FROM access_sessions WHERE code_id = access_codes.id AND site = ?) < COALESCE(access_codes.max_devices, ?)"
-    ).bind(sessionHash, now, ip, userAgent, SITE, codeRow.id, ...PRODUCT_SCOPES, SITE, MAX_DEVICES),
+    ).bind(sessionHash, now, ip, userAgent, SITE, codeRow.id, ...PRODUCT_SCOPES, now, SITE, MAX_DEVICES),
     env.DB.prepare(
       "UPDATE access_codes SET used_at = ?, used_ip = ?, used_user_agent = ?, session_token_hash = ?, " +
-      "session_created_at = ?, redeem_source = ?, referred_by = ? WHERE id = ? AND used_at IS NULL " +
+      "session_created_at = ?, redeem_source = ?, referred_by = ?, expires_at = COALESCE(expires_at, ?) WHERE id = ? AND used_at IS NULL " +
       "AND EXISTS (SELECT 1 FROM access_sessions WHERE code_id = access_codes.id AND session_token_hash = ?)"
-    ).bind(now, ip, userAgent, sessionHash, now, "xiaosimen-" + normalizeSource(source), referrer?.id ?? null, codeRow.id, sessionHash),
+    ).bind(now, ip, userAgent, sessionHash, now, "xiaosimen-" + normalizeSource(source), referrer?.id ?? null, computedExpiresAt, codeRow.id, sessionHash),
   ]);
   if (inserted?.meta?.changes !== 1) {
     const limit = await env.DB.prepare("SELECT COALESCE(max_devices, ?) AS n FROM access_codes WHERE id = ?").bind(MAX_DEVICES, codeRow.id).first();
@@ -210,8 +216,28 @@ async function redeem({ request, env }) {
 
 async function accessStatus(context) {
   if (!context.env.DB) return json({ ok: false, reason: "UNAVAILABLE" }, 503);
-  const row = await accessSession(context);
-  return json({ ok: true, authenticated: Boolean(row), scope: row ? normalizeScope() : null });
+  const row = await accessSessionRaw(context);
+  if (!row) return json({ ok: true, authenticated: false, scope: null });
+  if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) {
+    return json({
+      ok: true,
+      authenticated: false,
+      scope: null,
+      expired: true,
+      expiresAt: row.expires_at,
+      durationDays: Number(row.duration_days) || 30,
+    });
+  }
+  const isTrial = Boolean(row.expires_at || Number(row.duration_days) > 0);
+  const remainingDays = row.expires_at ? Math.max(0, Math.ceil((Date.parse(row.expires_at) - Date.now()) / 86400_000)) : null;
+  return json({
+    ok: true,
+    authenticated: true,
+    scope: normalizeScope(),
+    isTrial,
+    expiresAt: row.expires_at || null,
+    remainingDays,
+  });
 }
 
 async function accessReferral(context) {
@@ -299,22 +325,40 @@ async function cashProof(context) {
   return json({ ok: true, image });
 }
 
-async function accessSession({ request, env }) {
+async function accessSessionRaw({ request, env }) {
   const token = readCookie(request.headers.get("Cookie") || "", COOKIE_NAME);
   if (!token) return null;
   return env.DB.prepare(
-    "SELECT c.id, c.access_scope, c.referral_code, c.reward_for_code_id, c.sprint_unlocked FROM access_sessions s " +
+    "SELECT c.id, c.access_scope, c.referral_code, c.reward_for_code_id, c.sprint_unlocked, c.duration_days, c.expires_at FROM access_sessions s " +
     "JOIN access_codes c ON c.id = s.code_id WHERE s.session_token_hash = ? AND s.site = ? " +
     "AND c.used_at IS NOT NULL AND c.access_scope IN (" + scopeParams + ") LIMIT 1"
   ).bind(await sha256(token), SITE, ...PRODUCT_SCOPES).first();
 }
 
+async function accessSession(context) {
+  const row = await accessSessionRaw(context);
+  if (!row) return null;
+  if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) return null;
+  return row;
+}
+
 async function redemptionPayload(DB, codeId) {
   const row = await DB.prepare(
     "SELECT (SELECT COUNT(*) FROM access_sessions WHERE code_id = ? AND site = ?) AS n, " +
-    "(SELECT COALESCE(max_devices, ?) FROM access_codes WHERE id = ?) AS max"
+    "COALESCE(max_devices, ?) AS max, duration_days, expires_at FROM access_codes WHERE id = ?"
   ).bind(codeId, SITE, MAX_DEVICES, codeId).first();
-  return { ok: true, scope: normalizeScope(), devices: Number(row?.n || 0), maxDevices: Number(row?.max || MAX_DEVICES) };
+  const expiresAt = row?.expires_at || null;
+  const isTrial = Boolean(expiresAt || Number(row?.duration_days) > 0);
+  const remainingDays = expiresAt ? Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.now()) / 86400_000)) : null;
+  return {
+    ok: true,
+    scope: normalizeScope(),
+    devices: Number(row?.n || 0),
+    maxDevices: Number(row?.max || MAX_DEVICES),
+    isTrial,
+    expiresAt,
+    remainingDays,
+  };
 }
 
 function normalizeScope() {
