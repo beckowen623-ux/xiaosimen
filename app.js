@@ -803,8 +803,9 @@ async function loadPurchaseOptions() {
     if (options.examMinutes && typeof options.examMinutes === 'object') {
       for (const [key, value] of Object.entries(options.examMinutes)) if (key in X4M_MINUTES_DEFAULT && Number.isInteger(value) && value >= 10 && value <= 300) x4mMinutes[key] = value;
     }
-    for (const [elementId, offer] of [['schoolOffer', options.xiaosimen], ['bundleOffer', options.bundle]]) {
+    for (const [elementId, offer] of [['schoolOffer', options.xiaosimen], ['trialOffer', options.trial], ['bundleOffer', options.bundle]]) {
       const offerElement = byId(elementId);
+      if (!offerElement) continue;
       const link = offerElement.querySelector('a');
       const copy = offerElement.querySelector('.offer-cta-row button') || offerElement.querySelector('button:not(#directPaySchool):not(#directPayBundle)');
       link.hidden = true;
@@ -1674,7 +1675,7 @@ function homeIntroHTML() {
       </div>
       ${contentStatsHTML()}
       <div class="editorial-hero-actions">
-        <button class="btn demo-btn" type="button" data-demo-video>▶ 52 秒看三大主线怎么用</button>
+        <button class="btn demo-btn" type="button" data-demo-video>▶ 1 分钟看三大主线怎么用</button>
       </div>
     </div>
     <figure class="editorial-hero-art" aria-hidden="true">
