@@ -37,6 +37,17 @@ function escapeHTML(value) {
 function normalize(value) {
   return value.trim().normalize('NFKC').toLowerCase();
 }
+const stageShort = {
+  '7-up': '七上',
+  '7-down': '七下',
+  '8-up': '八上',
+  '8-down': '八下',
+  '9-up': '九上',
+  '9-down': '九下',
+};
+const mustBar = document.getElementById('pointMustBar');
+const mustBtn = document.getElementById('pointMustBtn');
+let mustOnly = params.get('must') === '1';
 let reciteMode = false;
 let paidAccess = false;
 try { paidAccess = localStorage.getItem('xiaosimen_paid') === '1'; } catch {}
@@ -90,6 +101,7 @@ function pointHTML(item, sources) {
     : '';
   return `<article class="card point-card" aria-labelledby="${escapeHTML(item.id)}">
     <div class="point-meta">
+      ${item.must ? '<span class="chip chip-must">⭐ 考前必背</span>' : ''}
       <span class="chip ${item.type === 'trap' ? 'tone-daode' : ''}">${types[item.type]}</span>
       <span class="muted">${escapeHTML(item.topic)}</span>
     </div>
@@ -147,9 +159,9 @@ function openPointsPrint(matches, blankMode) {
       </div>
     </div>
     <div class="pt-pr-page">
-      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 313 条全科（语英＋小四门）权威口诀速记与默写纸。</div>` : ''}
+      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 335 条全科（语英＋小四门）权威口诀速记与默写纸。</div>` : ''}
       <header class="pt-pr-head">
-        <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${modeLabel}</h1>
+        <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${mustOnly ? '考前必背' : ''}${modeLabel}</h1>
         <p>人教版 · 姓名：__________　日期：__________　核对得分：______</p>
       </header>
       ${rowsHtml}
@@ -168,9 +180,36 @@ function updateURL() {
   if (stageFilter.value) query.set('book', stageFilter.value);
   if (topicFilter?.value) query.set('topic', topicFilter.value);
   if (typeFilter.value) query.set('type', typeFilter.value);
+  if (mustOnly) query.set('must', '1');
   const suffix = query.size ? `?${query}` : '';
   const url = `${location.pathname}${suffix}${location.hash}`;
   if (location.search !== suffix) history.replaceState(null, '', url);
+}
+function renderMustBar() {
+  if (!mustBar) return;
+  const packs = [];
+  for (const [subKey, info] of Object.entries(subjectInfo)) {
+    const items = data[subKey]?.items || [];
+    for (const [stKey, stLabel] of Object.entries(stageShort)) {
+      const cnt = items.filter(it => it.must && it.stage === stKey).length;
+      if (cnt > 0) packs.push({ subKey, stKey, label: `${stLabel}${info.name}`, cnt });
+    }
+  }
+  if (!packs.length) { mustBar.hidden = true; return; }
+  mustBar.hidden = false;
+  mustBar.innerHTML = `<span class="point-must-label">🔥 考前必背直达：</span>` + packs.map(p => {
+    const active = mustOnly && subject === p.subKey && stageFilter.value === p.stKey;
+    return `<button type="button" class="point-must-pill ${active ? 'is-active' : ''}" data-must-sub="${p.subKey}" data-must-stage="${p.stKey}">⭐ ${escapeHTML(p.label)} (${p.cnt})</button>`;
+  }).join('');
+}
+function syncMustBtn() {
+  if (!mustBtn) return;
+  const curMustCnt = (data[subject]?.items || []).filter(it => it.must && (!stageFilter.value || it.stage === stageFilter.value)).length;
+  mustBtn.setAttribute('aria-pressed', String(mustOnly));
+  mustBtn.classList.toggle('is-active', mustOnly);
+  mustBtn.textContent = mustOnly
+    ? `⭐ 已仅看考前必背 (${curMustCnt})`
+    : (curMustCnt > 0 ? `⭐ 只看考前必背 (${curMustCnt})` : '⭐ 只看考前必背');
 }
 function updateStages(preferred) {
   const available = new Set((data[subject]?.items || []).map(item => item.stage));
@@ -202,18 +241,22 @@ function render() {
   const currentTopic = topicFilter ? topicFilter.value : '';
   const currentType = typeFilter.value;
   const matches = bank.items.filter(item => {
+    if (mustOnly && !item.must) return false;
     if ((currentStage && item.stage !== currentStage) || (currentTopic && item.topic !== currentTopic) || (currentType && item.type !== currentType)) return false;
     if (!words.length) return true;
     const text = normalize([item.title, item.topic, item.mnemonic || '', item.rule, item.pitfall, item.question, item.answer].join(' '));
     return words.every(word => text.includes(word));
   });
-  status.textContent = `${subjectInfo[subject].name} · ${matches.length} 条考点`;
+  syncMustBtn();
+  renderMustBar();
+  status.textContent = `${subjectInfo[subject].name}${mustOnly ? ' · ⭐ 考前必背' : ''} · ${matches.length} 条考点`;
   currentMatches = matches;
   if (!matches.length) {
     results.innerHTML = '<div class="card points-empty"><p>没找到符合筛选条件的考点。</p><button class="btn" id="resetPoints" type="button">重置筛选</button></div>';
     document.getElementById('resetPoints').addEventListener('click', () => {
       keyword.value = '';
       stageFilter.value = '';
+      mustOnly = false;
       updateTopics('');
       typeFilter.value = '';
       updateURL();
@@ -245,9 +288,31 @@ tabList.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || subject === button.dataset.subject) return;
   subject = button.dataset.subject;
+  mustOnly = false;
   updateStages(stageFilter.value);
   updateTopics('');
   updateSubjectButtons();
+  updateURL();
+  render();
+});
+mustBar?.addEventListener('click', event => {
+  const pill = event.target.closest('[data-must-sub]');
+  if (!pill) return;
+  const targetSub = pill.dataset.mustSub;
+  const targetStage = pill.dataset.mustStage;
+  const alreadyOn = mustOnly && subject === targetSub && stageFilter.value === targetStage;
+  subject = targetSub;
+  updateStages(targetStage);
+  updateTopics('');
+  typeFilter.value = '';
+  keyword.value = '';
+  mustOnly = !alreadyOn;
+  updateSubjectButtons();
+  updateURL();
+  render();
+});
+mustBtn?.addEventListener('click', () => {
+  mustOnly = !mustOnly;
   updateURL();
   render();
 });

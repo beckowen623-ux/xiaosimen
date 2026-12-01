@@ -88,6 +88,15 @@
 
 /* 秒记口诀与反死记硬背实验室横幅 */
 .point-mnemonic { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #fef6e4; border-left: 3px solid #d97706; color: #78350f; font-size: 13.5px; line-height: 1.6; }
+
+/* 考前必背直达条与金色徽章 */
+.point-must-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 11px; padding: 9px 11px; border-radius: 10px; background: linear-gradient(90deg, #fffbeb, #fef3c7); border: 1px solid #f5d08a; }
+.point-must-label { font-size: 13px; font-weight: 700; color: #92400e; white-space: nowrap; }
+.point-must-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; border: 1px solid #e5b762; background: #fff; color: #92400e; font-size: 13px; font-weight: 650; cursor: pointer; transition: all .15s ease; }
+.point-must-pill:hover { background: #fef3c7; border-color: #d97706; }
+.point-must-pill.is-active { background: #d97706; border-color: #b45309; color: #fff; box-shadow: 0 2px 6px rgba(180, 83, 9, .24); }
+.point-must-toggle.is-active { background: #d97706; border-color: #b45309; color: #fff; }
+.chip-must { background: #fef3c7; color: #92400e; border: 1px solid #f5c36c; font-weight: 700; }
 .point-mnemonic b { color: #9a5b04; }
 .kp-lab-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px; background: linear-gradient(135deg, #fef6e4 0%, #f5efe0 100%); border: 1px solid #e7c97a; }
 .kp-lab-banner b { display: block; color: #78350f; font-size: 14.5px; }

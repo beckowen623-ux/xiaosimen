@@ -1415,6 +1415,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-01', '全科速记默写纸重磅上线「⭐ 考前必背」1 秒直达条并扩充至 335 条：新增八年级上册历史逐课考前必背 22 条（新统编 7 单元第 1–21 课完整覆盖，直接开背诵遮罩或一键打印 A4 挖空默写纸），同时为八上语文 30 条核心考点与《语英提分工坊》20 关必考新关统一标星，支持「⭐ 只看考前必背」一键过滤与收藏直达。'],
   ['2026-12-01', '语文主线重磅补强（八年级上册后半学期同步精讲与专题全覆盖）：全科速记默写纸新增 30 条语文核心考点（总计 313 条，语文达 90 条），涵盖第四/五单元 8 篇现代文易错字词/多音字/近义词与探究、第六单元《孟子》三章/《愚公移山》/《周亚夫军细柳》、课内外 9 首古诗词、新版必考名著《红岩》、病句盲区与句子排序、新闻/非连阅读及 6 单元写作与邀请函格式，速记页同步新增「专题筛选」下拉框；《语英提分工坊》同步扩容至 186 关（+20 关）＋ 10 期中英音频（新增《红岩》名著排雷与《富贵不能淫》文言精译开放免费试玩，新增第 6 期语文现代文高频字词女声听写）。'],
   ['2026-11-28', '《🎬 考点演播室》重磅上架历史初二上第 5 课《甲午中日战争与列强瓜分中国狂潮》完整版（15 分 58 秒男女双主持，11 张高频考点自动弹横幅，涵盖黄海海战邓世昌、威海卫北洋舰队覆没、《马关条约》资本输出、三国干涉还辽与美国“门户开放”，第 1–5 课全部前 10 分钟免费试看）。'],
   ['2026-11-27', '《🎬 考点演播室》重磅上架历史初二上第 4 课《洋务运动》完整版（22 分 14 秒男女双主持，16 张高频考点自动弹横幅，前 10 分钟免费试看）；全科速记默写再扩容至 283 条（语文补齐至 60 条：新增《诫子书》《生于忧患》《马说》《白雪歌》、古今异义 TOP 15、6 大必考名著速览、古诗赏析与中考一类文升格法；英语补齐至 60 条：新增冠词/数词/反意疑问句/高频易混词、短文填空 10 大秒杀口诀、情景交际、听力抢分与 5 大作文主题金句）；同步升级「晴空海盐蓝」清爽视觉界面，全套《考点冲刺卷》改为已购完整版即永久免费全解锁。'],
@@ -1687,7 +1688,7 @@ function contentStatsHTML() {
     real && `真题 ${real} 套`,
     `小四门 ${x4mCount} 题`,
     '语英/小四门 243 关工坊',
-    '313 条口诀默写',
+    '335 条口诀默写',
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
@@ -2305,7 +2306,7 @@ function x4mGroupHTML(queue, progress) {
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
-        <a class="btn" href="./key-points.html">${icon('book-open')} 313 条口诀默写</a>
+        <a class="btn" href="./key-points.html">${icon('book-open')} 335 条口诀默写</a>
         ${x4mOriginals.length ? `<button class="btn" type="button" data-national-open="${x4mOriginals[0].subject}" data-national-mode="paper">中考原卷</button>` : ''}
       </div>
     </div>
@@ -2559,7 +2560,7 @@ function x4mShowcaseCardHTML(compact = true) {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
-      <a class="btn" href="./key-points.html">📝 313 条带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html">📝 335 条带口诀 A4 默写纸</a>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷 2,453 道小四门真题 ›</button>' : ''}
     </div>
   </section>`;
@@ -2751,7 +2752,7 @@ function renderHome(focus = '') {
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
         <b>开通完整版 · 初一用到初三（单买 ¥99.9 / 3 人拼团 ¥59.9）</b>
-        <span>一次解锁三大提分主线、313 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
+        <span>一次解锁三大提分主线、335 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
     </section>` : '')}

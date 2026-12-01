@@ -66,14 +66,15 @@ check(read('app.js').includes('function readLabsBackup('), '进度备份已接�
 const kpHtml = read('key-points.html');
 check(!kpHtml.includes('小四门 + 英语'), '考点速记页副标题与实际 4 科一致', 'key-points.html 仍包含未上线的「小四门 + 英语」');
 check(kpHtml.includes('id="pointTopic"'), '考点速记页包含专题筛选下拉框 #pointTopic', 'key-points.html 缺少 #pointTopic');
+check(kpHtml.includes('id="pointMustBar"') && kpHtml.includes('id="pointMustBtn"'), '考点速记页包含考前必背直达条与筛选开关', 'key-points.html 缺少 #pointMustBar 或 #pointMustBtn');
 {
-  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/yy-lab-data.js'];
+  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-lishi.js', 'data/yy-lab-data.js'];
   const badHits = [];
   for (const rel of scanFiles) {
     const txt = read(rel);
-    if (/(校本作业|校本手册|\u5ef6\u5b89\u4e2d\u5b66)/.test(txt)) badHits.push(rel);
+    if (/(校本作业|校本手册|座号：|\u5ef6\u5b89\u4e2d\u5b66)/.test(txt)) badHits.push(rel);
   }
-  check(badHits.length === 0, '语文数据与前端页面零校本/学校名称泄露', `发现未脱敏校本标识：${badHits.join(', ')}`);
+  check(badHits.length === 0, '语文与历史数据及前端页面零校本/学校名称泄露', `发现未脱敏标识：${badHits.join(', ')}`);
 }
 
 // 4. app.js 试做转化闭环、埋点与云端同步防回归

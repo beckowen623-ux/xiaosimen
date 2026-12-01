@@ -79,7 +79,7 @@ window.YY_LAB_DATA = {
       ]
     },
     {
-      id: 'yy-ep06', lang: 'zh',
+      id: 'yy-ep06', must: true, lang: 'zh',
       title: '语文第 6 期：八上现代文高频字音字形与多音字红线听写',
       subtitle: '覆盖八上第四、五单元 8 篇核心课文 · 读读写写＋多音字＋近义词',
       duration: '约 1 分 30 秒',
@@ -555,7 +555,7 @@ window.YY_LAB_DATA = {
       redline: '竹简烤水叫“汗青”（三点水），不是“汉青”；浮萍带水草。'
     },
     {
-      id: 'p-31', stage: '初二上', title: '《饮酒（其五）》', author: '陶渊明', free: false,
+      id: 'p-31', must: true, stage: '初二上', title: '《饮酒（其五）》', author: '陶渊明', free: false,
       prompt: '写诗人采菊时无意间抬头偶遇南山、物我合一悠然心境的千古名句是：',
       fullLine: '采菊东篱下，悠然见南山。',
       segments: [
@@ -570,7 +570,7 @@ window.YY_LAB_DATA = {
       redline: '广字头“结庐”、竹字头“东篱”，必须是“悠然见南山”（非“望”）。'
     },
     {
-      id: 'p-32', stage: '初二上', title: '《春望》', author: '杜甫', free: false,
+      id: 'p-32', must: true, stage: '初二上', title: '《春望》', author: '杜甫', free: false,
       prompt: '写出安史之乱中战火连绵、家信无比珍贵的千古名句是：',
       fullLine: '烽火连三月，家书抵万金。',
       segments: [
@@ -585,7 +585,7 @@ window.YY_LAB_DATA = {
       redline: '火字旁“烽火”，提手旁“抵万金”，同篇“浑欲不胜簪”为竹字头“簪”。'
     },
     {
-      id: 'p-33', stage: '初二上', title: '《赤壁》', author: '杜牧', free: false,
+      id: 'p-33', must: true, stage: '初二上', title: '《赤壁》', author: '杜牧', free: false,
       prompt: '借史事设想、以小见大抒发英雄怀才不遇之叹的名句是：',
       fullLine: '东风不与周郎便，铜雀春深锁二乔。',
       segments: [
@@ -600,7 +600,7 @@ window.YY_LAB_DATA = {
       redline: '兵器“折戟”戈字旁，铁未“销”是金字旁，“铜雀”不是“铜鹊”。'
     },
     {
-      id: 'p-34', stage: '初二上', title: '《渔家傲（天接云涛连晓雾）》', author: '李清照', free: false,
+      id: 'p-34', must: true, stage: '初二上', title: '《渔家傲（天接云涛连晓雾）》', author: '李清照', free: false,
       prompt: '化用大鹏典故、表达冲破苦闷追求理想境界的豪放名句是：',
       fullLine: '九万里风鹏正举。风休住，蓬舟吹取三山去！',
       segments: [
@@ -615,7 +615,7 @@ window.YY_LAB_DATA = {
       redline: '言字旁“谩有惊人句”，草字头“蓬舟”，口字旁“嗟日暮”。'
     },
     {
-      id: 'p-35', stage: '初二上', title: '《浣溪沙（一曲新词酒一杯）》', author: '晏殊', free: false,
+      id: 'p-35', must: true, stage: '初二上', title: '《浣溪沙（一曲新词酒一杯）》', author: '晏殊', free: false,
       prompt: '被誉为“天然奇偶”、将时光流逝的怅惘与重逢的欣慰融为一体的名句是：',
       fullLine: '无可奈何花落去，似曾相识燕归来。',
       segments: [
@@ -630,7 +630,7 @@ window.YY_LAB_DATA = {
       redline: '似曾相识“燕”归来（非“雁”），小园香“径”独“徘徊”全双人旁。'
     },
     {
-      id: 'p-36', stage: '初二上', title: '《如梦令（常记溪亭日暮）》', author: '李清照', free: false,
+      id: 'p-36', must: true, stage: '初二上', title: '《如梦令（常记溪亭日暮）》', author: '李清照', free: false,
       prompt: '写急着划船找路、惊起水鸟展现少女欢快沉醉情态的句子是：',
       fullLine: '争渡，争渡，惊起一滩鸥鹭。',
       segments: [
@@ -990,7 +990,7 @@ window.YY_LAB_DATA = {
       mnemonic: '古诗情感常“双层”：边塞诗多思乡+报国，贬谪诗多失意+豁达'
     },
     {
-      id: 'r-19', genre: '记叙文/散文', title: '表现手法赏析（欲扬先抑 / 象征）', free: false,
+      id: 'r-19', must: true, genre: '记叙文/散文', title: '表现手法赏析（欲扬先抑 / 象征）', free: false,
       formula: ['① 精准点明表现手法（欲扬先抑/象征/对比）', '② 简述“抑什么、扬什么”或“物与人的相似点”', '③ 写出表达效果（波澜起伏 + 突出精神品格与赞美）'],
       excerpt: '“它没有婆娑的姿态，没有屈曲盘旋的虬枝……但是它伟岸，正直，朴质，严肃……它是树中的伟丈夫！”（茅盾《白杨礼赞》）',
       question: '这段文字运用了什么表现手法？有什么表达效果？（4分）',
@@ -1009,7 +1009,7 @@ window.YY_LAB_DATA = {
       mnemonic: '欲扬先抑三步走：点手法 + 拆一抑一扬 + 波澜起伏突品质'
     },
     {
-      id: 'r-20', genre: '记叙文/散文', title: '品味关键语句的深层含义', free: false,
+      id: 'r-20', must: true, genre: '记叙文/散文', title: '品味关键语句的深层含义', free: false,
       formula: ['① 拆出关键词的表层语境义', '② 结合上下文与主旨挖出深层哲理/情感', '③ 切忌只用白话把原句复述一遍'],
       excerpt: '“生命在那些终于要凋谢的花朵里永存，不断给世界以色彩，不断给世界以芬芳。”（严文井《永久的生命》）',
       question: '请结合全文，理解画线句子的深刻含义。（3分）',
@@ -1028,7 +1028,7 @@ window.YY_LAB_DATA = {
       mnemonic: '关键句含义必分两层：表层语境义 + 深层主旨/情感/哲理'
     },
     {
-      id: 'r-21', genre: '实用文/新闻', title: '新闻标题与导语拟写（一句话概括）', free: false,
+      id: 'r-21', must: true, genre: '实用文/新闻', title: '新闻标题与导语拟写（一句话概括）', free: false,
       formula: ['① 精准定位导语（首段/首句）', '② 套用“对象（何人/何地）+ 核心事件（做了什么/结果）”', '③ 删去修饰废话，严守题干字数上限'],
       excerpt: '“为了给广大市民和游客带来沉浸式非遗体验，近日，高邮市非遗文化展示馆开馆仪式在孟城东市举行。该馆设四大展厅，详细介绍了 84 个各级非遗项目……”',
       question: '请为上面的新闻拟写一则标题。（不超过 20 个字）（2分）',
@@ -1047,7 +1047,7 @@ window.YY_LAB_DATA = {
       mnemonic: '新闻标题去导语找：主体对象 + 核心事件，简洁不超限字'
     },
     {
-      id: 'r-22', genre: '非连续性文本', title: '信息筛选避坑与图表探究发现', free: false,
+      id: 'r-22', must: true, genre: '非连续性文本', title: '信息筛选避坑与图表探究发现', free: false,
       formula: ['① 读图表先看标题、横纵轴与时间跨度', '② 提炼规律趋势（持续发展/间隔规律/极值对比）', '③ 绝不能把表格数字原封不动抄一遍'],
       excerpt: '【材料二：我国嫦娥探月工程时间表】2004 嫦娥一号 → 2007 → 2010 → 2013 → 2018（嫦娥四号飞行 38 万千米、26 天首登月背）→ 2020（嫦娥五号带回 1731 克月壤）→ 2024 嫦娥六号。',
       question: '阅读材料二的时间节点（2004—2024），写出你的探究发现。（2分）',
@@ -1239,7 +1239,7 @@ window.YY_LAB_DATA = {
       explain: '汉语红线：增加可用倍数或百分数，但“减少/降低/缩短”只能用分数或百分数，绝不能说“减少两倍”！'
     },
     {
-      id: 'c-19', mode: 'bingju', title: '病句手术⑪：文言词引发的语义重复', free: false,
+      id: 'c-19', must: true, mode: 'bingju', title: '病句手术⑪：文言词引发的语义重复', free: false,
       tokens: ['看到', '相声演员', '滑稽的', '动作，', '台下', '观众都', '忍俊不禁地', '笑了起来。'],
       bugIdx: 7,
       bugTypes: ['成分赘余（语义重复）', '成分残缺', '搭配不当', '语序不当'],
@@ -1248,7 +1248,7 @@ window.YY_LAB_DATA = {
       explain: '“忍俊不禁”本身意为“忍不住发笑”，后面再加“笑了起来”属于文言词引发的语义重复！同类高频雷区：凯旋（归来）、堪称（之最）、浑身（遍体）鳞伤。'
     },
     {
-      id: 'c-20', mode: 'bingju', title: '病句手术⑫：主客颠倒与自相矛盾', free: false,
+      id: 'c-20', must: true, mode: 'bingju', title: '病句手术⑫：主客颠倒与自相矛盾', free: false,
       tokens: ['中国是', '四大文明', '古国中', '历史文化', '传承', '唯一', '没有断裂的国家', '之一。'],
       bugIdx: 7,
       bugTypes: ['不合逻辑（自相矛盾）', '成分残缺', '搭配不当', '句式杂糅'],
@@ -1257,7 +1257,7 @@ window.YY_LAB_DATA = {
       explain: '“唯一”表示只有一个，“之一”表示多个中的一个，二者前后自相矛盾！删去“之一”即可。'
     },
     {
-      id: 'c-21', mode: 'bingju', title: '病句手术⑬：表意不明（存在歧义）', free: false,
+      id: 'c-21', must: true, mode: 'bingju', title: '病句手术⑬：表意不明（存在歧义）', free: false,
       tokens: ['“唱支山歌', '给党听”', '歌咏比赛', '即将举行，', '届时', '校长和', '其他学校领导', '也将登台。'],
       bugIdx: 6,
       bugTypes: ['表意不明（歧义）', '成分残缺', '语序不当', '否定不当'],
@@ -1266,7 +1266,7 @@ window.YY_LAB_DATA = {
       explain: '“其他学校领导”切分边界不清，既可理解为“其他学校的领导”，也可理解为“本校的其他领导”，属于高频表意不明（歧义）病句！'
     },
     {
-      id: 'c-22', mode: 'wenyan', title: '句子衔接与排序 3 步实战', free: false,
+      id: 'c-22', must: true, mode: 'wenyan', title: '句子衔接与排序 3 步实战', free: false,
       word: '排序',
       mnemonic: '先看选项定首句，再抓指代/顶真/关联词捆绑单元，最后通读验语感',
       pairs: [
@@ -2079,7 +2079,7 @@ window.YY_LAB_DATA = {
       mnemonic: '“面刺”当面指责，“谤讥”公开议论（中性词无贬义）'
     },
     {
-      id: 't-17', stage: '初二上', title: '《得道多助，失道寡助》· 孟子', free: false,
+      id: 't-17', must: true, stage: '初二上', title: '《得道多助，失道寡助》· 孟子', free: false,
       sentence: '【域】民不以封疆之界，固国不以山溪之险，【威】天下不以兵革之利。寡助之至，亲戚【畔】之。',
       syntax: '名词活用为动词（域=限制；威=震慑）+ 通假字（畔通“叛”）。',
       keywords: [
@@ -2091,7 +2091,7 @@ window.YY_LAB_DATA = {
       mnemonic: '“域”限民、“威”震慑、“畔”同叛；“池”是护城河、“去”是离开'
     },
     {
-      id: 't-18', stage: '初二上', title: '《富贵不能淫》· 孟子', free: true,
+      id: 't-18', must: true, stage: '初二上', title: '《富贵不能淫》· 孟子', free: true,
       sentence: '富贵不能【淫】，贫贱不能【移】，威武不能【屈】。此之谓大丈夫。',
       syntax: '三大使动用法（淫=使……迷惑；移=使……动摇；屈=使……屈服）+ 固定句式（此之谓=这就叫作）。',
       keywords: [
@@ -2103,7 +2103,7 @@ window.YY_LAB_DATA = {
       mnemonic: '淫移屈全是“使动用法”，漏掉“使”字就扣采分点！'
     },
     {
-      id: 't-19', stage: '初二上', title: '《生于忧患，死于安乐》· 孟子', free: false,
+      id: 't-19', must: true, stage: '初二上', title: '《生于忧患，死于安乐》· 孟子', free: false,
       sentence: '所以【动】心【忍】性，【曾】益其所不能。入则无【法家拂士】，出则无敌国外患者，国恒亡。',
       syntax: '使动用法（动=使……惊动；忍=使……坚忍）+ 通假字（曾通“增”；拂通“弼”）。',
       keywords: [
@@ -2115,7 +2115,7 @@ window.YY_LAB_DATA = {
       mnemonic: '动忍使动、曾同增、拂读 bì 同弼（辅佐）'
     },
     {
-      id: 't-20', stage: '初二上', title: '《愚公移山》· 《列子》', free: false,
+      id: 't-20', must: true, stage: '初二上', title: '《愚公移山》· 《列子》', free: false,
       sentence: '北山愚公【长息】曰：“汝心之固，固不可彻，【曾】不若孀妻弱子……子子孙孙无【穷匮】也，而山不加增，何苦而不平？”',
       syntax: '古今异义（长息=长叹；曾=连……都）+ 宾语前置（何苦=苦何，愁什么）。',
       keywords: [
@@ -2127,7 +2127,7 @@ window.YY_LAB_DATA = {
       mnemonic: '“长息”是长叹非休息，“曾”译连…都，“何苦”是倒装“愁什么”'
     },
     {
-      id: 't-21', stage: '初二上', title: '《周亚夫军细柳》· 司马迁', free: false,
+      id: 't-21', must: true, stage: '初二上', title: '《周亚夫军细柳》· 司马迁', free: false,
       sentence: '于是上乃使使持节诏将军：“吾欲入劳军。”亚夫乃传言开壁门……将军约，军中不得驱驰。于是天子乃【按辔徐行】……【介胄】之士不拜，请以军礼见。',
       syntax: '古今异义（壁门=营垒之门；驱驰=纵马奔驰）+ 重点实词（按辔徐行 / 介胄）。',
       keywords: [
@@ -2552,7 +2552,7 @@ window.YY_LAB_DATA = {
       mnemonic: '简·爱核心魂：贫穷渺小不自卑，追求人格独立与精神平等'
     },
     {
-      id: 'cl-13', stage: '初二上', title: '《红岩》· 罗广斌、杨益言', free: true,
+      id: 'cl-13', must: true, stage: '初二上', title: '《红岩》· 罗广斌、杨益言', free: true,
       hero: '江姐（江雪琴）、许云峰、成岗、双枪老太婆、小萝卜头、刘思扬、华子良、甫志高',
       theme: '解放前夕重庆渣滓洞、白公馆地下党员宁死不屈、前仆后继的革命信仰史诗。',
       prompt: '选出关于《红岩》核心人物与情节的正确表述：',

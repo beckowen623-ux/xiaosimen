@@ -64,6 +64,7 @@
 
   const state = {
     tab: 'poems',
+    mustOnly: new URLSearchParams(location.search).get('must') === '1',
     idx: { poems: 0, translate: 0, classics: 0, reading: 0, clinic: 0, vocab: 0, grammar: 0, passage: 0, dialogue: 0, writing: 0 },
     // poems
     pActiveSlot: 0,
@@ -135,11 +136,18 @@
 
   function levelStripHTML(tab, list) {
     const cur = state.idx[tab];
-    return `<div class="yy-level-strip">${list.map((lv, i) => {
+    const mustCount = list.filter(lv => lv.must).length;
+    const onlyMust = state.mustOnly && mustCount > 0;
+    const toggleBtn = mustCount > 0
+      ? `<button type="button" class="yy-pill ${onlyMust ? 'is-cur' : ''}" id="yyMustToggle" style="${onlyMust ? 'background:#d97706;border-color:#b45309;color:#fff' : 'border-color:#e5b762;color:#92400e;background:#fffbeb'}">${onlyMust ? `⭐ 仅看考前必背 (${mustCount})` : `⭐ 只看考前必背 (${mustCount})`}</button>`
+      : '';
+    return `<div class="yy-level-strip">${toggleBtn}${list.map((lv, i) => {
+      if (onlyMust && !lv.must) return '';
       const locked = !paidAccess && !lv.free;
       const done = !!prog[lv.id];
       const cls = ['yy-pill', i === cur ? 'is-cur' : '', done ? 'is-done' : '', locked ? 'is-lock' : ''].filter(Boolean).join(' ');
-      return `<button type="button" class="${cls}" data-pick-lv="${i}">${done ? '✓ ' : (locked ? '🔒 ' : '')}第 ${i + 1} 关</button>`;
+      const star = lv.must ? '★ ' : '';
+      return `<button type="button" class="${cls}" data-pick-lv="${i}">${done ? '✓ ' : (locked ? '🔒 ' : star)}第 ${i + 1} 关</button>`;
     }).join('')}</div>`;
   }
 
@@ -147,7 +155,7 @@
     return `<div class="yy-lock-box">
       <span class="yy-chip gold">前 ${freeCnt} 关已免费体验</span>
       <h3>解锁全部 ${totalCnt} 关「${esc(moduleName)}」</h3>
-      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 186 关 ＋ 10 期中英双语音频 ＋ 全科 313 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
+      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 186 关 ＋ 10 期中英双语音频 ＋ 全科 335 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
       <div class="yy-actions">
         <a class="yy-btn primary" href="./?from=lab-yy-lock">去首页解锁完整版（3 人团低至 ¥59.9/人）→</a>
         <button type="button" class="yy-btn" data-pick-lv="0">先重温免费关卡</button>
@@ -779,7 +787,7 @@
             const epLocked = !paidAccess && !ep.free;
             return `<button type="button" class="yy-ep-row ${ep.id === cur.id ? 'is-active' : ''}" data-ep="${esc(ep.id)}">
               <div>
-                <div style="font-weight:700;font-size:14px">${epLocked ? '🔒 ' : '▶ '}第 ${idx + 1} 期 · ${ep.lang === 'en' ? '🇬🇧 ' : '🇨🇳 '}${esc(ep.title)}</div>
+                <div style="font-weight:700;font-size:14px">${epLocked ? '🔒 ' : '▶ '}${ep.must ? '⭐ ' : ''}第 ${idx + 1} 期 · ${ep.lang === 'en' ? '🇬🇧 ' : '🇨🇳 '}${esc(ep.title)}</div>
                 <div class="yy-sub">${esc(ep.subtitle)}</div>
               </div>
               <span class="yy-chip ${ep.free ? '' : 'gold'}">${ep.free ? '免费' : '完整版'}</span>
@@ -921,6 +929,15 @@
   }
 
   function wireStage() {
+    stageEl.querySelector('#yyMustToggle')?.addEventListener('click', () => {
+      state.mustOnly = !state.mustOnly;
+      const list = DATA[state.tab] || [];
+      if (state.mustOnly && list.length && !list[state.idx[state.tab]]?.must) {
+        const firstMust = list.findIndex(lv => lv.must);
+        if (firstMust >= 0) { state.idx[state.tab] = firstMust; resetLevel(state.tab); }
+      }
+      render();
+    });
     stageEl.querySelectorAll('[data-pick-lv]').forEach(btn => btn.addEventListener('click', () => {
       state.idx[state.tab] = Number(btn.dataset.pickLv) || 0;
       resetLevel(state.tab);
