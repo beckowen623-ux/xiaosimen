@@ -62,9 +62,19 @@ check(!indexHtml.includes('213 条'), 'index.html 已清除旧的 213 条表述'
 check(indexHtml.includes('href="./lab-yy.html"'), 'index.html 顶栏包含语英工坊入口', 'index.html 顶栏缺少 lab-yy.html 入口');
 check(read('app.js').includes('function readLabsBackup('), '进度备份已接入两座实验室通关进度', 'app.js 缺少 readLabsBackup');
 
-// 3. 考点速记页文案一致性
+// 3. 考点速记页文案一致性与脱敏防回归
 const kpHtml = read('key-points.html');
 check(!kpHtml.includes('小四门 + 英语'), '考点速记页副标题与实际 4 科一致', 'key-points.html 仍包含未上线的「小四门 + 英语」');
+check(kpHtml.includes('id="pointTopic"'), '考点速记页包含专题筛选下拉框 #pointTopic', 'key-points.html 缺少 #pointTopic');
+{
+  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/yy-lab-data.js'];
+  const badHits = [];
+  for (const rel of scanFiles) {
+    const txt = read(rel);
+    if (/(校本作业|校本手册|\u5ef6\u5b89\u4e2d\u5b66)/.test(txt)) badHits.push(rel);
+  }
+  check(badHits.length === 0, '语文数据与前端页面零校本/学校名称泄露', `发现未脱敏校本标识：${badHits.join(', ')}`);
+}
 
 // 4. app.js 试做转化闭环、埋点与云端同步防回归
 const appJs = read('app.js');

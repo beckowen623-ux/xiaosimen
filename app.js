@@ -1415,6 +1415,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-01', '语文主线重磅补强（八年级上册后半学期同步精讲与专题全覆盖）：全科速记默写纸新增 30 条语文核心考点（总计 313 条，语文达 90 条），涵盖第四/五单元 8 篇现代文易错字词/多音字/近义词与探究、第六单元《孟子》三章/《愚公移山》/《周亚夫军细柳》、课内外 9 首古诗词、新版必考名著《红岩》、病句盲区与句子排序、新闻/非连阅读及 6 单元写作与邀请函格式，速记页同步新增「专题筛选」下拉框；《语英提分工坊》同步扩容至 186 关（+20 关）＋ 10 期中英音频（新增《红岩》名著排雷与《富贵不能淫》文言精译开放免费试玩，新增第 6 期语文现代文高频字词女声听写）。'],
   ['2026-11-28', '《🎬 考点演播室》重磅上架历史初二上第 5 课《甲午中日战争与列强瓜分中国狂潮》完整版（15 分 58 秒男女双主持，11 张高频考点自动弹横幅，涵盖黄海海战邓世昌、威海卫北洋舰队覆没、《马关条约》资本输出、三国干涉还辽与美国“门户开放”，第 1–5 课全部前 10 分钟免费试看）。'],
   ['2026-11-27', '《🎬 考点演播室》重磅上架历史初二上第 4 课《洋务运动》完整版（22 分 14 秒男女双主持，16 张高频考点自动弹横幅，前 10 分钟免费试看）；全科速记默写再扩容至 283 条（语文补齐至 60 条：新增《诫子书》《生于忧患》《马说》《白雪歌》、古今异义 TOP 15、6 大必考名著速览、古诗赏析与中考一类文升格法；英语补齐至 60 条：新增冠词/数词/反意疑问句/高频易混词、短文填空 10 大秒杀口诀、情景交际、听力抢分与 5 大作文主题金句）；同步升级「晴空海盐蓝」清爽视觉界面，全套《考点冲刺卷》改为已购完整版即永久免费全解锁。'],
   ['2026-11-27', '《语英提分工坊》重磅升级至 10 大实战台 166 关 ＋ 9 期中英双语真实音频：语文新增「📚 12 部中考必考名著导读排雷（附 A4 排雷手卡打印）」与 2 期女声听写（高频字音字形＋16 篇文言古今异义）；英语新增「🗣️ 12 关情景交际与补全对话」、4 期美式标准男女双声 MP3（不规则动词韵律/易混词/15 分作文金句跟读/6 大情景微对话），且全部英语实战台顶部常驻 🔊 朗读按钮，微信与手机端随时点听。'],
@@ -1685,8 +1686,8 @@ function contentStatsHTML() {
     claude && `精编卷 ${claude} 套`,
     real && `真题 ${real} 套`,
     `小四门 ${x4mCount} 题`,
-    '语英/小四门 223 关工坊',
-    '283 条口诀默写',
+    '语英/小四门 243 关工坊',
+    '313 条口诀默写',
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
@@ -2304,7 +2305,7 @@ function x4mGroupHTML(queue, progress) {
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
-        <a class="btn" href="./key-points.html">${icon('book-open')} 283 条口诀默写</a>
+        <a class="btn" href="./key-points.html">${icon('book-open')} 313 条口诀默写</a>
         ${x4mOriginals.length ? `<button class="btn" type="button" data-national-open="${x4mOriginals[0].subject}" data-national-mode="paper">中考原卷</button>` : ''}
       </div>
     </div>
@@ -2558,7 +2559,7 @@ function x4mShowcaseCardHTML(compact = true) {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
-      <a class="btn" href="./key-points.html">📝 283 条带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html">📝 313 条带口诀 A4 默写纸</a>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷 2,453 道小四门真题 ›</button>' : ''}
     </div>
   </section>`;
@@ -2583,8 +2584,8 @@ function yyShowcaseCardHTML() {
       <span class="yy-ml-badge">📖 语英主线 · 默写零错字 · 踩点拿高分</span>
       <a class="yy-ml-more" href="./lab-yy.html">进入完整工坊 →</a>
     </div>
-    <h2>《语英提分工坊》10 大实战台 166 关 ＋ 9 期中英双语音频</h2>
-    <p class="x4m-ml-lead">语文 5 台全覆盖：<b>古诗易错字、16 篇文言精译、12 部必考名著排雷、阅读采分点对比、文言病句手术</b>；英语 5 台全打通：<b>词形搭配、语法线索、短文填空还原、情景对话、作文三级升格</b>，全配常驻 <b>🔊 英文朗读</b> 与 <b>4 期真实美式音频</b>！</p>
+    <h2>《语英提分工坊》10 大实战台 186 关 ＋ 10 期中英双语音频</h2>
+    <p class="x4m-ml-lead">语文 5 台全覆盖：<b>36 篇古诗易错字、21 篇文言精译、13 部必考名著排雷（含《红岩》）、22 个阅读采分点对比、22 关文言病句与排序</b>；英语 5 台全打通：<b>词形搭配、语法线索、短文填空还原、情景对话、作文三级升格</b>，全配常驻 <b>🔊 英文朗读</b> 与 <b>4 期真实美式音频</b>！</p>
     <div class="yy-ml-demo-grid">
       <div class="yy-ml-demo-box">
         <b>✍️ 5 秒试玩 · 古诗文易错字排雷</b>
@@ -2622,22 +2623,22 @@ function yyShowcaseCardHTML() {
       </div>
     </div>
     <div class="x4m-ml-grid" style="margin-top:10px">
-      <a class="x4m-ml-tile" href="./lab-yy.html?tab=poems"><b>✍️ 古诗易错字</b><small>30 篇排雷 · 前 6 关免费</small></a>
-      <a class="x4m-ml-tile" href="./lab-yy.html?tab=translate"><b>📜 文言句精译</b><small>16 篇采分词 · 印 A4 卡</small></a>
-      <a class="x4m-ml-tile" href="./lab-yy.html?tab=classics"><b>📚 名著排雷</b><small>12 部必考名著 · 印 A4 卡</small></a>
-      <a class="x4m-ml-tile" href="./lab-yy.html?tab=reading"><b>🔍 阅读采分点</b><small>18 母题对比 · 印 A4 卡</small></a>
-      <a class="x4m-ml-tile" href="./lab-yy.html?tab=clinic"><b>🩺 文言与病句</b><small>18 关找茬手术 · 前 4 关免费</small></a>
+      <a class="x4m-ml-tile" href="./lab-yy.html?tab=poems"><b>✍️ 古诗易错字</b><small>36 篇排雷 · 前 6 关免费</small></a>
+      <a class="x4m-ml-tile" href="./lab-yy.html?tab=translate"><b>📜 文言句精译</b><small>21 篇采分词 · 印 A4 卡</small></a>
+      <a class="x4m-ml-tile" href="./lab-yy.html?tab=classics"><b>📚 名著排雷</b><small>13 部必考名著 · 含《红岩》</small></a>
+      <a class="x4m-ml-tile" href="./lab-yy.html?tab=reading"><b>🔍 阅读采分点</b><small>22 母题对比 · 印 A4 卡</small></a>
+      <a class="x4m-ml-tile" href="./lab-yy.html?tab=clinic"><b>🩺 文言与病句</b><small>22 关手术排序 · 前 4 关免费</small></a>
       <a class="x4m-ml-tile is-yy-en" href="./lab-yy.html?tab=vocab"><b>⚡ 词形与搭配</b><small>18 组常驻 🔊 点读</small></a>
       <a class="x4m-ml-tile is-yy-en" href="./lab-yy.html?tab=grammar"><b>🧩 语法找线索</b><small>18 关完形破案 · 常驻 🔊</small></a>
       <a class="x4m-ml-tile is-yy-en" href="./lab-yy.html?tab=passage"><b>📰 短文与还原</b><small>12 篇真题微短文 · 常驻 🔊</small></a>
       <a class="x4m-ml-tile is-yy-en" href="./lab-yy.html?tab=dialogue"><b>🗣️ 情景对话</b><small>12 关交际补全 · 常驻 🔊</small></a>
       <a class="x4m-ml-tile is-yy-en" href="./lab-yy.html?tab=writing"><b>✨ 作文升格</b><small>12 话题 10→15 分 · 印金句卡</small></a>
-      <a class="x4m-ml-tile is-audio" href="./lab-yy.html?tab=audio&lang=zh"><b>🇨🇳 语文听写</b><small>5 期女声 · 字音/古诗/文言</small></a>
+      <a class="x4m-ml-tile is-audio" href="./lab-yy.html?tab=audio&lang=zh"><b>🇨🇳 语文听写</b><small>6 期女声 · 字音/古诗/文言</small></a>
       <a class="x4m-ml-tile is-audio" href="./lab-yy.html?tab=audio&lang=en"><b>🇬🇧 英语听力</b><small>4 期美式男女声 · 动词/金句/对话</small></a>
     </div>
     <div class="x4m-ml-foot">
-      <a class="btn primary" href="./lab-yy.html">▶ 进入《语英提分工坊》（166 关＋9 期中英音频）→</a>
-      <a class="btn" href="./key-points.html?subject=yuwen">📝 90 条语英带口诀 A4 默写纸</a>
+      <a class="btn primary" href="./lab-yy.html">▶ 进入《语英提分工坊》（186 关＋10 期中英音频）→</a>
+      <a class="btn" href="./key-points.html?subject=yuwen">📝 150 条语英带口诀 A4 默写纸</a>
       <a class="btn" href="./lab-yy.html?tab=audio&lang=en">🎧 听 4 期英语真实音频</a>
     </div>
   </section>
@@ -2650,7 +2651,7 @@ function yyShowcaseCardHTML() {
     <div class="x4m-ml-foot">
       ${yyEb.map(p => `<button type="button" class="btn sm" data-earlybird="${esc(p.id)}">📄 ${esc(gradeText(p.title))}</button>`).join('')}
       ${enSync.slice(0, 2).map(p => `<button type="button" class="btn sm" data-claude-phone="${esc(p.id)}">📘 ${esc(gradeText(p.title))}</button>`).join('')}
-      <a class="btn sm" href="./key-points.html?subject=yingyu">英语 45 条口诀默写纸 ›</a>
+      <a class="btn sm" href="./key-points.html?subject=yingyu">英语 60 条口诀默写纸 ›</a>
     </div>
   </section>`;
 }
@@ -2750,7 +2751,7 @@ function renderHome(focus = '') {
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
         <b>开通完整版 · 初一用到初三（单买 ¥99.9 / 3 人拼团 ¥59.9）</b>
-        <span>一次解锁三大提分主线、283 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
+        <span>一次解锁三大提分主线、313 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
     </section>` : '')}
@@ -4033,7 +4034,7 @@ async function openWeeklyPoster() {
     const tiles = [
       { label: '累计答题数', value: `${totalAnswered} 题`, sub: `本周新答 ${weekAnswered} 题`, accent: '#164e3f' },
       { label: '综合正确率', value: totalAnswered ? `${acc}%` : '待开启', sub: `累计答对 ${totalCorrect} 题`, accent: '#15803d' },
-      { label: '连续学习天数', value: `${streak} 天`, sub: `小四门 ${x4mCleared}/57 关 · 语英 ${yyCleared}/166 关`, accent: '#b45309' },
+      { label: '连续学习天数', value: `${streak} 天`, sub: `小四门 ${x4mCleared}/57 关 · 语英 ${yyCleared}/186 关`, accent: '#b45309' },
       { label: '已练知识点 / 错题本', value: `${kpPoints.size} 个点`, sub: wrongCount ? `错题本待清 ${wrongCount} 题` : '错题本已清零', accent: '#b83b2a' },
     ];
     const cardW = 306, cardH = 152, gapX = 20, gapY = 18, startX = 44, startY = 274;

@@ -24,6 +24,7 @@ const tabList = document.getElementById('pointSubjects');
 const filters = document.getElementById('pointFilters');
 const keyword = document.getElementById('pointSearch');
 const stageFilter = document.getElementById('pointStage');
+const topicFilter = document.getElementById('pointTopic');
 const typeFilter = document.getElementById('pointType');
 const status = document.getElementById('pointStatus');
 const results = document.getElementById('pointResults');
@@ -146,7 +147,7 @@ function openPointsPrint(matches, blankMode) {
       </div>
     </div>
     <div class="pt-pr-page">
-      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 253 条全科（语英＋小四门）权威口诀速记与默写纸。</div>` : ''}
+      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 313 条全科（语英＋小四门）权威口诀速记与默写纸。</div>` : ''}
       <header class="pt-pr-head">
         <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${modeLabel}</h1>
         <p>人教版 · 姓名：__________　日期：__________　核对得分：______</p>
@@ -165,6 +166,7 @@ function updateURL() {
   const query = new URLSearchParams();
   if (subject !== 'yuwen') query.set('subject', subject);
   if (stageFilter.value) query.set('book', stageFilter.value);
+  if (topicFilter?.value) query.set('topic', topicFilter.value);
   if (typeFilter.value) query.set('type', typeFilter.value);
   const suffix = query.size ? `?${query}` : '';
   const url = `${location.pathname}${suffix}${location.hash}`;
@@ -176,6 +178,18 @@ function updateStages(preferred) {
     .filter(key => available.has(key)).map(key => `<option value="${key}">${stages[key]}</option>`).join('');
   stageFilter.value = available.has(preferred) ? preferred : '';
 }
+function updateTopics(preferred) {
+  if (!topicFilter) return;
+  const currentStage = stageFilter.value;
+  const items = (data[subject]?.items || []).filter(item => !currentStage || item.stage === currentStage);
+  const topics = [];
+  for (const item of items) {
+    if (item.topic && !topics.includes(item.topic)) topics.push(item.topic);
+  }
+  topicFilter.innerHTML = '<option value="">全部专题</option>' + topics
+    .map(t => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+  topicFilter.value = topics.includes(preferred) ? preferred : '';
+}
 function render() {
   const bank = data[subject];
   if (!bank?.items?.length) {
@@ -185,9 +199,10 @@ function render() {
   }
   const words = normalize(keyword.value).split(/\s+/).filter(Boolean);
   const currentStage = stageFilter.value;
+  const currentTopic = topicFilter ? topicFilter.value : '';
   const currentType = typeFilter.value;
   const matches = bank.items.filter(item => {
-    if ((currentStage && item.stage !== currentStage) || (currentType && item.type !== currentType)) return false;
+    if ((currentStage && item.stage !== currentStage) || (currentTopic && item.topic !== currentTopic) || (currentType && item.type !== currentType)) return false;
     if (!words.length) return true;
     const text = normalize([item.title, item.topic, item.mnemonic || '', item.rule, item.pitfall, item.question, item.answer].join(' '));
     return words.every(word => text.includes(word));
@@ -199,6 +214,7 @@ function render() {
     document.getElementById('resetPoints').addEventListener('click', () => {
       keyword.value = '';
       stageFilter.value = '';
+      updateTopics('');
       typeFilter.value = '';
       updateURL();
       render();
@@ -230,11 +246,17 @@ tabList.addEventListener('click', event => {
   if (!button || subject === button.dataset.subject) return;
   subject = button.dataset.subject;
   updateStages(stageFilter.value);
+  updateTopics('');
   updateSubjectButtons();
   updateURL();
   render();
 });
-for (const filter of [stageFilter, typeFilter]) {
+stageFilter.addEventListener('change', () => {
+  updateTopics(topicFilter?.value || '');
+  updateURL();
+  render();
+});
+for (const filter of [topicFilter, typeFilter].filter(Boolean)) {
   filter.addEventListener('change', () => { updateURL(); render(); });
 }
 keyword.addEventListener('input', event => { if (!event.isComposing) render(); });
@@ -244,6 +266,7 @@ let currentMatches = [];
 function currentFilteredMatches() { return currentMatches; }
 
 updateStages(params.get('book'));
+updateTopics(params.get('topic'));
 typeFilter.value = Object.hasOwn(types, params.get('type')) ? params.get('type') : '';
 updateSubjectButtons();
 filters.hidden = false;

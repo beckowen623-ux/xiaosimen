@@ -106,7 +106,7 @@
   }
   function updateProgress() {
     const ids = allLevelIds();
-    const total = ids.length || 166;
+    const total = ids.length || 186;
     const done = ids.filter(id => prog[id]).length;
     if (progSummary) progSummary.textContent = `已攻克 ${done} / ${total} 关`;
     if (progFill) progFill.style.width = `${Math.round((done / total) * 100)}%`;
@@ -147,7 +147,7 @@
     return `<div class="yy-lock-box">
       <span class="yy-chip gold">前 ${freeCnt} 关已免费体验</span>
       <h3>解锁全部 ${totalCnt} 关「${esc(moduleName)}」</h3>
-      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 166 关 ＋ 9 期中英双语音频 ＋ 全科 253 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
+      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 186 关 ＋ 10 期中英双语音频 ＋ 全科 313 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
       <div class="yy-actions">
         <a class="yy-btn primary" href="./?from=lab-yy-lock">去首页解锁完整版（3 人团低至 ¥59.9/人）→</a>
         <button type="button" class="yy-btn" data-pick-lv="0">先重温免费关卡</button>
@@ -232,13 +232,13 @@
       </article>`;
   }
 
-  // ==================== 1.5 文言文必考句精译（16 篇） ====================
+  // ==================== 1.5 文言文必考句精译（21 篇） ====================
   function renderTranslate() {
     const list = DATA.translate || [];
     const cur = state.idx.translate;
     const lv = list[cur];
     if (!lv) return '';
-    if (!paidAccess && !lv.free) return levelStripHTML('translate', list) + lockBoxHTML('中考 16 篇文言必考句精译', list.length, 4);
+    if (!paidAccess && !lv.free) return levelStripHTML('translate', list) + lockBoxHTML('中考 21 篇文言必考句精译', list.length, 5);
 
     const allRight = lv.keywords.every((kw, ki) => state.tAns[ki] === kw.answer);
     if (allRight) markDone(lv.id);
@@ -248,7 +248,7 @@
       <article class="yy-card">
         <div class="yy-card-head">
           <span class="yy-chip">${esc(lv.stage)} · ${esc(lv.title)}</span>
-          <button type="button" class="yy-btn sm gold" id="yyPrintTranslate">🖨️ 印 A4《16 篇文言精译手卡》</button>
+          <button type="button" class="yy-btn sm gold" id="yyPrintTranslate">🖨️ 印 A4《21 篇文言精译手卡》</button>
         </div>
         <div class="yy-wenyan-sent" style="padding:14px;border-radius:12px;background:#faf8f1;border:1px solid #e2dac8;line-height:1.8">${sentHtml}</div>
         <div class="yy-sub"><b>句式/踩分点提示：</b>${esc(lv.syntax)}</div>
@@ -277,13 +277,13 @@
       </article>`;
   }
 
-  // ==================== 1.8 中考 12 部必考名著导读 & 情节排雷 ====================
+  // ==================== 1.8 中考 13 部必考名著导读 & 情节排雷 ====================
   function renderClassics() {
     const list = DATA.classics || [];
     const cur = state.idx.classics;
     const lv = list[cur];
     if (!lv) return '';
-    if (!paidAccess && !lv.free) return levelStripHTML('classics', list) + lockBoxHTML('中考 12 部必考名著排雷', list.length, 3);
+    if (!paidAccess && !lv.free) return levelStripHTML('classics', list) + lockBoxHTML('中考 13 部必考名著排雷', list.length, 4);
 
     const solved = state.clChoice === lv.answer;
     if (solved) markDone(lv.id);
@@ -292,7 +292,7 @@
       <article class="yy-card">
         <div class="yy-card-head">
           <span class="yy-chip">${esc(lv.stage)} · 必考名著 ${cur + 1}/${list.length}</span>
-          <button type="button" class="yy-btn sm gold" id="yyPrintClassics">🖨️ 印 A4《12 部名著排雷手卡》</button>
+          <button type="button" class="yy-btn sm gold" id="yyPrintClassics">🖨️ 印 A4《13 部名著排雷手卡》</button>
         </div>
         <h2>${esc(lv.title)}</h2>
         <div class="yy-excerpt">
@@ -794,7 +794,7 @@
         <div class="yy-ap-sub">${esc(cur.subtitle)} · ${esc(cur.duration)}</div>
         ${locked ? `
           <div style="padding:12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13.5px">
-            本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 先用 30 天，或永久完整版（单买 ¥99.9，3 人拼团 ¥59.9/人）解锁全 9 期中英音频＋小四门 6 期故事！
+            本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 先用 30 天，或永久完整版（单买 ¥99.9，3 人拼团 ¥59.9/人）解锁全 10 期中英音频＋小四门 6 期故事！
             <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?from=lab-yy-audio">去首页解锁完整版 →</a></div>
           </div>
         ` : `
@@ -840,8 +840,8 @@
     const picked = paidAccess ? list : list.slice(0, freeLimit);
     const omitted = list.length - picked.length;
     const title = isReading ? '中考语文阅读答题公式速查卡'
-      : isTranslate ? '中考 16 篇文言必考句精译手卡'
-      : isClassics ? '中考 12 部必考名著导读排雷手卡'
+      : isTranslate ? '中考 21 篇文言必考句精译手卡'
+      : isClassics ? '中考 13 部必考名著导读排雷手卡'
       : '中考英语作文三级升格金句手卡';
 
     const itemsHtml = isReading

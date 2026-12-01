@@ -19,7 +19,7 @@
     "@type": "WebSite",
     "name": "爱丽克丝中考题库",
     "url": "https://x4m.cc.cd/",
-    "description": "初一到初三全科三大提分主线：小四门《考点演播室》视频与 57 关闯关、数理化 395 个知识点与 59 大名师压轴模型秒搜补缺、《语英提分工坊》8 大实战台 142 关与 3 期听写、全科 253 条带口诀 A4 挖空默写纸、71 套同步章节卷与全国各地中考真题。"
+    "description": "初一到初三全科三大提分主线：小四门《考点演播室》视频与 57 关闯关、数理化 395 个知识点与 59 大名师压轴模型秒搜补缺、《语英提分工坊》10 大实战台 186 关与 10 期中英音频、全科 313 条带口诀 A4 挖空默写纸、71 套同步章节卷与全国各地中考真题。"
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/elx-badge.svg">
@@ -35,7 +35,7 @@
   <script src="./knowledge.js?v=9" defer></script>
   <!-- 真题目录（早鸟卷、同步卷、小升初都靠它）和页面脚本同时下载，不用等脚本跑起来再下；版本号发布时自动填 -->
   <link rel="preload" as="script" href="data/national-catalog.js?v=__NATIONAL_VERSION__">
-  <script src="./app.js?v=47" defer></script>
+  <script src="./app.js?v=48" defer></script>
   <!-- 第二次打开不用等网络：脚本、题库存在本机（sw.js），网页 3 秒没回来就用上次的版本 -->
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {}); });</script>
 </head>
@@ -111,7 +111,7 @@
     <ul class="unlock-trust" aria-label="核心权益">
       <li>✓ 作者自家孩子同步自用，本次期中从年级中上游冲进名列前茅</li>
       <li>✓ 一次买断 ¥99.9（3 人拼团每人低至 ¥59.9），初一用到初三</li>
-      <li>✓ 含数理化 395 点/59 大压轴模型 ＋ 小四门演播室/57 关 ＋ 语英工坊 166 关 ＋ 283 条口诀默写 ＋ 全套冲刺卷</li>
+      <li>✓ 含数理化 395 点/59 大压轴模型 ＋ 小四门演播室/57 关 ＋ 语英工坊 186 关 ＋ 313 条口诀默写 ＋ 全套冲刺卷</li>
       <li>✓ 3 台设备共用 + 云端错题本同步 + 后续新课新题免费更新</li>
     </ul>
     <div class="unlock-compare" aria-label="性价比对比">
@@ -135,7 +135,7 @@
     <div class="access-offers">
       <section id="schoolOffer" class="offer-primary">
         <h3>单人完整版 ¥99.9 <span class="offer-badge">3 人拼团低至 ¥59.9/人</span></h3>
-        <p class="muted offer-note">一次买断全科三大主线（小四门演播室视频+57 关 / 数理化 395 点+59 大模型+125 道大题 / 语英工坊 166 关+9 期中英音频）＋ 283 条带口诀 A4 默写纸 ＋ 全部《考点冲刺卷》＋ 3 台云端同步。</p>
+        <p class="muted offer-note">一次买断全科三大主线（小四门演播室视频+57 关 / 数理化 395 点+59 大模型+125 道大题 / 语英工坊 186 关+10 期中英音频）＋ 313 条带口诀 A4 默写纸 ＋ 全部《考点冲刺卷》＋ 3 台云端同步。</p>
         <button class="btn primary" type="button" id="directPaySchool" hidden>微信/支付宝直接买（付款秒解锁）</button>
         <div class="offer-cta-row">
           <button class="btn primary" type="button" hidden>复制闲鱼口令（推荐）</button>
@@ -173,7 +173,7 @@
           <p class="free-note">一次发放 3 个独立码，无需等待拼单或繁琐操作，拿到码立刻各自兑换生效。</p>
         </details>
         <section id="shareOffer">
-          <div data-share-offer data-price="79.9" data-save="20" data-message="我在用爱丽克丝中考题库给孩子全科提分：作者写给自家孩子用、期中考冲进名列前茅，包含小四门《考点演播室》视频+57关闯关、数理化395点与59大压轴模型秒搜、《语英提分工坊》10大实战台166关+9期中英双语音频和全科283条带口诀A4默写纸。3人拼团每人低至59.9，点链接先免费试：" data-poster-title="爱丽克丝中考题库" data-poster-sub="自家孩子亲用期中冲进名列前茅 · 全科三大提分主线" data-poster-points="作者自家孩子同步自用，本次期中从年级中上游冲进名列前茅|小四门《考点演播室》双主持视频＋57 关反死记硬背闯关＋6 期女声故事|数理化 395 个知识点与 59 大压轴模型秒搜直达＋125 道规范解答大题|《语英提分工坊》166 关（古诗/文言/12 部名著/英语短文对话作文升格）＋9 期中英音频|一键打印教研风 A4 补缺卷与全科 283 条带口诀默写纸，3 台设备云端同步" data-poster-colors="#4f6d8a,#3a546d"></div>
+          <div data-share-offer data-price="79.9" data-save="20" data-message="我在用爱丽克丝中考题库给孩子全科提分：作者写给自家孩子用、期中考冲进名列前茅，包含小四门《考点演播室》视频+57关闯关、数理化395点与59大压轴模型秒搜、《语英提分工坊》10大实战台186关+10期中英双语音频和全科313条带口诀A4默写纸。3人拼团每人低至59.9，点链接先免费试：" data-poster-title="爱丽克丝中考题库" data-poster-sub="自家孩子亲用期中冲进名列前茅 · 全科三大提分主线" data-poster-points="作者自家孩子同步自用，本次期中从年级中上游冲进名列前茅|小四门《考点演播室》双主持视频＋57 关反死记硬背闯关＋6 期女声故事|数理化 395 个知识点与 59 大压轴模型秒搜直达＋125 道规范解答大题|《语英提分工坊》186 关（古诗/文言/13 部名著含《红岩》/阅读病句/英语升格）＋10 期中英音频|一键打印教研风 A4 补缺卷与全科 313 条带口诀默写纸，3 台设备云端同步" data-poster-colors="#4f6d8a,#3a546d"></div>
         </section>
       </details>
       <section id="bundleOffer">
