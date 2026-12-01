@@ -37,7 +37,7 @@ const pages = [
   "key-points.html", "key-points.js", "key-points.css",
   "models.html", "models.css", "models.js", "lab-x4m.html", "lab-x4m.css", "lab-x4m.js",
   "lab-yy.html", "lab-yy.css", "lab-yy.js",
-  "robots.txt", "sitemap.xml",
+  "robots.txt", "12bc7c3346ddc5bc9fdf031dce24dafc.txt", "sitemap.xml",
   "manifest.webmanifest", "_routes.json", "_headers", "sw.js",
   "national-exams.js", "national-exams.css", "knowledge.js", "knowledge.css",
 ];
