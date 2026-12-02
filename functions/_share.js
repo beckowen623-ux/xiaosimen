@@ -1,6 +1,8 @@
 // 分享得 5 元（两个题库共用，文件内容保持一致）。
 // 每个浏览器一个专属分享链接 ?s=<id>；3 位不同的人（网络、设备都不同，且不是分享者自己）打开后解锁 6 位分享验证码。
 // 只存哈希后的网络和设备标识，不存 IP。站长在 tinawin.cc.cd/admin 输入验证码核对并标记已使用。
+import { clientIp } from "./_client-ip.js";
+
 export const SHARE_REQUIRED = 3;
 const ID_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const DEVICE_RE = /^[a-z0-9-]{16,64}$/i;
@@ -15,7 +17,7 @@ export async function handleShare(context, site) {
   const device = String(body.device || "");
   if (!DEVICE_RE.test(device)) return json({ ok: false, message: "BAD_DEVICE" }, 400);
   const dev = await sha256(`share-device:${device}`);
-  const net = await sha256(`share-net:${networkKey(request)}`);
+  const net = await sha256(`share-net:${networkKey(request, env)}`);
   if (path === "/api/share/me") return mine(env.DB, site, dev, net);
   if (path === "/api/share/open") return open(env.DB, String(body.s || "").toUpperCase(), dev, net);
   return json({ ok: false }, 404);
@@ -56,8 +58,8 @@ async function open(DB, id, dev, net) {
 }
 
 // IPv6 取前 64 位（同一家庭宽带下的设备算同一个网络）
-function networkKey(request) {
-  const ip = request.headers.get("cf-connecting-ip") || "";
+function networkKey(request, env) {
+  const ip = clientIp(request, env);
   if (ip.includes(":")) return ip.split(":").slice(0, 4).join(":");
   return ip;
 }

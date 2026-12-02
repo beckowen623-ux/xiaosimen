@@ -1,5 +1,10 @@
 # 技术变更记录
 
+## 2026-12-02 · Antigravity · 同步考证站真实访客 IP 识别模块与 `_share.js`（main）
+- **改动**：同步新增 `functions/_client-ip.js` 并更新 `functions/_share.js` 改用 `clientIp(request, env)`（未配置 `EO_ORIGIN_SECRET` 时自动回退 `CF-Connecting-IP`，行为与之前完全一致）。
+- **原因**：保持考证题库与中考题库 `functions/_share.js` 完全一致，为后续 EdgeOne 接入做好兼容准备。
+- **验证**：`node tests/validate.mjs` 与 `node tests/smoke.mjs`（50 项冒烟）全部通过。
+
 ## 2026-12-01 · Antigravity · 上线「⭐ 考前必背」1 秒直达机制 ＋ 新增八上历史逐课考前必背 22 条（全科速记 335 条）（main）
 - **「⭐ 考前必背」高优快车道 (`key-points.{html,css,js}`, `lab-yy.{html,js}`, `data/key-points-yuwen.js`, `data/yy-lab-data.js`)**：
   - 数据层引入轻量标记 `must: true`（对外展示为 `⭐ 考前必背`，零校本/学校标识）；已为八上语文 30 条核心考点与《语英提分工坊》20 关必考新关 + 第 6 期听写音频打标；
