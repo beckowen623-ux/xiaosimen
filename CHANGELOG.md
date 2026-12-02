@@ -1,5 +1,13 @@
 # 技术变更记录
 
+## 2026-12-02 · Antigravity · 接入 EdgeOne 准备：全量切用 `clientIp` 与音视频分流 `v.x4m.cc.cd`（main）
+- **改动**：
+  - `functions/_middleware.js`：`networkHash`（免费整卷按网络限次）、`redeem`（兑换码失败限流）与 `activateCodeSession`（直付发码）三处 IP 读取全部改为 `clientIp(request, env)`（`functions/` 下除 `_client-ip.js` 外已无直接读取 `CF-Connecting-IP`）。
+  - `app.js`、`lab-x4m.js`、`lab-yy.js`：新增 `resolveMediaUrl`，当页面域名为 `x4m.cc.cd` 或 `eo.x4m.cc.cd` 时，将 `/api/media/...` 演播室视频及 `.mp4/.webm/.mp3/.m4a` 站内相对音视频地址统一改写为 `https://v.x4m.cc.cd/...`（Cloudflare 直出，不经过 EdgeOne）；其余域名保持相对路径。
+  - `tests/smoke.mjs`：新增 `clientIp` 在免费整卷 `networkHash` 与兑换码限流中生效（暗号正确取 `EO-Connecting-IP`，错误回退 `CF-Connecting-IP`）的冒烟单测。
+- **原因**：为中考题库 `x4m.cc.cd` 切换至腾讯云 EdgeOne 免费版做好真实 IP 识别与音视频分流准备。
+- **验证**：`node tests/validate.mjs` 与 `node tests/smoke.mjs` 全部通过。
+
 ## 2026-12-02 · Antigravity · 兼容逗号分隔 Cookie 头解析（main）
 - **改动**：`functions/_middleware.js` 的 `readCookie` 从 `.split(";")` 改为 `.split(/[;,]/)`。
 - **原因**：同步考证站修复，兼容 EdgeOne 等反代回源时可能用逗号拼接 HTTP/2 多条 `Cookie` 头的情况。

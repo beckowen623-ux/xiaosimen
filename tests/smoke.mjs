@@ -128,6 +128,96 @@ check(missingImgs.length === 0 && imgCount > 0,
   `全库原卷与答案图片零死链（共 ${imgCount} 页）`,
   `发现 ${missingImgs.length} 张缺失或空图片：${missingImgs.slice(0, 5).join(', ')}`);
 
+// 7. EdgeOne 真实访客 IP（clientIp）在 networkHash（免费整卷）与兑换码限流中生效
+const { onRequest: middlewareOnRequest } = await import(new URL('../functions/_middleware.js', import.meta.url).href);
+const eoSecret = 'e'.repeat(64);
+const freeUses = [];
+const redeemFailures = [];
+const mockDb = {
+  prepare(sql) {
+    return {
+      bind(...args) {
+        return {
+          async first() {
+            if (sql.includes('COUNT(*) AS n FROM redeem_failures')) {
+              const [ip] = args;
+              return { n: redeemFailures.filter(r => r.ip === ip).length };
+            }
+            return null;
+          },
+          async all() {
+            if (sql.includes('FROM free_paper_uses')) {
+              const [net] = args;
+              return { results: freeUses.filter(r => r.net === net) };
+            }
+            return { results: [] };
+          },
+          async run() {
+            if (sql.includes('INSERT OR IGNORE INTO free_paper_uses')) {
+              const [net, , kind, paper_id, paper_title] = args;
+              if (!freeUses.some(r => r.net === net && r.kind === kind)) {
+                freeUses.push({ net, kind, paper_id, paper_title });
+              }
+            } else if (sql.includes('INSERT INTO redeem_failures')) {
+              const [ip] = args;
+              redeemFailures.push({ ip });
+            }
+            return { meta: { changes: 1 } };
+          },
+        };
+      },
+    };
+  },
+};
+// 7a. 暗号正确时，不同 EO-Connecting-IP 即使共用同一 CF-Connecting-IP 也互不拦截（免费整卷）
+const freeReq1 = new Request('https://x4m.cc.cd/api/access/free-use', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': eoSecret, 'EO-Connecting-IP': '1.1.1.1', 'CF-Connecting-IP': '43.174.246.116' },
+  body: JSON.stringify({ kind: 'phone', paperId: 'paper-a', title: 'A' }),
+});
+const freeRes1 = await middlewareOnRequest({ request: freeReq1, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+const freeReq2 = new Request('https://x4m.cc.cd/api/access/free-use', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': eoSecret, 'EO-Connecting-IP': '2.2.2.2', 'CF-Connecting-IP': '43.174.246.116' },
+  body: JSON.stringify({ kind: 'phone', paperId: 'paper-b', title: 'B' }),
+});
+const freeRes2 = await middlewareOnRequest({ request: freeReq2, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+check(freeRes1.status === 200 && freeRes2.status === 200,
+  '免费整卷 networkHash 在暗号匹配时按 EO-Connecting-IP 区分不同访客',
+  `free-use 预期均为 200，实际 ${freeRes1.status} / ${freeRes2.status}`);
+// 7b. 暗号错误时，伪造 EO-Connecting-IP 必须回退到 CF-Connecting-IP（同 CF IP 被拦截）
+const freeReqSpoof1 = new Request('https://x4m.cc.cd/api/access/free-use', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': 'wrong', 'EO-Connecting-IP': '3.3.3.3', 'CF-Connecting-IP': '9.9.9.9' },
+  body: JSON.stringify({ kind: 'phone', paperId: 'paper-c', title: 'C' }),
+});
+await middlewareOnRequest({ request: freeReqSpoof1, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+const freeReqSpoof2 = new Request('https://x4m.cc.cd/api/access/free-use', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': 'wrong', 'EO-Connecting-IP': '4.4.4.4', 'CF-Connecting-IP': '9.9.9.9' },
+  body: JSON.stringify({ kind: 'phone', paperId: 'paper-d', title: 'D' }),
+});
+const freeResSpoof2 = await middlewareOnRequest({ request: freeReqSpoof2, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+check(freeResSpoof2.status === 409,
+  '免费整卷 networkHash 在暗号错误时回退 CF-Connecting-IP（防伪造）',
+  `暗号错误时预期 409，实际 ${freeResSpoof2.status}`);
+// 7c. 兑换码失败限流：暗号正确记录 EO-Connecting-IP，暗号错误记录 CF-Connecting-IP
+const redeemGood = new Request('https://x4m.cc.cd/api/access/redeem', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': eoSecret, 'EO-Connecting-IP': '5.5.5.5', 'CF-Connecting-IP': '43.174.246.116' },
+  body: JSON.stringify({ code: 'INVALID-CODE-1' }),
+});
+await middlewareOnRequest({ request: redeemGood, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+const redeemBad = new Request('https://x4m.cc.cd/api/access/redeem', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', 'X-EO-Origin-Secret': 'wrong', 'EO-Connecting-IP': '6.6.6.6', 'CF-Connecting-IP': '8.8.8.8' },
+  body: JSON.stringify({ code: 'INVALID-CODE-2' }),
+});
+await middlewareOnRequest({ request: redeemBad, env: { DB: mockDb, EO_ORIGIN_SECRET: eoSecret }, next: () => new Response('next') });
+check(redeemFailures.map(r => r.ip).join(',') === '5.5.5.5,8.8.8.8',
+  '兑换码限流在暗号正确/错误时分别记录 EO-Connecting-IP 与 CF-Connecting-IP',
+  `redeem_failures 实际记录: ${redeemFailures.map(r => r.ip).join(',')}`);
+
 console.log(`SMOKE CHECKS: ${ok.length} 通过，${errors.length} 失败`);
 if (errors.length) {
   for (const e of errors) console.error(' - FAIL:', e);

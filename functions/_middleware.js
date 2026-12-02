@@ -3,6 +3,7 @@ import { SPRINT_PAPERS } from "./_sprint.js";
 import { handleShare } from "./_share.js";
 import { handleUpload, listMyUploads } from "./_uploads.js";
 import { handlePay } from "./_pay.js";
+import { clientIp } from "./_client-ip.js";
 
 const COOKIE_NAME = "xiaosimen_access";
 const SITE = "xiaosimen";
@@ -51,8 +52,8 @@ export async function onRequest(context) {
 
 // ---- 免费整卷：每个网络打印 1 次整卷、手机做 1 套整卷；同一套可反复用 ----
 const FREE_KINDS = new Set(["print", "phone"]);
-async function networkHash(request) {
-  let ip = request.headers.get("CF-Connecting-IP") || "";
+async function networkHash(request, env) {
+  let ip = clientIp(request, env);
   if (ip.includes(":")) ip = ip.split(":").slice(0, 4).join(":"); // IPv6 按 /64 网段算，避免换地址重复领
   return ip ? await sha256("x4m-free-v1|" + ip) : "";
 }
@@ -88,7 +89,7 @@ async function freeStatus({ request, env }) {
   if (request.method !== "POST") return json({ ok: false }, 405);
   if (!env.DB) return json({ ok: false, reason: "UNAVAILABLE" }, 503);
   const body = await request.json().catch(() => ({}));
-  const net = await networkHash(request);
+  const net = await networkHash(request, env);
   const dev = await deviceHash(body);
   return json({ ok: true, free: await freeRows(env, net, dev) });
 }
@@ -100,7 +101,7 @@ async function freeUse({ request, env }) {
   const paperId = String(body.paperId || "").slice(0, 120);
   const title = String(body.title || "").slice(0, 80);
   if (!FREE_KINDS.has(kind) || !/^[\w.:-]{3,120}$/.test(paperId)) return json({ ok: false, reason: "INVALID" }, 400);
-  const net = await networkHash(request);
+  const net = await networkHash(request, env);
   const dev = await deviceHash(body);
   if (!net && !dev) return json({ ok: false, reason: "UNAVAILABLE" }, 503);
   const before = await freeRows(env, net, dev);
@@ -140,7 +141,7 @@ async function redeem({ request, env }) {
     referralCode = form.get("referralCode") || "";
   }
 
-  const ip = request.headers.get("CF-Connecting-IP") || "";
+  const ip = clientIp(request, env);
   const since = new Date(Date.now() - FAILURE_WINDOW_MS).toISOString();
   const failures = await env.DB.prepare("SELECT COUNT(*) AS n FROM redeem_failures WHERE ip = ? AND failed_at > ?")
     .bind(ip, since).first();
@@ -455,7 +456,7 @@ async function progressBackup(context) {
 // 供网页直付 Webhook 自动发码后，直接为当前浏览器签发会话与 Cookie
 async function activateCodeSession(context, codeId, referralCode = "", source = "direct") {
   const { request, env } = context;
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ip = clientIp(request, env) || "unknown";
   const existingToken = readCookie(request.headers.get("Cookie") || "", COOKIE_NAME);
   if (existingToken) {
     const existing = await env.DB.prepare(

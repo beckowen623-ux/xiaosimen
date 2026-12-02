@@ -2548,7 +2548,7 @@ function x4mShowcaseCardHTML(compact = true) {
         <b>🎧 首页 1 秒免费试听：历史故事第 1 期</b>
         <span>《商鞅扛木头到秦始皇砸铜钱：100 秒听懂分封、郡县与秦汉大一统》</span>
       </div>
-      <audio class="x4m-ml-mini-audio" controls preload="none" src="./assets/audio/x4m-ep01.mp3"></audio>
+      <audio class="x4m-ml-mini-audio" controls preload="none" src="${resolveMediaUrl('./assets/audio/x4m-ep01.mp3')}"></audio>
     </div>
     <div class="x4m-ml-grid">
       <a class="x4m-ml-tile is-studio" href="./lab-x4m.html?tab=studio"><b>🎬 考点演播室</b><small>男女双主持 · 前 10 分钟免费</small></a>
@@ -2613,14 +2613,14 @@ function yyShowcaseCardHTML() {
           <b>🇨🇳 1 秒试听 · 语文易错字听写第 1 期</b>
           <span>观沧海·次北固山下·论语·木兰诗 13 组红线字</span>
         </div>
-        <audio class="x4m-ml-mini-audio" controls preload="none" src="./assets/audio/yy-ep01.mp3"></audio>
+        <audio class="x4m-ml-mini-audio" controls preload="none" src="${resolveMediaUrl('./assets/audio/yy-ep01.mp3')}"></audio>
       </div>
       <div class="x4m-ml-audio-bar yy-ml-audio-bar" style="margin-bottom:0">
         <div class="x4m-ml-audio-info">
           <b>🇬🇧 1 秒试听 · 英语作文 15 分金句跟读</b>
           <span>美式标准发音 · 6 大必考主题高分句慢速跟读</span>
         </div>
-        <audio class="x4m-ml-mini-audio" controls preload="none" src="./assets/audio/yy-en-03.mp3"></audio>
+        <audio class="x4m-ml-mini-audio" controls preload="none" src="${resolveMediaUrl('./assets/audio/yy-en-03.mp3')}"></audio>
       </div>
     </div>
     <div class="x4m-ml-grid" style="margin-top:10px">
@@ -4627,12 +4627,26 @@ async function init() {
 }
 init();
 
+// 音视频分流：x4m.cc.cd / eo.x4m.cc.cd 上所有音视频走 Cloudflare 子域名 v.x4m.cc.cd（不经过 EdgeOne）
+function resolveMediaUrl(url) {
+  const raw = String(url || '');
+  const origin = /^(?:x4m\.cc\.cd|eo\.x4m\.cc\.cd)$/i.test(location.hostname) ? 'https://v.x4m.cc.cd' : '';
+  if (!raw || !origin || /^https?:\/\//i.test(raw)) return raw;
+  const clean = raw.replace(/^\.\//, '/');
+  const path = clean.startsWith('/') ? clean : '/' + clean;
+  const noQuery = path.split('?')[0];
+  if (path.startsWith('/api/media/') || /\.(?:mp4|webm|mp3|m4a)$/i.test(noQuery)) {
+    return origin + path;
+  }
+  return raw;
+}
+
 // 首页“看怎么用”：点了才加载视频，不拖慢首页
 document.addEventListener('click', event => {
   if (!event.target.closest('[data-demo-video]')) return;
   const dialog = byId('demoDialog');
   const video = byId('demoVideo');
-  if (!video.src) { video.poster = video.dataset.poster || ''; video.src = video.dataset.src; }
+  if (!video.src) { video.poster = video.dataset.poster || ''; video.src = resolveMediaUrl(video.dataset.src); }
   dialog.showModal();
   video.play().catch(() => {});
   trackVisit('demo_video');

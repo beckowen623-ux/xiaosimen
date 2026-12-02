@@ -1,6 +1,20 @@
 'use strict';
 (() => {
   const PROG_KEY = 'xiaosimen-yy-lab-v1';
+  const MEDIA_ORIGIN = /^(?:x4m\.cc\.cd|eo\.x4m\.cc\.cd)$/i.test(location.hostname)
+    ? 'https://v.x4m.cc.cd'
+    : '';
+  function resolveMediaUrl(url) {
+    const raw = String(url || '');
+    if (!raw || !MEDIA_ORIGIN || /^https?:\/\//i.test(raw)) return raw;
+    const clean = raw.replace(/^\.\//, '/');
+    const path = clean.startsWith('/') ? clean : '/' + clean;
+    const noQuery = path.split('?')[0];
+    if (path.startsWith('/api/media/') || /\.(?:mp4|webm|mp3|m4a)$/i.test(noQuery)) {
+      return MEDIA_ORIGIN + path;
+    }
+    return raw;
+  }
   const stageEl = document.getElementById('yyStage');
   const progSummary = document.getElementById('yyProgSummary');
   const progFill = document.getElementById('yyProgFill');
@@ -806,7 +820,7 @@
             <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?from=lab-yy-audio">去首页解锁完整版 →</a></div>
           </div>
         ` : `
-          <audio id="yyAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(cur.src)}"></audio>
+          <audio id="yyAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(resolveMediaUrl(cur.src))}"></audio>
           <div class="yy-ap-controls">
             <span style="font-size:12px;color:#cfe2f2">语速：</span>
             ${[0.75, 0.85, 1, 1.15, 1.25].map(r => `<button type="button" class="yy-ap-btn ${state.audioRate === r ? 'is-on' : ''}" data-ar="${r}">${r}x</button>`).join('')}

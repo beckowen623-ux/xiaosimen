@@ -1,6 +1,20 @@
 'use strict';
 (() => {
   const PROG_KEY = 'xiaosimen-x4m-lab-v1';
+  const MEDIA_ORIGIN = /^(?:x4m\.cc\.cd|eo\.x4m\.cc\.cd)$/i.test(location.hostname)
+    ? 'https://v.x4m.cc.cd'
+    : '';
+  function resolveMediaUrl(url) {
+    const raw = String(url || '');
+    if (!raw || !MEDIA_ORIGIN || /^https?:\/\//i.test(raw)) return raw;
+    const clean = raw.replace(/^\.\//, '/');
+    const path = clean.startsWith('/') ? clean : '/' + clean;
+    const noQuery = path.split('?')[0];
+    if (path.startsWith('/api/media/') || /\.(?:mp4|webm|mp3|m4a)$/i.test(noQuery)) {
+      return MEDIA_ORIGIN + path;
+    }
+    return raw;
+  }
   const stageEl = document.getElementById('lxStage');
   const progSummary = document.getElementById('lxProgSummary');
   const progFill = document.getElementById('lxProgFill');
@@ -445,7 +459,7 @@
 
     const stageMediaHtml = isReady
       ? `<div class="lx-video-wrap">
-           <video id="lxStudioVideo" controls playsinline preload="metadata" ${cur.poster ? `poster="${esc(cur.poster)}"` : ''} src="${esc(cur.videoUrl)}"></video>
+           <video id="lxStudioVideo" controls playsinline preload="metadata" ${cur.poster ? `poster="${esc(cur.poster)}"` : ''} src="${esc(resolveMediaUrl(cur.videoUrl))}"></video>
            ${state.showLockedHit && !paidAccess && !cur.free ? `
              <div class="lx-video-lock-overlay">
                <h3>已免费试看前 ${previewMin} 分钟</h3>
@@ -522,7 +536,7 @@
         <div class="lx-ap-title">${esc(curEp.badge)} ${esc(curEp.title)}</div>
         <div class="lx-ap-sub">${esc(curEp.sub || '专属女声纯净讲述 · 上学路上 / 睡前 2 分钟听懂核心考点')}</div>
         ${curAllowed
-          ? `<audio id="lxAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(curEp.src)}"></audio>
+          ? `<audio id="lxAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(resolveMediaUrl(curEp.src))}"></audio>
              <div class="lx-ap-controls">
                <button type="button" class="lx-ap-btn" id="lxSeekBack">↺ -15s</button>
                <button type="button" class="lx-ap-btn" id="lxSeekFwd">+15s ↻</button>
