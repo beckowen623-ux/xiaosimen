@@ -1,5 +1,10 @@
 # 技术变更记录
 
+## 2026-12-02 · Antigravity · 兼容逗号分隔 Cookie 头解析（main）
+- **改动**：`functions/_middleware.js` 的 `readCookie` 从 `.split(";")` 改为 `.split(/[;,]/)`。
+- **原因**：同步考证站修复，兼容 EdgeOne 等反代回源时可能用逗号拼接 HTTP/2 多条 `Cookie` 头的情况。
+- **验证**：`node tests/validate.mjs` 与 `node tests/smoke.mjs`（50 项冒烟）全部通过。
+
 ## 2026-12-02 · Antigravity · 同步考证站真实访客 IP 识别模块与 `_share.js`（main）
 - **改动**：同步新增 `functions/_client-ip.js` 并更新 `functions/_share.js` 改用 `clientIp(request, env)`（未配置 `EO_ORIGIN_SECRET` 时自动回退 `CF-Connecting-IP`，行为与之前完全一致）。
 - **原因**：保持考证题库与中考题库 `functions/_share.js` 完全一致，为后续 EdgeOne 接入做好兼容准备。

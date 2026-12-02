@@ -396,8 +396,8 @@ function buildCookie(token) {
 }
 
 function readCookie(header, name) {
-  return header
-    .split(";")
+  return String(header || "")
+    .split(/[;,]/)
     .map((part) => part.trim())
     .find((part) => part.startsWith(name + "="))
     ?.slice(name.length + 1);
