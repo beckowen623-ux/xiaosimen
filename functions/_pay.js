@@ -3,6 +3,7 @@
 // 前端自动隐藏直付入口，不影响现有闲鱼购买流程。配置说明见 docs/WEB_PAY_SETUP.md。
 import { canEarnReferralReward, newReferralCode } from "./_referrals.js";
 import { bump, chinaDay, normalizeSource } from "./api/_stats.js";
+import { clientIp } from "./_client-ip.js";
 
 const HASH_PREFIX = "sha256:";
 const OWNER_COOKIE_NAME = "elx_pay_owner";
@@ -206,6 +207,9 @@ export async function ensurePayTable(DB) {
     }
   }
   await DB.prepare(
+    "CREATE TABLE IF NOT EXISTS pay_claim_failures (ip TEXT NOT NULL, failed_at TEXT NOT NULL)"
+  ).run();
+  await DB.prepare(
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_pay_orders_provider_order_id " +
     "ON pay_orders(provider_order_id) WHERE provider_order_id IS NOT NULL AND provider_order_id <> ''"
   ).run();
@@ -221,6 +225,7 @@ export async function handlePay(context, helpers) {
   if (url.pathname === "/api/pay/create") return payCreate(context, helpers);
   if (url.pathname === "/api/pay/status") return payStatus(context, helpers);
   if (url.pathname === "/api/pay/webhook") return payWebhook(context);
+  if (url.pathname === "/api/pay/claim") return payClaim(context, helpers);
   return json({ ok: false }, 404);
 }
 
@@ -575,6 +580,11 @@ async function payStatus(context, helpers) {
     });
   }
 
+  return respondPaid(context, helpers, order);
+}
+
+// 已支付订单：激活当前浏览器会话并返回兑换码（status 轮询与订单号领码共用）。
+async function respondPaid(context, helpers, order) {
   const res = await helpers.activateCodeSession(context, order.access_code_id, order.referral_code || "", order.source || "direct");
   const payload = await res.json();
   const out = json({
@@ -586,6 +596,86 @@ async function payStatus(context, helpers) {
   const cookie = res.headers.get("Set-Cookie");
   if (cookie) out.headers.set("Set-Cookie", cookie);
   return out;
+}
+
+const SITE_HOSTS = { accounting: "tinawin.cc.cd", xiaosimen: "x4m.cc.cd" };
+const CLAIM_FAIL_LIMIT = 10;
+const CLAIM_CONTACT = "请私信我“题库”并附上爱发电订单截图，我来手动处理。";
+
+// 用爱发电订单号自助领码：覆盖“换了浏览器付款”和“直接在爱发电主页下单（没带本站订单号）”两种情况。
+// 订单号只有买家和站长能看到；每个 IP 每小时最多失败 10 次。
+async function payClaim(context, helpers) {
+  const { request, env } = context;
+  if (request.method !== "POST") return json({ ok: false }, 405);
+  if (!hasAfdianApi(env)) {
+    return json({ ok: false, reason: "PAY_DISABLED", message: "网页直付尚未开启。" }, 503);
+  }
+  const body = await request.json().catch(() => ({}));
+  const afdianNo = String(body?.afdianOrderNo || "").replace(/\s+/g, "").trim();
+  const ip = clientIp(request, env) || "unknown";
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const fails = await env.DB.prepare("SELECT COUNT(*) AS n FROM pay_claim_failures WHERE ip = ? AND failed_at > ?")
+    .bind(ip, since).first();
+  if (Number(fails?.n || 0) >= CLAIM_FAIL_LIMIT) {
+    return json({ ok: false, reason: "RATE_LIMITED", message: "尝试次数过多，请 1 小时后再试，或" + CLAIM_CONTACT }, 429);
+  }
+  const fail = async (status, reason, message) => {
+    await env.DB.prepare("INSERT INTO pay_claim_failures (ip, failed_at) VALUES (?, ?)").bind(ip, new Date().toISOString()).run();
+    return json({ ok: false, reason, message }, status);
+  };
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(afdianNo)) {
+    return fail(400, "INVALID_ORDER_NO", "订单号格式不对，请在爱发电「我的订单」里复制完整订单号。");
+  }
+
+  const byProvider = () => env.DB.prepare("SELECT * FROM pay_orders WHERE provider_order_id = ? LIMIT 1").bind(afdianNo).first();
+  let order = await byProvider();
+  if (!order) {
+    const verified = await verifyAfdianOrder(env, afdianNo);
+    if (!verified.ok) {
+      return fail(404, "NOT_PAID", "没有查到这笔已付款的爱发电订单，请核对订单号；刚付完款的话等 1 分钟再试。");
+    }
+    if (verified.customOrderId) {
+      const linked = await env.DB.prepare("SELECT * FROM pay_orders WHERE out_trade_no = ? LIMIT 1").bind(verified.customOrderId).first();
+      if (!linked) return fail(404, "ORDER_NOT_FOUND", "这笔订单不是从本站发起的，" + CLAIM_CONTACT);
+      if (linked.status === "pending") await fulfillOrder(env, linked.out_trade_no, verified.amountCents, afdianNo);
+      order = await env.DB.prepare("SELECT * FROM pay_orders WHERE out_trade_no = ? LIMIT 1").bind(verified.customOrderId).first();
+    } else {
+      // 买家直接在爱发电主页下单：按实付金额匹配本站可自助领取的档位（不含分享价、补差价）。
+      const skuKey = Object.keys(SKU_CONFIG).find((key) => {
+        const s = SKU_CONFIG[key];
+        return s.kind === "new" && !s.requiresShare && (s.site === helpers.site || s.site === "any") &&
+          s.amountCents === verified.amountCents;
+      });
+      if (!skuKey) {
+        return json({ ok: false, reason: "UNMATCHED_AMOUNT", message: "这笔订单的金额对应不到本站可自助领取的档位（分享价、补差价需从本站按钮发起），" + CLAIM_CONTACT }, 409);
+      }
+      const prefix = helpers.site === "accounting" ? "KZ" : "X4M";
+      const outTradeNo = `${prefix}${Date.now().toString(36).toUpperCase()}${randomChars(6)}`;
+      await env.DB.prepare(
+        "INSERT INTO pay_orders (out_trade_no, site, sku, provider, amount_cents, status, source, created_at) " +
+        "VALUES (?, ?, ?, 'afdian', ?, 'pending', 'afdian', ?)"
+      ).bind(outTradeNo, helpers.site, skuKey, SKU_CONFIG[skuKey].amountCents, new Date().toISOString()).run();
+      await fulfillOrder(env, outTradeNo, verified.amountCents, afdianNo);
+      order = await byProvider();
+    }
+  }
+
+  if (!order) return json({ ok: false, reason: "IN_PROGRESS", message: "订单正在处理，请 1 分钟后再试。" }, 409);
+  const isBundle = SKU_CONFIG[order.sku]?.scope === "bundle";
+  if (order.site !== helpers.site && !isBundle) {
+    const host = SITE_HOSTS[order.site] || "另一个题库";
+    return json({ ok: false, reason: "WRONG_SITE", message: `这是另一个题库的订单，请打开 ${host} 用同一个订单号领取。` }, 409);
+  }
+  if (order.status === "already_upgraded") {
+    return json({ ok: false, reason: "ALREADY_UPGRADED", message: "这笔补差价对应的月卡之前已经升级过了，" + CLAIM_CONTACT }, 409);
+  }
+  if (order.status === "amount_mismatch") {
+    return json({ ok: false, reason: "AMOUNT_MISMATCH", message: "这笔订单实付金额不足，" + CLAIM_CONTACT }, 409);
+  }
+  if (order.status !== "paid" || !order.access_code_id) {
+    return json({ ok: false, reason: "IN_PROGRESS", message: "订单正在处理，请 1 分钟后再试。" }, 409);
+  }
+  return respondPaid(context, helpers, order);
 }
 
 async function callAfdianQueryOrder(env, paramsObj) {

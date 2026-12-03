@@ -1009,6 +1009,8 @@ function syncDirectPayButtons() {
   if (schoolBtn) schoolBtn.hidden = !show;
   if (trialBtn) trialBtn.hidden = !show;
   if (bundleBtn) bundleBtn.hidden = !show;
+  const hint = byId('directPayHint');
+  if (hint) hint.hidden = !show;
   if (shareBtn) shareBtn.hidden = !(show && shareCode);
   if (upgradeSec) upgradeSec.hidden = !canUpgrade;
   if (upgradeShareBtn) upgradeShareBtn.hidden = !(canUpgrade && shareCode);
@@ -1065,6 +1067,106 @@ function closePayConfirmOverlay() {
   byId('payConfirmOverlay')?.remove();
 }
 
+function setPayOverlayStatus(title, desc) {
+  const t = byId('payConfirmTitle');
+  const d = byId('payConfirmDesc');
+  if (t) t.textContent = title;
+  if (d) d.textContent = desc;
+}
+
+// 付款成功后的统一处理：本页解锁、显示兑换码（轮询到账与订单号领码共用）。
+function showPayPaid(st) {
+  const setStatus = setPayOverlayStatus;
+  paidAccess = true;
+  trialMeta = {
+    isTrial: Boolean(st.isTrial),
+    expiresAt: st.expiresAt || null,
+    expired: false,
+    remainingDays: st.remainingDays ?? null,
+  };
+  trackVisit('redeem_success');
+  try {
+    localStorage.setItem('xiaosimen_paid', '1');
+    localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta));
+  } catch {}
+  if (unlockDialog?.open) unlockDialog.close();
+  renderHome('homeTitle');
+  void refreshReferralProfile();
+
+  const deviceTip = st.isTrial
+    ? '当前为 30 天体验月卡，可用 2 台设备；满意随时补差价原码升永久。'
+    : `当前为永久完整版，可用 ${Number(st.maxDevices || 3)} 台设备，刷题与错题记录全保留。`;
+  setStatus(
+    st.upgraded ? '补差价升级成功，已恢复永久完整版！' : '付款成功，已自动解锁！',
+    `${deviceTip} 建议立即截图保存下方兑换码，方便在其他设备激活。`
+  );
+  const codeWrap = byId('payConfirmCodeWrap');
+  if (codeWrap && st.accessCode) {
+    codeWrap.hidden = false;
+    codeWrap.innerHTML = `<div class="pay-code-pill"><code>${esc(st.accessCode)}</code><button class="btn" type="button" id="payConfirmCopyCode">复制兑换码</button></div>`;
+    byId('payConfirmCopyCode')?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(st.accessCode); toast('兑换码已复制，建议同时截图保存'); } catch { toast('请长按兑换码复制或截图保存'); }
+    });
+  }
+  const actions = byId('payConfirmActions');
+  if (actions) {
+    actions.innerHTML = '<button class="btn primary" type="button" id="payConfirmDone">开始刷题</button>';
+    byId('payConfirmDone')?.addEventListener('click', closePayConfirmOverlay);
+  }
+  toast(st.upgraded ? '已升级为永久完整版！' : '付款成功，已自动解锁！');
+}
+
+// 用爱发电订单号领码：换了浏览器付款、或直接在爱发电主页下单时使用。
+function openPayClaimModal() {
+  closePayConfirmOverlay();
+  if (unlockDialog?.open) unlockDialog.close();
+  const overlay = document.createElement('div');
+  overlay.id = 'payConfirmOverlay';
+  overlay.className = 'pay-confirm-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.innerHTML = `<div class="pay-confirm-card">
+    <h3 id="payConfirmTitle">用爱发电订单号领取</h3>
+    <p id="payConfirmDesc">已经付款但本页没有解锁（比如付款时换了浏览器）？打开爱发电「我的订单」，复制这笔订单的订单号粘贴到下面，核对后立即解锁并显示兑换码。</p>
+    <div id="payConfirmCodeWrap" hidden></div>
+    <form class="pay-claim-form" id="payClaimForm">
+      <input id="payClaimInput" type="text" autocomplete="off" placeholder="粘贴爱发电订单号" aria-label="爱发电订单号" />
+      <div class="pay-confirm-actions" id="payConfirmActions">
+        <button class="btn primary" type="submit" id="payClaimSubmit">核对并解锁</button>
+        <button class="btn" type="button" id="payConfirmDismiss">关闭</button>
+      </div>
+    </form>
+  </div>`;
+  document.body.appendChild(overlay);
+  byId('payConfirmDismiss')?.addEventListener('click', closePayConfirmOverlay);
+  byId('payClaimForm')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const input = byId('payClaimInput');
+    const btn = byId('payClaimSubmit');
+    const afdianOrderNo = String(input?.value || '').replace(/\s+/g, '');
+    if (!afdianOrderNo) { input?.focus(); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '正在核对…'; }
+    try {
+      const res = await fetch('/api/pay/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ afdianOrderNo }),
+      });
+      const st = await res.json().catch(() => ({}));
+      if (res.ok && st.status === 'paid') {
+        clearPendingPayOrder();
+        byId('payClaimInput')?.remove();
+        showPayPaid(st);
+        return;
+      }
+      setPayOverlayStatus('没能领取', st.message || '核对失败，请稍后再试，或私信我“题库”并附上订单截图。');
+    } catch {
+      setPayOverlayStatus('网络异常', '请检查网络后重试。');
+    }
+    if (btn) { btn.disabled = false; btn.textContent = '核对并解锁'; }
+  });
+}
+
 function openPayConfirmModal(pending) {
   if (!pending?.orderId) return;
   closePayConfirmOverlay();
@@ -1081,6 +1183,7 @@ function openPayConfirmModal(pending) {
       <button class="btn primary" type="button" id="payConfirmRefresh">我已付款，立即刷新</button>
       <button class="btn" type="button" id="payConfirmDismiss">暂未付款，关闭</button>
     </div>
+    <button class="text-button pay-claim-link" type="button" id="payConfirmClaim">换了浏览器付款？用爱发电订单号领取</button>
   </div>`;
   document.body.appendChild(overlay);
 
@@ -1106,43 +1209,7 @@ function openPayConfirmModal(pending) {
         stopped = true;
         clearTimeout(payPollTimer);
         clearPendingPayOrder();
-        paidAccess = true;
-        trialMeta = {
-          isTrial: Boolean(st.isTrial),
-          expiresAt: st.expiresAt || null,
-          expired: false,
-          remainingDays: st.remainingDays ?? null,
-        };
-        trackVisit('redeem_success');
-        try {
-          localStorage.setItem('xiaosimen_paid', '1');
-          localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta));
-        } catch {}
-        if (unlockDialog?.open) unlockDialog.close();
-        renderHome('homeTitle');
-        void refreshReferralProfile();
-
-        const deviceTip = st.isTrial
-          ? '当前为 30 天体验月卡，可用 2 台设备；满意随时补差价原码升永久。'
-          : `当前为永久完整版，可用 ${Number(st.maxDevices || 3)} 台设备，刷题与错题记录全保留。`;
-        setStatus(
-          st.upgraded ? '补差价升级成功，已恢复永久完整版！' : '付款成功，已自动解锁！',
-          `${deviceTip} 建议立即截图保存下方兑换码，方便在其他设备激活。`
-        );
-        const codeWrap = byId('payConfirmCodeWrap');
-        if (codeWrap && st.accessCode) {
-          codeWrap.hidden = false;
-          codeWrap.innerHTML = `<div class="pay-code-pill"><code>${esc(st.accessCode)}</code><button class="btn" type="button" id="payConfirmCopyCode">复制兑换码</button></div>`;
-          byId('payConfirmCopyCode')?.addEventListener('click', async () => {
-            try { await navigator.clipboard.writeText(st.accessCode); toast('兑换码已复制，建议同时截图保存'); } catch { toast('请长按兑换码复制或截图保存'); }
-          });
-        }
-        const actions = byId('payConfirmActions');
-        if (actions) {
-          actions.innerHTML = '<button class="btn primary" type="button" id="payConfirmDone">开始刷题</button>';
-          byId('payConfirmDone')?.addEventListener('click', closePayConfirmOverlay);
-        }
-        toast(st.upgraded ? '已升级为永久完整版！' : '付款成功，已自动解锁！');
+        showPayPaid(st);
         return;
       }
       if (res.ok && st.status === 'amount_mismatch') {
@@ -1179,6 +1246,10 @@ function openPayConfirmModal(pending) {
   }
 
   byId('payConfirmRefresh')?.addEventListener('click', () => void pollOnce(true));
+  byId('payConfirmClaim')?.addEventListener('click', () => {
+    stopped = true;
+    openPayClaimModal();
+  });
   byId('payConfirmDismiss')?.addEventListener('click', () => {
     stopped = true;
     clearPendingPayOrder();
@@ -1191,6 +1262,7 @@ for (const btn of document.querySelectorAll('[data-direct-pay]')) {
   btn.addEventListener('click', () => void startDirectPay(btn.dataset.directPay));
 }
 window.addEventListener('share-offer-updated', syncDirectPayButtons);
+byId('payClaimOpen')?.addEventListener('click', openPayClaimModal);
 {
   const pendingPay = readPendingPayOrder();
   if (pendingPay) openPayConfirmModal(pendingPay);

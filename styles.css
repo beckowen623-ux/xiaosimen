@@ -931,3 +931,7 @@ body { font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .yy-ml-demo-grid { grid-template-columns: 1fr; }
 }
+.direct-pay-hint { margin: 8px 0 10px; font-size: 13px; line-height: 1.6; color: #475569; }
+.pay-claim-link { padding: 0; border: 0; background: none; color: #1d4ed8; font-size: 13px; text-decoration: underline; cursor: pointer; justify-self: start; }
+.pay-claim-form { display: grid; gap: 8px; }
+.pay-claim-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
