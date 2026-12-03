@@ -1,5 +1,14 @@
 # 技术变更记录
 
+## 2026-12-03 · Antigravity · 接入双站统一爱发电网页直付与月卡在线补差价升永久（feat/afdian-pay → main）
+- **改动**：
+  - 重构 `functions/_pay.js` 与考证题库逐字节一致，接入 `functions/_middleware.js`（补齐 `getCurrentSession` 与月卡激活自动写入 `expires_at`）：支持中考 30 天月卡（¥19.9，2 台设备）、永久原价（¥99.9）、永久分享价（¥79.9，服务端校验 6 位分享验证码）、双题库套餐（¥139.8）及月卡在线补差价原码升永久（原价补 ¥80 / 分享价补 ¥60，有效期内或已过期均可，同一码仅升一次）；彻底删除旧 `xiaosimen_friend` 档位及对应前端入口。
+  - 统一作为双站 Webhook 总入口 `https://x4m.cc.cd/api/pay/webhook`，按 `pay_orders.site` 跨站发码（考证站订单亦可在此自动发码）；`provider_order_id` 唯一约束 + `pending -> fulfilling` 原子抢占保证幂等；实付不足标 `amount_mismatch` 不发码；下单种 `HttpOnly` Cookie `elx_pay_owner` 防冒用，`status` 在 `pending` 超 15 秒时自动 `query-order` 兜底防漏单。
+  - 前端（`index.html`、`app.js`、`styles.css`、`share-offer.js`）：未配环境变量自动隐藏直付按钮，保留闲鱼/兑换码/3 人拼团私信原入口；下单存 `localStorage` 并用 `location.href` 跳转适配手机端，返回任何页面自动弹出“支付确认中”小窗轮询（前 2 分钟每 3 秒、后每 10 秒、最多 10 分钟，含“我已付款，立即刷新”与超时引导），成功后自动解锁并展示兑换码与设备数提示。
+  - 更新 `docs/WEB_PAY_SETUP.md`，新增 `tests/pay.mjs` 并在 `tests/smoke.mjs` 增加防 `xiaosimen_friend` 回归校验。
+- **原因**：统一双站爱发电直付与在线补差价原码升永久流程，完善防漏单、防重发、防冒用与手机端回跳体验。
+- **验证**：`node tests/validate.mjs`、`node tests/smoke.mjs`（54/54 通过）、`node --no-warnings tests/pay.mjs` 全部通过；本地 `wrangler pages dev` 390×844 手机视口验证无环境变量隐藏、假值环境变量正常展示且 0 JS 报错。
+
 ## 2026-12-02 · Antigravity · 接入 EdgeOne 准备：全量切用 `clientIp` 与音视频分流 `v.x4m.cc.cd`（main）
 - **改动**：
   - `functions/_middleware.js`：`networkHash`（免费整卷按网络限次）、`redeem`（兑换码失败限流）与 `activateCodeSession`（直付发码）三处 IP 读取全部改为 `clientIp(request, env)`（`functions/` 下除 `_client-ip.js` 外已无直接读取 `CF-Connecting-IP`）。

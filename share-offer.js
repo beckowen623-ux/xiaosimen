@@ -47,7 +47,11 @@
   async function loadMine(force) {
     if (!force && cache && Date.now() - cacheAt < 30000) return cache;
     const data = await post("/api/share/me", {});
-    if (data.ok) { cache = data; cacheAt = Date.now(); }
+    if (data.ok) {
+      cache = data;
+      cacheAt = Date.now();
+      try { window.dispatchEvent(new CustomEvent("share-offer-updated", { detail: data })); } catch {}
+    }
     return data;
   }
 
@@ -258,5 +262,8 @@
     })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  window.ShareOffer = { refresh: () => loadMine(true) };
+  window.ShareOffer = {
+    refresh: () => loadMine(true),
+    getUnlockedCode: () => (cache && cache.unlocked && !cache.used && cache.verifyCode ? String(cache.verifyCode) : ""),
+  };
 })();

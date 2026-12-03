@@ -133,10 +133,18 @@
       <li><b>③ 回来兑换</b><span>填 10 位码立即解锁</span></li>
     </ol>
     <div class="access-offers">
+      <section id="upgradeOffer" class="offer-primary" hidden>
+        <h3>⬆️ 30 天月卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
+        <p class="muted offer-note">无需换码，付款后原月卡直接升级为永久完整版（3 台设备共用，刷题与错题记录全部保留）。</p>
+        <div class="offer-cta-row">
+          <button class="btn primary" type="button" id="directPayUpgrade" data-direct-pay="upgrade">微信/支付宝补差价升永久 ¥80</button>
+          <button class="btn" type="button" id="directPayUpgradeShare" data-direct-pay="upgrade_share" hidden>使用分享验证码补差价 ¥60</button>
+        </div>
+      </section>
       <section id="schoolOffer" class="offer-primary">
         <h3>单人完整版 ¥99.9 <span class="offer-badge">3 人拼团低至 ¥59.9/人</span></h3>
         <p class="muted offer-note">一次买断全科三大主线（小四门演播室视频+57 关 / 数理化 395 点+59 大模型+125 道大题 / 语英工坊 186 关+10 期中英音频）＋ 335 条带口诀 A4 默写纸 ＋ 全部《考点冲刺卷》＋ 3 台云端同步。</p>
-        <button class="btn primary" type="button" id="directPaySchool" hidden>微信/支付宝直接买（付款秒解锁）</button>
+        <button class="btn primary" type="button" id="directPaySchool" data-direct-pay="xiaosimen_full" hidden>微信/支付宝直接付 ¥99.9</button>
         <div class="offer-cta-row">
           <button class="btn primary" type="button" hidden>复制闲鱼口令（推荐）</button>
           <a class="btn" target="_blank" rel="noopener noreferrer" hidden>直达闲鱼商品页</a>
@@ -144,7 +152,8 @@
       </section>
       <section id="trialOffer">
         <h3>🌱 先体验 30 天月卡 ¥19.9 <span class="offer-badge">满意补差价原码升永久</span></h3>
-        <p class="muted offer-note">全科功能与永久版全一致（支持 2 台设备，首次兑换起算 30 天，每人限购 1 次）。用顺手随时闲鱼补差价（原价补 ¥80 / 分享价补 ¥60 / 3 人团补 ¥40）原码一键升永久，错题与进度 100% 保留；开通生效后不支持退换，到期未升级自动停止完整版权限。</p>
+        <p class="muted offer-note">全科功能与永久版全一致（支持 2 台设备，首次兑换起算 30 天，每人限购 1 次）。用顺手随时补差价（原价补 ¥80 / 分享价补 ¥60 / 3 人团补 ¥40）原码一键升永久，错题与进度 100% 保留；开通生效后不支持退换，到期未升级自动停止完整版权限。</p>
+        <button class="btn primary" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>微信/支付宝直接付 ¥19.9</button>
         <div class="offer-cta-row">
           <button class="btn primary" type="button" hidden>复制 ¥19.9 月卡口令</button>
           <a class="btn" target="_blank" rel="noopener noreferrer" hidden>直达闲鱼 ¥19.9 月卡页</a>
@@ -174,12 +183,13 @@
         </details>
         <section id="shareOffer">
           <div data-share-offer data-price="79.9" data-save="20" data-message="我在用爱丽克丝中考题库给孩子全科提分：作者写给自家孩子用、期中考冲进名列前茅，包含小四门《考点演播室》视频+57关闯关、数理化395点与59大压轴模型秒搜、《语英提分工坊》10大实战台186关+10期中英双语音频和全科335条带口诀A4默写纸。3人拼团每人低至59.9，点链接先免费试：" data-poster-title="爱丽克丝中考题库" data-poster-sub="自家孩子亲用期中冲进名列前茅 · 全科三大提分主线" data-poster-points="作者自家孩子同步自用，本次期中从年级中上游冲进名列前茅|小四门《考点演播室》双主持视频＋57 关反死记硬背闯关＋6 期女声故事|数理化 395 个知识点与 59 大压轴模型秒搜直达＋125 道规范解答大题|《语英提分工坊》186 关（古诗/文言/13 部名著含《红岩》/阅读病句/英语升格）＋10 期中英音频|一键打印教研风 A4 补缺卷与全科 335 条带口诀默写纸，3 台设备云端同步" data-poster-colors="#4f6d8a,#3a546d"></div>
+          <button class="btn primary" type="button" id="directPayShare" data-direct-pay="xiaosimen_share" hidden style="margin-top:8px">微信/支付宝直接付 分享价 ¥79.9</button>
         </section>
       </details>
       <section id="bundleOffer">
         <h3>双题库套餐 ¥139.8 <span class="offer-badge">中考+考证合买立省 ¥20</span></h3>
         <p class="muted offer-note">中考题库（¥99.9）+ <b>爱丽克丝考证题库</b>（¥59.9，初级/中级会计、中级审计、软考、税务师，tinawin.cc.cd），家里大人在考证一起买省 ¥20。</p>
-        <button class="btn primary" type="button" id="directPayBundle" hidden>微信/支付宝直接买套餐 ¥139.8</button>
+        <button class="btn primary" type="button" id="directPayBundle" data-direct-pay="bundle" hidden>微信/支付宝直接付 ¥139.8</button>
         <div class="offer-cta-row">
           <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买套餐</a>
           <button class="btn" type="button" hidden>复制套餐口令</button>

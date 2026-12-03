@@ -846,7 +846,7 @@ async function loadPurchaseOptions() {
       const offerElement = byId(elementId);
       if (!offerElement) continue;
       const link = offerElement.querySelector('a');
-      const copy = offerElement.querySelector('.offer-cta-row button') || offerElement.querySelector('button:not(#directPaySchool):not(#directPayBundle)');
+      const copy = offerElement.querySelector('.offer-cta-row button:not([data-direct-pay])') || offerElement.querySelector('button:not([data-direct-pay])');
       link.hidden = true;
       copy.hidden = true;
       if (/^https:\/\//i.test(offer?.link || '')) {
@@ -965,72 +965,236 @@ function openUnlock(message = '') {
   trackVisit('purchase_view');
 }
 
+const PENDING_PAY_KEY = 'elx_pending_pay_order';
 let payPollTimer = null;
 let directPayEnabled = false;
+
+function readPendingPayOrder() {
+  try {
+    const raw = localStorage.getItem(PENDING_PAY_KEY);
+    if (!raw) return null;
+    const item = JSON.parse(raw);
+    if (!item || !item.orderId || Date.now() - Number(item.createdAt || 0) > 24 * 60 * 60 * 1000) {
+      localStorage.removeItem(PENDING_PAY_KEY);
+      return null;
+    }
+    return item;
+  } catch {
+    return null;
+  }
+}
+
+function savePendingPayOrder(order) {
+  try { localStorage.setItem(PENDING_PAY_KEY, JSON.stringify(order)); } catch {}
+}
+
+function clearPendingPayOrder() {
+  try { localStorage.removeItem(PENDING_PAY_KEY); } catch {}
+}
+
+function unlockedShareCode() {
+  try { return String(window.ShareOffer?.getUnlockedCode?.() || '').trim().toUpperCase(); } catch { return ''; }
+}
+
+function syncDirectPayButtons() {
+  const show = directPayEnabled;
+  const schoolBtn = byId('directPaySchool');
+  const trialBtn = byId('directPayTrial');
+  const bundleBtn = byId('directPayBundle');
+  const shareBtn = byId('directPayShare');
+  const upgradeSec = byId('upgradeOffer');
+  const upgradeShareBtn = byId('directPayUpgradeShare');
+  const shareCode = unlockedShareCode();
+  const canUpgrade = show && (trialMeta.isTrial || trialMeta.expired);
+  if (schoolBtn) schoolBtn.hidden = !show;
+  if (trialBtn) trialBtn.hidden = !show;
+  if (bundleBtn) bundleBtn.hidden = !show;
+  if (shareBtn) shareBtn.hidden = !(show && shareCode);
+  if (upgradeSec) upgradeSec.hidden = !canUpgrade;
+  if (upgradeShareBtn) upgradeShareBtn.hidden = !(canUpgrade && shareCode);
+  if (show) {
+    byId('schoolOffer')?.querySelector('.offer-cta-row a')?.classList.remove('primary');
+  }
+}
+
 async function loadDirectPayConfig() {
   try {
     const res = await fetch('/api/pay/config', { cache: 'no-store' });
     if (!res.ok) return;
     const cfg = await res.json();
     directPayEnabled = Boolean(cfg.ok && cfg.enabled);
-    const schoolBtn = byId('directPaySchool');
-    const bundleBtn = byId('directPayBundle');
-    if (schoolBtn) schoolBtn.hidden = !directPayEnabled;
-    if (bundleBtn) bundleBtn.hidden = !directPayEnabled;
-    if (directPayEnabled) {
-      byId('schoolOffer')?.querySelector('a')?.classList.remove('primary');
-    }
+    syncDirectPayButtons();
   } catch {}
 }
+
 async function startDirectPay(sku) {
   const box = byId('directPayBox');
-  if (!box) return;
-  clearInterval(payPollTimer);
-  box.hidden = false;
-  box.textContent = '正在创建支付订单…';
+  if (box) {
+    box.hidden = false;
+    box.textContent = '正在创建支付订单…';
+  }
   try {
-    const referralCode = (inviteInput?.value || '').trim();
+    const shareCode = (sku === 'xiaosimen_share' || sku === 'upgrade_share') ? unlockedShareCode() : '';
     const res = await fetch('/api/pay/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sku, referralCode, source: visitorSource }),
+      body: JSON.stringify({ sku, shareCode, source: visitorSource }),
     });
     const data = await res.json();
     if (!res.ok || !data.ok || !data.payUrl) {
-      box.textContent = data.message || '创建订单失败，请稍后重试或使用闲鱼购买。';
+      if (box) box.textContent = data.message || '创建订单失败，请稍后重试或使用闲鱼购买。';
       return;
     }
-    box.innerHTML = `<p><b>订单已创建（¥${data.amount}）</b>：请在新页面完成付款，付款后本页会自动解锁。</p>
-      <p><a class="btn primary" href="${esc(data.payUrl)}" target="_blank" rel="noopener noreferrer">前往付款 →</a></p>`;
-    window.open(data.payUrl, '_blank', 'noopener');
-    let tries = 0;
-    payPollTimer = setInterval(async () => {
-      tries += 1;
-      if (tries > 120 || !unlockDialog.open) { clearInterval(payPollTimer); return; }
-      try {
-        const stRes = await fetch(`/api/pay/status?orderId=${encodeURIComponent(data.orderId)}`, { cache: 'no-store' });
-        const st = await stRes.json();
-        if (stRes.ok && st.status === 'paid') {
-          clearInterval(payPollTimer);
-          paidAccess = true;
-          trackVisit('redeem_success');
-          try { localStorage.setItem('xiaosimen_paid', '1'); } catch {}
-          box.innerHTML = `<p><b>付款成功，已自动解锁完整版！</b></p>${st.accessCode ? `<p>你的专属备用兑换码：<code>${esc(st.accessCode)}</code>（建议截图保存，可在另外 2 台设备输入激活）</p>` : ''}`;
-          renderHome('homeTitle');
-          void refreshReferralProfile();
-          toast('付款成功，已自动解锁完整版！');
-        }
-      } catch {}
-    }, 2500);
+    savePendingPayOrder({
+      orderId: data.orderId,
+      sku: data.sku || sku,
+      amount: data.amount,
+      isUpgrade: Boolean(data.isUpgrade),
+      isTrial: Boolean(data.isTrial),
+      createdAt: Date.now(),
+    });
+    window.location.href = data.payUrl;
   } catch {
-    box.textContent = '网络异常，无法创建支付订单，请重试或使用闲鱼购买。';
+    if (box) box.textContent = '网络异常，无法创建支付订单，请重试或使用闲鱼购买。';
   }
 }
-byId('directPaySchool')?.addEventListener('click', () => {
-  const hasInvite = Boolean((inviteInput?.value || '').trim());
-  void startDirectPay(hasInvite ? 'xiaosimen_friend' : 'xiaosimen_full');
-});
-byId('directPayBundle')?.addEventListener('click', () => { void startDirectPay('bundle'); });
+
+function closePayConfirmOverlay() {
+  clearTimeout(payPollTimer);
+  payPollTimer = null;
+  byId('payConfirmOverlay')?.remove();
+}
+
+function openPayConfirmModal(pending) {
+  if (!pending?.orderId) return;
+  closePayConfirmOverlay();
+  const overlay = document.createElement('div');
+  overlay.id = 'payConfirmOverlay';
+  overlay.className = 'pay-confirm-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.innerHTML = `<div class="pay-confirm-card">
+    <h3 id="payConfirmTitle">支付确认中…</h3>
+    <p id="payConfirmDesc">正在核对订单（¥${esc(String(pending.amount ?? ''))}），付款完成后本页会自动解锁，无需手动输码。</p>
+    <div id="payConfirmCodeWrap" hidden></div>
+    <div class="pay-confirm-actions" id="payConfirmActions">
+      <button class="btn primary" type="button" id="payConfirmRefresh">我已付款，立即刷新</button>
+      <button class="btn" type="button" id="payConfirmDismiss">暂未付款，关闭</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+
+  const startedAt = Date.now();
+  const MAX_POLL_MS = 10 * 60 * 1000;
+  let stopped = false;
+
+  const setStatus = (title, desc) => {
+    const t = byId('payConfirmTitle');
+    const d = byId('payConfirmDesc');
+    if (t) t.textContent = title;
+    if (d) d.textContent = desc;
+  };
+
+  async function pollOnce(manual = false) {
+    if (stopped) return;
+    const refreshBtn = byId('payConfirmRefresh');
+    if (manual && refreshBtn) { refreshBtn.disabled = true; refreshBtn.textContent = '正在核对…'; }
+    try {
+      const res = await fetch(`/api/pay/status?orderId=${encodeURIComponent(pending.orderId)}`, { cache: 'no-store' });
+      const st = await res.json().catch(() => ({}));
+      if (res.ok && st.status === 'paid') {
+        stopped = true;
+        clearTimeout(payPollTimer);
+        clearPendingPayOrder();
+        paidAccess = true;
+        trialMeta = {
+          isTrial: Boolean(st.isTrial),
+          expiresAt: st.expiresAt || null,
+          expired: false,
+          remainingDays: st.remainingDays ?? null,
+        };
+        trackVisit('redeem_success');
+        try {
+          localStorage.setItem('xiaosimen_paid', '1');
+          localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta));
+        } catch {}
+        if (unlockDialog?.open) unlockDialog.close();
+        renderHome('homeTitle');
+        void refreshReferralProfile();
+
+        const deviceTip = st.isTrial
+          ? '当前为 30 天体验月卡，可用 2 台设备；满意随时补差价原码升永久。'
+          : `当前为永久完整版，可用 ${Number(st.maxDevices || 3)} 台设备，刷题与错题记录全保留。`;
+        setStatus(
+          st.upgraded ? '补差价升级成功，已恢复永久完整版！' : '付款成功，已自动解锁！',
+          `${deviceTip} 建议立即截图保存下方兑换码，方便在其他设备激活。`
+        );
+        const codeWrap = byId('payConfirmCodeWrap');
+        if (codeWrap && st.accessCode) {
+          codeWrap.hidden = false;
+          codeWrap.innerHTML = `<div class="pay-code-pill"><code>${esc(st.accessCode)}</code><button class="btn" type="button" id="payConfirmCopyCode">复制兑换码</button></div>`;
+          byId('payConfirmCopyCode')?.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(st.accessCode); toast('兑换码已复制，建议同时截图保存'); } catch { toast('请长按兑换码复制或截图保存'); }
+          });
+        }
+        const actions = byId('payConfirmActions');
+        if (actions) {
+          actions.innerHTML = '<button class="btn primary" type="button" id="payConfirmDone">开始刷题</button>';
+          byId('payConfirmDone')?.addEventListener('click', closePayConfirmOverlay);
+        }
+        toast(st.upgraded ? '已升级为永久完整版！' : '付款成功，已自动解锁！');
+        return;
+      }
+      if (res.ok && st.status === 'amount_mismatch') {
+        stopped = true;
+        clearTimeout(payPollTimer);
+        clearPendingPayOrder();
+        setStatus('实付金额与订单金额不一致', `该笔订单应付 ¥${st.amount ?? pending.amount}，请私信我“题库”并附上订单截图处理。`);
+        return;
+      }
+      if (res.status === 403 || res.status === 404) {
+        stopped = true;
+        clearTimeout(payPollTimer);
+        clearPendingPayOrder();
+        setStatus('未找到当前浏览器的待确认订单', st.message || '请在发起支付的原浏览器打开本页，或私信我“题库”并附上订单截图。');
+        return;
+      }
+    } catch {
+      // 网络波动继续按计划轮询
+    } finally {
+      if (manual && refreshBtn && !stopped) {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '我已付款，立即刷新';
+      }
+    }
+
+    const elapsed = Date.now() - startedAt;
+    if (elapsed >= MAX_POLL_MS) {
+      setStatus('暂未查到到账记录', "付款后几分钟内会自动到账，也可以私信我'题库'并附上订单截图。");
+      return;
+    }
+    const nextDelay = elapsed < 120_000 ? 3000 : 10_000;
+    clearTimeout(payPollTimer);
+    payPollTimer = setTimeout(() => void pollOnce(false), nextDelay);
+  }
+
+  byId('payConfirmRefresh')?.addEventListener('click', () => void pollOnce(true));
+  byId('payConfirmDismiss')?.addEventListener('click', () => {
+    stopped = true;
+    clearPendingPayOrder();
+    closePayConfirmOverlay();
+  });
+  void pollOnce(false);
+}
+
+for (const btn of document.querySelectorAll('[data-direct-pay]')) {
+  btn.addEventListener('click', () => void startDirectPay(btn.dataset.directPay));
+}
+window.addEventListener('share-offer-updated', syncDirectPayButtons);
+{
+  const pendingPay = readPendingPayOrder();
+  if (pendingPay) openPayConfirmModal(pendingPay);
+}
 
 redeemForm.addEventListener('submit', async event => {
   event.preventDefault();
