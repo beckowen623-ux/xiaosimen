@@ -892,7 +892,8 @@ window.NATIONAL_CATALOG = {
       "answerPages": [
         "./assets/national/fj-2025-english/p01-answer.webp",
         "./assets/national/fj-2025-english/p02-answer.webp"
-      ]
+      ],
+      "audio": "./assets/audio/fj-2025-english.mp3"
     },
     {
       "id": "cq-2025-english",
@@ -5305,6 +5306,294 @@ window.NATIONAL_CATALOG = {
       ],
       "source": "2026年云南化学试卷真题.pdf",
       "description": "高清完整原卷（可打印）"
+    },
+    {
+      "id": "fj-2025-chinese",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考语文",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-chinese/p01.webp",
+        "./assets/national/fj-2025-chinese/p02.webp",
+        "./assets/national/fj-2025-chinese/p03.webp",
+        "./assets/national/fj-2025-chinese/p04.webp",
+        "./assets/national/fj-2025-chinese/p05.webp",
+        "./assets/national/fj-2025-chinese/p06.webp",
+        "./assets/national/fj-2025-chinese/p07.webp",
+        "./assets/national/fj-2025-chinese/p08.webp",
+        "./assets/national/fj-2025-chinese/p09.webp"
+      ],
+      "source": "2025年福建省中考语文真题及答案含评分标准完整版.pdf",
+      "description": "官方完整原卷与参考答案",
+      "answerPages": [
+        "./assets/national/fj-2025-chinese/a01.webp",
+        "./assets/national/fj-2025-chinese/a02.webp",
+        "./assets/national/fj-2025-chinese/a03.webp"
+      ]
+    },
+    {
+      "id": "fj-2025-math",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考数学",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-math/p01.webp",
+        "./assets/national/fj-2025-math/p02.webp",
+        "./assets/national/fj-2025-math/p03.webp",
+        "./assets/national/fj-2025-math/p04.webp",
+        "./assets/national/fj-2025-math/p05.webp",
+        "./assets/national/fj-2025-math/p06.webp",
+        "./assets/national/fj-2025-math/p07.webp"
+      ],
+      "source": "2025年福建省中考数学真题及答案含评分标准完整版.pdf",
+      "description": "官方完整原卷与评分标准",
+      "answerPages": [
+        "./assets/national/fj-2025-math/a01.webp",
+        "./assets/national/fj-2025-math/a02.webp",
+        "./assets/national/fj-2025-math/a03.webp",
+        "./assets/national/fj-2025-math/a04.webp",
+        "./assets/national/fj-2025-math/a05.webp",
+        "./assets/national/fj-2025-math/a06.webp",
+        "./assets/national/fj-2025-math/a07.webp"
+      ]
+    },
+    {
+      "id": "fj-2025-physics",
+      "subject": "physics",
+      "subjectLabel": "物理",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考物理",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-physics/p01.webp",
+        "./assets/national/fj-2025-physics/p02.webp",
+        "./assets/national/fj-2025-physics/p03.webp",
+        "./assets/national/fj-2025-physics/p04.webp",
+        "./assets/national/fj-2025-physics/p05.webp",
+        "./assets/national/fj-2025-physics/p06.webp",
+        "./assets/national/fj-2025-physics/p07.webp",
+        "./assets/national/fj-2025-physics/p08.webp",
+        "./assets/national/fj-2025-physics/p09.webp"
+      ],
+      "source": "fj-2025-physics.pdf",
+      "description": "官方完整原卷与评分标准",
+      "answerPages": [
+        "./assets/national/fj-2025-physics/a01.webp",
+        "./assets/national/fj-2025-physics/a02.webp",
+        "./assets/national/fj-2025-physics/a03.webp",
+        "./assets/national/fj-2025-physics/a04.webp",
+        "./assets/national/fj-2025-physics/a05.webp"
+      ]
+    },
+    {
+      "id": "fj-2025-chemistry",
+      "subject": "chemistry",
+      "subjectLabel": "化学",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考化学",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-chemistry/p01.webp",
+        "./assets/national/fj-2025-chemistry/p02.webp",
+        "./assets/national/fj-2025-chemistry/p03.webp",
+        "./assets/national/fj-2025-chemistry/p04.webp",
+        "./assets/national/fj-2025-chemistry/p05.webp",
+        "./assets/national/fj-2025-chemistry/p06.webp",
+        "./assets/national/fj-2025-chemistry/p07.webp"
+      ],
+      "source": "fj-2025-chemistry.pdf",
+      "description": "官方完整原卷与评分标准",
+      "answerPages": [
+        "./assets/national/fj-2025-chemistry/a01.webp",
+        "./assets/national/fj-2025-chemistry/a02.webp",
+        "./assets/national/fj-2025-chemistry/a03.webp"
+      ]
+    },
+    {
+      "id": "fj-2025-lishi",
+      "subject": "lishi",
+      "subjectLabel": "历史",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考历史",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-lishi/p01.webp",
+        "./assets/national/fj-2025-lishi/p02.webp",
+        "./assets/national/fj-2025-lishi/p03.webp",
+        "./assets/national/fj-2025-lishi/p04.webp",
+        "./assets/national/fj-2025-lishi/p05.webp",
+        "./assets/national/fj-2025-lishi/p06.webp",
+        "./assets/national/fj-2025-lishi/p07.webp",
+        "./assets/national/fj-2025-lishi/p08.webp",
+        "./assets/national/fj-2025-lishi/p09.webp",
+        "./assets/national/fj-2025-lishi/p10.webp"
+      ],
+      "source": "fj-2025-lishi.pdf",
+      "description": "官方完整原卷与评分标准",
+      "answerPages": [
+        "./assets/national/fj-2025-lishi/a01.webp",
+        "./assets/national/fj-2025-lishi/a02.webp",
+        "./assets/national/fj-2025-lishi/a03.webp"
+      ]
+    },
+    {
+      "id": "fj-2025-daode",
+      "subject": "daode",
+      "subjectLabel": "道法",
+      "region": "福建",
+      "year": 2025,
+      "title": "2025 年福建中考道德与法治",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/fj-2025-daode/p01.webp",
+        "./assets/national/fj-2025-daode/p02.webp",
+        "./assets/national/fj-2025-daode/p03.webp",
+        "./assets/national/fj-2025-daode/p04.webp",
+        "./assets/national/fj-2025-daode/p05.webp",
+        "./assets/national/fj-2025-daode/p06.webp",
+        "./assets/national/fj-2025-daode/p07.webp",
+        "./assets/national/fj-2025-daode/p08.webp"
+      ],
+      "source": "fj-2025-daode.pdf",
+      "description": "官方完整原卷与评分标准",
+      "answerPages": [
+        "./assets/national/fj-2025-daode/a01.webp",
+        "./assets/national/fj-2025-daode/a02.webp"
+      ]
+    },
+    {
+      "id": "sh-2025-dili",
+      "subject": "dili",
+      "subjectLabel": "地理",
+      "region": "上海",
+      "year": 2025,
+      "title": "2025 年上海中考地理",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/sh-2025-dili/p01.webp",
+        "./assets/national/sh-2025-dili/p02.webp",
+        "./assets/national/sh-2025-dili/p03.webp",
+        "./assets/national/sh-2025-dili/p04.webp",
+        "./assets/national/sh-2025-dili/p05.webp",
+        "./assets/national/sh-2025-dili/p06.webp"
+      ],
+      "source": "2025上海中考地理真题及答案.pdf",
+      "description": "完整原卷与参考答案",
+      "answerPages": [
+        "./assets/national/sh-2025-dili/a01.webp"
+      ]
+    },
+    {
+      "id": "yn-2025-dili",
+      "subject": "dili",
+      "subjectLabel": "地理",
+      "region": "云南",
+      "year": 2025,
+      "title": "2025 年云南中考地理",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/yn-2025-dili/p01.webp",
+        "./assets/national/yn-2025-dili/p02.webp",
+        "./assets/national/yn-2025-dili/p03.webp",
+        "./assets/national/yn-2025-dili/p04.webp",
+        "./assets/national/yn-2025-dili/p05.webp",
+        "./assets/national/yn-2025-dili/p06.webp",
+        "./assets/national/yn-2025-dili/p07.webp",
+        "./assets/national/yn-2025-dili/p08.webp"
+      ],
+      "source": "2025年云南省中考地理真题完整版.pdf",
+      "description": "省级统考高清原卷（可打印）"
+    },
+    {
+      "id": "hb-2025-dili",
+      "subject": "dili",
+      "subjectLabel": "地理",
+      "region": "河北",
+      "year": 2025,
+      "title": "2025 年河北中考地理",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/hb-2025-dili/p01.webp",
+        "./assets/national/hb-2025-dili/p02.webp",
+        "./assets/national/hb-2025-dili/p03.webp",
+        "./assets/national/hb-2025-dili/p04.webp",
+        "./assets/national/hb-2025-dili/p05.webp",
+        "./assets/national/hb-2025-dili/p06.webp",
+        "./assets/national/hb-2025-dili/p07.webp",
+        "./assets/national/hb-2025-dili/p08.webp"
+      ],
+      "source": "2025年河北中考地理真题原卷完整版.pdf",
+      "description": "省级统考高清原卷（可打印）"
+    },
+    {
+      "id": "sn-2025-dili",
+      "subject": "dili",
+      "subjectLabel": "地理",
+      "region": "陕西",
+      "year": 2025,
+      "title": "2025 年陕西中考地理",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/sn-2025-dili/p01.webp",
+        "./assets/national/sn-2025-dili/p02.webp",
+        "./assets/national/sn-2025-dili/p03.webp",
+        "./assets/national/sn-2025-dili/p04.webp",
+        "./assets/national/sn-2025-dili/p05.webp",
+        "./assets/national/sn-2025-dili/p06.webp",
+        "./assets/national/sn-2025-dili/p07.webp"
+      ],
+      "source": "2025年陕西省中考地理真题原卷完整版.pdf",
+      "description": "省级统考高清原卷（可打印）"
+    },
+    {
+      "id": "gd-2025-shengwu",
+      "subject": "shengwu",
+      "subjectLabel": "生物",
+      "region": "广东",
+      "year": 2025,
+      "title": "2025 年广东中考生物",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/gd-2025-shengwu/p01.webp",
+        "./assets/national/gd-2025-shengwu/p02.webp",
+        "./assets/national/gd-2025-shengwu/p03.webp",
+        "./assets/national/gd-2025-shengwu/p04.webp",
+        "./assets/national/gd-2025-shengwu/p05.webp",
+        "./assets/national/gd-2025-shengwu/p06.webp",
+        "./assets/national/gd-2025-shengwu/p07.webp"
+      ],
+      "source": "2025年广东省中考生物真题原卷完整版.pdf",
+      "description": "省级统考高清原卷（可打印）"
+    },
+    {
+      "id": "yn-2025-shengwu",
+      "subject": "shengwu",
+      "subjectLabel": "生物",
+      "region": "云南",
+      "year": 2025,
+      "title": "2025 年云南中考生物",
+      "questionCount": 0,
+      "pages": [
+        "./assets/national/yn-2025-shengwu/p01.webp",
+        "./assets/national/yn-2025-shengwu/p02.webp",
+        "./assets/national/yn-2025-shengwu/p03.webp",
+        "./assets/national/yn-2025-shengwu/p04.webp",
+        "./assets/national/yn-2025-shengwu/p05.webp",
+        "./assets/national/yn-2025-shengwu/p06.webp",
+        "./assets/national/yn-2025-shengwu/p07.webp",
+        "./assets/national/yn-2025-shengwu/p08.webp"
+      ],
+      "source": "2025年云南省中考生物真题原卷完整清晰版.pdf",
+      "description": "省级统考高清原卷（可打印）"
     }
   ],
   "subjects": {

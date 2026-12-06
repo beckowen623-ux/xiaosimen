@@ -68,7 +68,7 @@ check(!kpHtml.includes('小四门 + 英语'), '考点速记页副标题与实际
 check(kpHtml.includes('id="pointTopic"'), '考点速记页包含专题筛选下拉框 #pointTopic', 'key-points.html 缺少 #pointTopic');
 check(kpHtml.includes('id="pointMustBar"') && kpHtml.includes('id="pointMustBtn"'), '考点速记页包含考前必背直达条与筛选开关', 'key-points.html 缺少 #pointMustBar 或 #pointMustBtn');
 {
-  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-lishi.js', 'data/yy-lab-data.js'];
+  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-lishi.js', 'data/key-points-dili.js', 'data/key-points-shengwu.js', 'data/yy-lab-data.js'];
   const badHits = [];
   for (const rel of scanFiles) {
     const txt = read(rel);
@@ -128,12 +128,18 @@ for (const p of papers) {
 check(missingImgs.length === 0 && imgCount > 0,
   `全库原卷与答案图片零死链（共 ${imgCount} 页）`,
   `发现 ${missingImgs.length} 张缺失或空图片：${missingImgs.slice(0, 5).join(', ')}`);
-check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'dili' && p.pages?.length).length >= 6,
-  '全国真题库地理可打印原卷 ≥ 6 套',
+check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'dili' && p.pages?.length).length >= 10,
+  '全国真题库地理可打印原卷 ≥ 10 套',
   '全国真题库地理可打印原卷数量不足');
-check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'shengwu' && p.pages?.length).length >= 5,
-  '全国真题库生物可打印原卷 ≥ 5 套',
+check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'shengwu' && p.pages?.length).length >= 8,
+  '全国真题库生物可打印原卷 ≥ 8 套',
   '全国真题库生物可打印原卷数量不足');
+check(new Set(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.region === '福建' && p.year === 2025).map(p => p.subject)).size === 9,
+  '2025 福建中考全 9 科真题集齐',
+  '2025 福建中考未集齐 9 科');
+check(fs.existsSync(path.join(root, 'assets/audio/fj-2025-english.mp3')) && papers.some(p => p.id === 'fj-2025-english' && p.audio),
+  '2025 福建英语真题听力音频存在且已挂载',
+  '缺少 2025 福建英语真题听力音频或目录未挂载');
 check(appJs.includes('function nationalShowcaseCardHTML(') && appJs.includes('hero-national-btn') && !appJs.includes('if (!isNinth()) return `<details class="card fold-row subject-later">'),
   '全国真题卷已全年级显眼开放（含首屏 Hero 与同步真题大卡，取消初三隐藏门禁）',
   '全国真题卷入口缺失或仍存在非初三隐藏门禁');

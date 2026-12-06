@@ -147,7 +147,7 @@
           ? '试做体验（免费整卷已领）'
           : '手机做整卷（免费 1 套）';
     return `<article class="card national-paper-card">
-      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span><span class="is-subj">${escape(labels[paper.subject] || paper.subjectLabel || '')}</span>${images ? '<span class="is-print">免费 A4 打印</span>' : ''}</div>
+      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span><span class="is-subj">${escape(labels[paper.subject] || paper.subjectLabel || '')}</span>${images ? '<span class="is-print">免费 A4 打印</span>' : ''}${paper.audio ? '<span class="is-audio">🎧 含真题听力</span>' : ''}</div>
       <h2>${escape(paper.title)}</h2><p class="muted">${escape(description)}</p>
       <div class="national-actions">
         <button class="btn ${questionCount && state.mode === 'short' ? '' : 'primary'}" type="button" data-read="${paper.id}">${readBtnLabel}</button>
@@ -368,10 +368,24 @@
           });
         });
       };
+      const resolveAudio = url => {
+        if (!url) return '';
+        const h = location.hostname;
+        if ((h === 'x4m.cc.cd' || h === 'eo.x4m.cc.cd') && url.startsWith('./')) return 'https://v.x4m.cc.cd/' + url.slice(2);
+        return url;
+      };
+      const audioBar = paper.audio ? `<div class="national-audio-bar"><div class="national-audio-head"><b>🎧 本卷真题听力音频（支持边听边做）</b><div class="national-audio-speeds"><button type="button" class="btn sm" data-audio-rate="0.85">0.85×</button><button type="button" class="btn sm primary" data-audio-rate="1">1.0×</button><button type="button" class="btn sm" data-audio-rate="1.2">1.2×</button></div></div><audio id="nationalAudio" controls preload="none" src="${escape(resolveAudio(paper.audio))}"></audio></div>` : '';
       const draw = () => {
         shell(`<div class="national-reader-bar"><button type="button" class="btn" id="nationalBack">← 返回列表</button>${paper.pages?.length && !paper.answerPages?.length ? '' : `<button type="button" class="btn" id="nationalAnswers">${state.showAnswers ? '收起答案' : '显示答案'}</button>`}<button type="button" class="btn" id="nationalPrint">打印</button></div>
-          <h2 class="national-reader-title">${escape(paper.title)}</h2><div class="national-reader" id="nationalPrintArea">${readerContent(paper, questions)}</div>`);
+          <h2 class="national-reader-title">${escape(paper.title)}</h2>${audioBar}<div class="national-reader" id="nationalPrintArea">${readerContent(paper, questions)}</div>`);
         document.getElementById('nationalBack').onclick = () => { revision++; render(); };
+        const audioEl = document.getElementById('nationalAudio');
+        if (audioEl) {
+          app.view.querySelectorAll('[data-audio-rate]').forEach(btn => btn.addEventListener('click', () => {
+            audioEl.playbackRate = Number(btn.dataset.audioRate) || 1;
+            app.view.querySelectorAll('[data-audio-rate]').forEach(b => b.classList.toggle('primary', b === btn));
+          }));
+        }
         wireImgErrors(app.view);
         const answersButton = document.getElementById('nationalAnswers');
         if (answersButton) answersButton.onclick = () => {

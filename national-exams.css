@@ -18,6 +18,11 @@
 .national-paper-meta span { background: var(--green-soft); padding: 3px 8px; border-radius: 5px; }
 .national-paper-meta span.is-subj { background: #eef3f8; color: #3a546d; }
 .national-paper-meta span.is-print { background: #fdf4e7; color: #9a5b13; font-weight: 600; }
+.national-paper-meta span.is-audio { background: #ede9fe; color: #5b21b6; font-weight: 600; }
+.national-audio-bar { margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid #bcd7ce; background: #f3faf6; display: grid; gap: 8px; }
+.national-audio-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: #164438; }
+.national-audio-speeds { display: flex; gap: 6px; }
+.national-audio-bar audio { width: 100%; height: 38px; }
 .national-subjects .btn small { opacity: .78; margin-left: 2px; font-weight: 500; }
 .national-actions { margin-top: 18px; }
 .national-empty { padding: 20px; grid-column: 1 / -1; }
@@ -50,7 +55,7 @@
   body.national-printing { background: white; }
   body.national-printing .topbar, body.national-printing .foot, body.national-printing .national-header,
   body.national-printing .national-reader-bar, body.national-printing .national-reader-title,
-  body.national-printing .toast, body.national-printing dialog { display: none !important; }
+  body.national-printing .national-audio-bar, body.national-printing .toast, body.national-printing dialog { display: none !important; }
   body.national-printing .page { padding: 0; max-width: none; }
   body.national-printing .national-original h2, body.national-printing figcaption { display: none; }
   body.national-printing .national-original, body.national-printing figure { margin: 0; padding: 0; border: 0; border-radius: 0; }

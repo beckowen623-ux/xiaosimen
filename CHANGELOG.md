@@ -1,5 +1,14 @@
 # 技术变更记录
 
+## 2026-12-06 · Antigravity · 第三/四批上线：2025 福建全 9 科集齐与名省生地真题 +12 套、2025 福建英语真题听力音频、七上史地生「⭐ 考前必背」25 条（全科速记 360 条）（main）
+- **第三批（真题库 +12 套 118 页 WebP + 听力音频，`tools/import_batch3.py`、`data/national-catalog.js`、`assets/national/*`、`assets/audio/fj-2025-english.mp3`、`national-exams.{js,css}`）**：
+  - 补齐 2025 福建语文、数学、物理、化学、历史、道法 6 科官方卷与评分标准（全部共页精准裁切），正式集齐 **2025 福建全 9 科**；
+  - 扩容 2025 上海/云南/河北/陕西地理与广东/云南生物共 6 套（全库地理 7→11 套、生物 6→8 套）；
+  - 转码上架 2025 福建中考英语听力 MP3（48kbps 单声道，5.15 MB），接入 `national-exams.js` 原卷页顶部「🎧 本卷真题听力音频」播放器（支持 0.85×/1.0×/1.2× 倍速、`v.x4m.cc.cd` 音视频分流、打印自动隐藏）。
+- **第四批（七上校内复习资料彻底脱敏整合 + `must: true`「⭐ 考前必背」，`data/key-points-{lishi,dili,shengwu}.js`、`index.html`、`app.js`、`key-points.{html,js}`）**：
+  - 新增七年级上册 **历史 10 条（第 1–20 课全 4 单元）+ 地理 7 条（第 1–3 章）+ 生物 8 条（第 1–2 单元）= 25 条 `must: true`「⭐ 考前必背」** 考点卡（全科速记 335→360 条），全部规范双引号挖空＋秒记口诀、零学校/校本名称泄露，自动汇入速记页顶部「🔥 考前必背直达条」。
+- **验证**：`node tests/validate.mjs`、`node tests/smoke.mjs`（含地理/生物脱敏扫描、2025 福建 9 科与听力音频断言）、`node --no-warnings tests/pay.mjs`、`node tools/stage_pages_release.mjs .deploy-preview` 全部通过。
+
 ## 2026-12-06 · Antigravity · 全国中考真题库重磅扩容 +28 套（补齐地理/生物与 2026 天津/山西/苏州/云南）＋ 全年级开放显眼免费打印入口（feat/national-exams-geo-bio → main）
 - **新增 28 套高清可打印真题卷（258 页 WebP，48.25 MB，`tools/import_geo_bio_and_2026.py`、`data/national-catalog.js`、`assets/national/*`）**：
   - **第一批（地理 +6 套 / 生物 +6 套，打破生物零蛋、精准覆盖初二会考）**：2026 山西地理/生物（空白卷+带答案），2025 福建地理/生物（共页精准裁切）、湖南统考地理/生物、江西统考地理/生物、苏州地理、成都地理/生物、重庆生物（跳过原 PDF 重复扫描 p5）；全库地理 1→7 套、生物 0→6 套。
