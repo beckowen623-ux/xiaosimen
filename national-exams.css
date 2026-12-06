@@ -14,8 +14,11 @@
 .national-paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .national-paper-card { padding: 18px; }
 .national-paper-card h2 { font-size: 19px; margin: 9px 0; line-height: 1.45; }
-.national-paper-meta { display: flex; gap: 8px; color: var(--green); font-size: 13px; }
+.national-paper-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--green); font-size: 12.5px; }
 .national-paper-meta span { background: var(--green-soft); padding: 3px 8px; border-radius: 5px; }
+.national-paper-meta span.is-subj { background: #eef3f8; color: #3a546d; }
+.national-paper-meta span.is-print { background: #fdf4e7; color: #9a5b13; font-weight: 600; }
+.national-subjects .btn small { opacity: .78; margin-left: 2px; font-weight: 500; }
 .national-actions { margin-top: 18px; }
 .national-empty { padding: 20px; grid-column: 1 / -1; }
 .national-empty .btn { margin-top: 15px; }

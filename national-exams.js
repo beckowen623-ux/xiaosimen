@@ -1,12 +1,12 @@
 /* National exam catalogue. Question practice uses the app's existing renderer. */
 (() => {
   'use strict';
-  const labels = { english: '英语', physics: '物理', chemistry: '化学', math: '数学',
-    chinese: '语文', daode: '道法', lishi: '历史', dili: '地理', shengwu: '生物' };
+  const labels = { chinese: '语文', math: '数学', english: '英语', physics: '物理',
+    chemistry: '化学', lishi: '历史', daode: '道法', dili: '地理', shengwu: '生物' };
   const subjects = Object.keys(labels);
   const escape = value => String(value ?? '').replace(/[&<>"']/g,
     char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const state = { subject: 'english', region: '', year: '', mode: 'short', paper: null, showAnswers: false };
+  const state = { subject: 'all', region: '', year: '', mode: 'paper', paper: null, showAnswers: false };
   const pending = new Map();
   const papers = new Map();
   const dataVersion = '__NATIONAL_VERSION__';
@@ -101,26 +101,28 @@
     app.view.innerHTML = `
       <div class="national-header">
         <button type="button" class="btn text-button" data-national="home">← 返回首页</button>
-        <h1 id="nationalTitle" tabindex="-1">全国中考真题</h1>
-        <p class="muted">选一科，练几题。也可以按地区、年份查看原卷。</p>
+        <h1 id="nationalTitle" tabindex="-1">全国中考真题卷 · 免费 A4 打印</h1>
+        <p class="muted">对标纸质真题汇编：全 9 科高清原卷免费看、直接 A4 打印（试题与参考答案分离），初一初二可提前练会考与见真题，初三直接刷冲刺。</p>
       </div>${content}`;
     app.view.querySelector('[data-national="home"]').addEventListener('click', goBack);
   }
 
   function drawFilters(available) {
-    const forSubject = available.filter(paper => paper.subject === state.subject);
+    const forSubject = state.subject === 'all' ? available : available.filter(paper => paper.subject === state.subject);
     const regions = [...new Set(forSubject.map(paper => paper.region))].sort((a, b) => a === '福建' ? -1 : b === '福建' ? 1 : a.localeCompare(b, 'zh'));
     const years = [...new Set(forSubject.map(paper => paper.year))].sort((a, b) => b - a);
     if (state.region && !regions.includes(state.region)) state.region = '';
     if (state.year && !years.some(y => String(y) === state.year)) state.year = '';
     const liveSubjects = subjects.filter(subject => available.some(paper => paper.subject === subject));
+    const countOf = subj => available.filter(p => p.subject === subj).length;
     return `<section class="card national-filters" aria-label="筛选真题">
       <div class="national-tabs" role="group" aria-label="练习方式">
-        <button class="btn ${state.mode === 'short' ? 'primary' : ''}" data-mode="short" type="button" aria-pressed="${state.mode === 'short'}">${state.subject === 'english' ? '按题型练' : '几分钟短练'}</button>
-        <button class="btn ${state.mode === 'paper' ? 'primary' : ''}" data-mode="paper" type="button" aria-pressed="${state.mode === 'paper'}">按原卷练</button>
+        <button class="btn ${state.mode === 'paper' ? 'primary' : ''}" data-mode="paper" type="button" aria-pressed="${state.mode === 'paper'}">🖨️ 按原卷看 / 打印</button>
+        <button class="btn ${state.mode === 'short' ? 'primary' : ''}" data-mode="short" type="button" aria-pressed="${state.mode === 'short'}">${state.subject === 'english' ? '按题型刷题' : '在线短练'}</button>
       </div>
       <div class="national-subjects" role="group" aria-label="选择科目">
-        ${liveSubjects.map(subject => `<button type="button" class="btn ${state.subject === subject ? 'primary' : ''}" data-subject="${subject}" aria-pressed="${state.subject === subject}">${labels[subject]}</button>`).join('')}
+        <button type="button" class="btn ${state.subject === 'all' ? 'primary' : ''}" data-subject="all" aria-pressed="${state.subject === 'all'}">全部 ${available.length}</button>
+        ${liveSubjects.map(subject => `<button type="button" class="btn ${state.subject === subject ? 'primary' : ''}" data-subject="${subject}" aria-pressed="${state.subject === subject}">${labels[subject]} <small>${countOf(subject)}</small></button>`).join('')}
       </div>
       <div class="national-selects">
         <label>地区<select id="nationalRegion"><option value="">全部地区</option>${regions.map(region => `<option ${state.region === region ? 'selected' : ''}>${escape(region)}</option>`).join('')}</select></label>
@@ -134,22 +136,22 @@
     const images = paper.pages?.length || 0;
     const ansImages = paper.answerPages?.length || 0;
     const description = questionCount
-      ? `${paper.description || '已录入真题'} · ${questionCount} 道已整理题`
-      : ansImages ? `完整试题 ${images} 页 · 答案 ${ansImages} 页` : paper.description || (images ? `完整试题 ${images} 页` : '已整理真题');
-    const readBtnLabel = images ? (ansImages ? '查看原卷 / 答案' : '查看原卷') : '查看试题 / 答案';
+      ? `${paper.description || '已录入真题'} · ${questionCount} 道可在线刷`
+      : ansImages ? `高清原卷 ${images} 页 · 独立答案 ${ansImages} 页` : paper.description || (images ? `高清原卷 ${images} 页` : '已整理真题');
+    const readBtnLabel = images ? (ansImages ? '🖨️ 看原卷 / 打印（含答案）' : '🖨️ 看原卷 / 打印') : '查看试题 / 答案';
     const startBtnLabel = state.mode === 'short'
       ? (paper.subject === 'english' ? '阅读 1 篇' : '练 5 题')
       : (app?.hasAccess?.() || app?.paperOpen?.(paper))
-        ? '按原题顺序练'
+        ? '手机按原题练'
         : app?.freePhonePaper?.()
           ? '试做体验（免费整卷已领）'
           : '手机做整卷（免费 1 套）';
     return `<article class="card national-paper-card">
-      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span></div>
+      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span><span class="is-subj">${escape(labels[paper.subject] || paper.subjectLabel || '')}</span>${images ? '<span class="is-print">免费 A4 打印</span>' : ''}</div>
       <h2>${escape(paper.title)}</h2><p class="muted">${escape(description)}</p>
       <div class="national-actions">
-        ${questionCount ? `<button class="btn primary" type="button" data-start="${paper.id}">${startBtnLabel}</button>` : ''}
-        <button class="btn ${questionCount ? '' : 'primary'}" type="button" data-read="${paper.id}">${readBtnLabel}</button>
+        <button class="btn ${questionCount && state.mode === 'short' ? '' : 'primary'}" type="button" data-read="${paper.id}">${readBtnLabel}</button>
+        ${questionCount ? `<button class="btn ${state.mode === 'short' ? 'primary' : ''}" type="button" data-start="${paper.id}">${startBtnLabel}</button>` : ''}
       </div>
     </article>`;
   }
@@ -169,8 +171,8 @@
     const cards = ENGLISH_TYPES.filter(([type]) => count(type)).map(([type, hint]) => `<article class="card national-paper-card national-type-card">
       <h2>${escape(type)}</h2><p class="muted">${escape(hint)} · 共 ${count(type)} 题，来自 ${papersHere.filter(p => p.sections?.[type]).length} 套真题</p>
       <div class="national-actions"><button class="btn primary" type="button" data-type="${escape(type)}">${app.hasAccess() ? '练一组' : type === '书面表达' ? '完整版可练' : '免费试一组'}</button></div></article>`).join('');
-    const note = app.hasAccess() ? '按中考题型练，每题都有中文解析。想做整套卷子，切到「按原卷练」。'
-      : '原卷免费看（切到「按原卷练」）。在线刷题和中文解析属于中考题库完整版，19.9 一起解锁；每种题型先免费试一组。';
+    const note = app.hasAccess() ? '按中考题型练，每题都有中文解析。想直接看原卷或打印，切到「🖨️ 按原卷看 / 打印」。'
+      : '原卷免费看、免费打印（切到「🖨️ 按原卷看 / 打印」）。在线刷题和中文解析属于完整版权益；每种题型先免费试一组。';
     return cards ? `<p class="national-status muted">${note}</p><div class="national-paper-grid">${cards}</div>` : '';
   }
   async function startType(button) {
@@ -191,7 +193,7 @@
         all = lists.flat().filter(q => q.section === type);
         pool = all.filter(q => q.preview);
       }
-      if (!pool.length) { app.unlock?.(`「${type}」在线刷题属于完整版：题库 19.9 一起解锁，原卷可以免费看。`); return; }
+      if (!pool.length) { app.unlock?.(`「${type}」在线刷题属于完整版权益，原卷可以免费看、免费打印。`); return; }
       const progress = app.progress();
       const fresh = pool.filter(q => !progress.banks[q.id]?.done);
       const source = fresh.length ? fresh : pool;
@@ -201,7 +203,7 @@
         const groupId = source[Math.floor(Math.random() * source.length)].groupId;
         chosen = pool.filter(q => q.groupId === groupId);
         if (!app.hasAccess() && source === pool && pool.every(q => app.progress().banks[q.id]?.done)) {
-          app.unlock?.(`免费的「${type}」已经做完了。完整版可以刷全部真题，题库 19.9 一起解锁。`);
+          app.unlock?.(`免费的「${type}」已经做完了。开通完整版可刷全部真题与中文解析。`);
           return;
         }
       } else {
@@ -216,11 +218,15 @@
   function render() {
     state.paper = null;
     const allExams = catalog.filter(isExamPaper);
-    const forSubject = allExams.filter(paper => paper.subject === state.subject);
+    const forSubject = state.subject === 'all' ? allExams : allExams.filter(paper => paper.subject === state.subject);
     if (state.region && !forSubject.some(paper => paper.region === state.region)) state.region = '';
     if (state.year && !forSubject.some(paper => String(paper.year) === state.year)) state.year = '';
     const filtered = forSubject.filter(paper =>
-      (!state.region || paper.region === state.region) && (!state.year || String(paper.year) === state.year));
+      (!state.region || paper.region === state.region) && (!state.year || String(paper.year) === state.year))
+      .sort((a, b) => (b.year - a.year) || (a.region === '福建' ? -1 : b.region === '福建' ? 1 : 0));
+    // 只有高清扫描原卷（暂无在线题）的科目（如地理、生物、历史、道法），自动展示可打印原卷，不再弹出空状态拦截
+    const hasOnline = filtered.some(paper => paper.questionCount > 0);
+    if (state.mode === 'short' && filtered.length && !hasOnline) state.mode = 'paper';
     const practice = state.mode === 'short' ? filtered.filter(paper => paper.questionCount > 0) : filtered;
     const typeCards = state.subject === 'english' && state.mode === 'short' ? englishTypeCards() : '';
     if (typeCards) {
@@ -230,9 +236,9 @@
       return;
     }
     shell(`${drawFilters(allExams)}
-      <p class="national-status muted" role="status">${app.hasAccess() ? '已解锁完整版，全部题目都能刷。' : app?.freePhonePaper?.() ? `原卷免费看、免费打印。您已领取的免费整卷为《${escape(app.freePhonePaper().title || '')}》，其他真题每种题型可先免费试做一组。` : '原卷免费看、免费打印。每人可免费做 1 套完整试卷；在线刷题和中文解析属于中考题库完整版（19.9 一起解锁）。'}</p>
+      <p class="national-status muted" role="status">${app.hasAccess() ? '已解锁完整版：全 9 科高清原卷随时免费看与 A4 打印，在线真题也能随便刷。' : app?.freePhonePaper?.() ? `全 9 科高清原卷免费看、免费打印（打印默认不含答案）。您已领取的免费整卷为《${escape(app.freePhonePaper().title || '')}》，其他真题每种题型可先免费试做一组。` : '全 9 科高清原卷免费看、免费 A4 打印（默认印空白原卷，点「显示答案」可看参考答案）。手机在线刷整卷每人可免费试 1 套，完整版解锁全部在线刷题与解析。'}</p>
       <div class="national-paper-grid">${practice.length ? practice.map(paperCard).join('') :
-        `<section class="card national-empty"><h2>${filtered.length ? '这科目前提供原卷与参考答案' : '当前筛选下暂无试卷'}</h2><p class="muted">${filtered.length ? '切换「按原卷练」即可查看和打印。' : '可以切换地区或年份再看看。'}</p>${filtered.length ? '<button type="button" class="btn primary" id="switchToPapers">查看原卷</button>' : ''}</section>`}</div>`);
+        `<section class="card national-empty"><h2>${filtered.length ? '这科目前提供高清原卷与参考答案' : '当前筛选下暂无试卷'}</h2><p class="muted">${filtered.length ? '切换「🖨️ 按原卷看 / 打印」即可直接查看和 A4 打印。' : '可以切换科目、地区或年份再看看。'}</p>${filtered.length ? '<button type="button" class="btn primary" id="switchToPapers">查看并打印原卷</button>' : ''}</section>`}</div>`);
     wireFilters();
     document.getElementById('switchToPapers')?.addEventListener('click', () => { state.mode = 'paper'; render(); });
     app.view.querySelectorAll('[data-start]').forEach(button => button.addEventListener('click', () => { void start(button); }));
@@ -266,8 +272,8 @@
       if (!pool.length) {
         const used = app.freePhonePaper?.();
         const msg = used
-          ? `免费手机做整卷机会已用在《${used.title || '另一套试卷'}》上。如需在手机上做《${paper.title}》整卷及查看解析，19.9 元可解锁全部科目真题；原卷随时免费看、免费打印。`
-          : '在线刷题属于完整版，原卷可以免费看。';
+          ? `免费手机做整卷机会已用在《${used.title || '另一套试卷'}》上。开通完整版可在线刷全部科目真题与解析；高清原卷随时免费看、免费打印。`
+          : '在线刷题属于完整版权益，原卷随时免费看、免费打印。';
         app.unlock?.(msg);
         return;
       }

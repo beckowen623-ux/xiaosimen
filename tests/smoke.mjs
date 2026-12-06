@@ -128,6 +128,15 @@ for (const p of papers) {
 check(missingImgs.length === 0 && imgCount > 0,
   `全库原卷与答案图片零死链（共 ${imgCount} 页）`,
   `发现 ${missingImgs.length} 张缺失或空图片：${missingImgs.slice(0, 5).join(', ')}`);
+check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'dili' && p.pages?.length).length >= 6,
+  '全国真题库地理可打印原卷 ≥ 6 套',
+  '全国真题库地理可打印原卷数量不足');
+check(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.subject === 'shengwu' && p.pages?.length).length >= 5,
+  '全国真题库生物可打印原卷 ≥ 5 套',
+  '全国真题库生物可打印原卷数量不足');
+check(appJs.includes('function nationalShowcaseCardHTML(') && appJs.includes('hero-national-btn') && !appJs.includes('if (!isNinth()) return `<details class="card fold-row subject-later">'),
+  '全国真题卷已全年级显眼开放（含首屏 Hero 与同步真题大卡，取消初三隐藏门禁）',
+  '全国真题卷入口缺失或仍存在非初三隐藏门禁');
 
 // 7. EdgeOne 真实访客 IP（clientIp）在 networkHash（免费整卷）与兑换码限流中生效
 const { onRequest: middlewareOnRequest } = await import(new URL('../functions/_middleware.js', import.meta.url).href);

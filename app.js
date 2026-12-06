@@ -1651,6 +1651,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-06', '全国中考真题库重磅扩容 ＋ 全年级开放免费 A4 打印！一次性新增 28 套高清可打印真题卷（含独立参考答案）：补齐地理 6 套（2026 山西、2025 福建/湖南/江西/苏州/成都，全库达 7 套）与生物 6 套（2026 山西、2025 福建/湖南/江西/成都/重庆，实现生物破零）；同步新增 2026 天津全 7 科官方卷、2026 山西全 6 科补齐（山西 2026 全 9 科集齐）、2026 苏州英语（苏州 2026 全 7 科集齐）及 2026 云南物理/化学原卷。全国真题卷现已取消“仅初三可见”限制，首页首屏、同步真题页与小四门专区均支持全年级 1 秒直达免费看原卷与 A4 打印。'],
   ['2026-12-01', '全科速记默写纸重磅上线「⭐ 考前必背」1 秒直达条并扩充至 335 条：新增八年级上册历史逐课考前必背 22 条（新统编 7 单元第 1–21 课完整覆盖，直接开背诵遮罩或一键打印 A4 挖空默写纸），同时为八上语文 30 条核心考点与《语英提分工坊》20 关必考新关统一标星，支持「⭐ 只看考前必背」一键过滤与收藏直达。'],
   ['2026-12-01', '语文主线重磅补强（八年级上册后半学期同步精讲与专题全覆盖）：全科速记默写纸新增 30 条语文核心考点（总计 313 条，语文达 90 条），涵盖第四/五单元 8 篇现代文易错字词/多音字/近义词与探究、第六单元《孟子》三章/《愚公移山》/《周亚夫军细柳》、课内外 9 首古诗词、新版必考名著《红岩》、病句盲区与句子排序、新闻/非连阅读及 6 单元写作与邀请函格式，速记页同步新增「专题筛选」下拉框；《语英提分工坊》同步扩容至 186 关（+20 关）＋ 10 期中英音频（新增《红岩》名著排雷与《富贵不能淫》文言精译开放免费试玩，新增第 6 期语文现代文高频字词女声听写）。'],
   ['2026-11-28', '《🎬 考点演播室》重磅上架历史初二上第 5 课《甲午中日战争与列强瓜分中国狂潮》完整版（15 分 58 秒男女双主持，11 张高频考点自动弹横幅，涵盖黄海海战邓世昌、威海卫北洋舰队覆没、《马关条约》资本输出、三国干涉还辽与美国“门户开放”，第 1–5 课全部前 10 分钟免费试看）。'],
@@ -1745,6 +1746,17 @@ const MAIN_SUBJECTS = [
   { key: 'math', label: '数学', icon: '📐' },
   { key: 'physics', label: '物理', icon: '🔭' },
   { key: 'chemistry', label: '化学', icon: '⚗️' },
+];
+const ALL_EXAM_SUBJECTS = [
+  { key: 'chinese', label: '语文', icon: '📕' },
+  { key: 'math', label: '数学', icon: '📐' },
+  { key: 'english', label: '英语', icon: '📘' },
+  { key: 'physics', label: '物理', icon: '🔭' },
+  { key: 'chemistry', label: '化学', icon: '⚗️' },
+  { key: 'lishi', label: '历史', icon: '📜' },
+  { key: 'daode', label: '道法', icon: '⚖️' },
+  { key: 'dili', label: '地理', icon: '🌍' },
+  { key: 'shengwu', label: '生物', icon: '🧬' },
 ];
 const WEEKLY_SUBJECTS = [['english', '英语'], ['chinese', '语文'], ['x4m', '小四门']];
 const WEEKLY_SIZE = { english: 20, chinese: 15, x4m: 20 };
@@ -1952,6 +1964,7 @@ function homeIntroHTML() {
       </div>
       ${contentStatsHTML()}
       <div class="editorial-hero-actions">
+        <button class="btn primary hero-national-btn" type="button" data-national-open="all" data-national-mode="paper">🖨️ 全国中考真题卷 · 免费 A4 打印</button>
         <button class="btn demo-btn" type="button" data-demo-video>▶ 1 分钟看三大主线怎么用</button>
       </div>
     </div>
@@ -2076,7 +2089,7 @@ function stageBarHTML() {
   return `<section class="card stage-bar" aria-labelledby="stageBarTitle">
     <h2 id="stageBarTitle">孩子现在在哪个学期？</h2>
     <div class="stage-chips" role="group" aria-label="选择学期">${STAGES.map(st => `<button type="button" class="drill-chip" data-stage-pick="${st.stage}" aria-pressed="${st.stage === state.stage}">${STAGE_SHORT[st.stage]}</button>`).join('')}</div>
-    <p class="muted">下面的早鸟自测卷、本周一卷、小四门都按这个学期来；初三再加上中考精编卷和全国真题。</p>
+    <p class="muted">下面的早鸟自测卷、同步章节卷按这个学期来；全国中考真题卷全年级开放，初一初二也能提前刷会考与见真题。</p>
     ${planTipHTML()}
   </section>`;
 }
@@ -2481,31 +2494,48 @@ function earlybirdScore(results) {
   }, 0) * 10) / 10;
 }
 
+function nationalShowcaseCardHTML() {
+  if (!nationalCatalog) return '';
+  const allReal = nationalCatalog.filter(p => !p.claude && !p.earlybird && !p.sync);
+  if (!allReal.length) return '';
+  const countOf = key => allReal.filter(p => p.subject === key).length;
+  const chips = ALL_EXAM_SUBJECTS.filter(s => countOf(s.key) > 0).map(s =>
+    `<button type="button" class="national-subj-chip" data-national-open="${s.key}" data-national-mode="paper"><b>${s.icon} ${s.label}</b><small>${countOf(s.key)} 套</small></button>`
+  ).join('');
+  return `<section class="card national-showcase" aria-labelledby="nationalShowcaseTitle">
+    <div class="x4m-ml-head">
+      <span class="national-showcase-badge">🏆 王牌亮点 · 全年级开放 · 免费 A4 打印</span>
+      <button type="button" class="btn sm primary" data-national-open="all" data-national-mode="paper">查看全部 ${allReal.length} 套真题 →</button>
+    </div>
+    <h2 id="nationalShowcaseTitle">全国中考真题汇编（全 9 科 · 含 2026 最新卷与地理/生物会考）</h2>
+    <p class="x4m-ml-lead">同款纸质真题汇编书动辄四五十元，这里 <b>${allReal.length} 套全国高清原卷永久免费看、直接连打印机 A4 出卷</b>（默认只印空白试题，参考答案独立分页）。初一初二就能提前练地理/生物会考与见真题，初三直接刷冲刺！</p>
+    <div class="national-subj-chips" role="group" aria-label="按科目直达可打印真题卷">${chips}</div>
+  </section>`;
+}
 function claudePapers(subject) { return (nationalCatalog || []).filter(p => p.claude && p.subject === subject); }
 function subjectSectionsHTML() {
   if (!nationalCatalog) return '<section class="card" role="status">正在加载分科目录…</section>';
-  if (!isNinth()) return `<details class="card fold-row subject-later"><summary><b>中考精编卷和全国真题</b><span>初三再刷 ›</span></summary><p class="muted">语数英物化的中考精编卷、全国各地真题是按中考全范围出的，初三（九上、九下）再刷更合适。现在先把本学期的早鸟卷和小四门练扎实；想提前看看，可以把上面的学期切到“九上”或“九下”。</p></details>`;
   const opened = state.openSubjects || new Set();
+  const subHint = isNinth() ? '点开科目看精编模拟卷和全国真题' : '全年级开放：初一初二可提前印地理/生物会考卷与各科真题';
   return `<section class="subject-sections" aria-labelledby="subjectsTitle">
-    <div class="section-heading"><h2 id="subjectsTitle">分科练习</h2><span class="muted">点开科目看模拟卷和真题</span></div>
-    ${MAIN_SUBJECTS.map(({ key, label, icon: emoji }) => {
+    <div class="section-heading"><h2 id="subjectsTitle">全 9 科中考真题与精编模拟卷</h2><span class="muted">${subHint}</span></div>
+    ${ALL_EXAM_SUBJECTS.map(({ key, label, icon: emoji }) => {
       const claude = claudePapers(key);
       const real = nationalCatalog.filter(p => p.subject === key && !p.claude && !p.earlybird && !p.sync);
       const practicable = real.filter(p => p.data);
       const count = practicable.reduce((s, p) => s + (p.questionCount || 0), 0);
-      const meta = [claude.length ? `精编模拟卷 ${claude.length} 套` : '', real.length ? `真题 ${real.length} 套` : '', count ? `${count} 道可刷` : ''].filter(Boolean).join(' · ');
+      const meta = [real.length ? `真题 ${real.length} 套（可打印）` : '', claude.length ? `精编模拟卷 ${claude.length} 套` : '', count ? `${count} 道可在线刷` : ''].filter(Boolean).join(' · ');
       return `<details class="card subject-section" data-subject-section="${key}" ${opened.has(key) ? 'open' : ''}>
         <summary><b>${emoji} ${label}</b><span>${meta || '即将上线'}</span></summary>
+        <div class="paper-rows"><p class="row-title">全国中考真题 <span class="sprint-tag">免费 A4 打印</span></p>
+          ${real.length ? `<div class="paper-row"><span>看高清原卷 · 直接打印<small>免费 · ${[...new Set(real.map(p => p.region))].slice(0, 5).join('、')}${real.length > 5 ? ' 等' : ''}</small></span><button class="btn primary" type="button" data-national-open="${key}" data-national-mode="paper">🖨️ 看原卷 / 打印 →</button></div>` : '<p class="muted">真题整理中。</p>'}
+          ${practicable.length ? `<div class="paper-row"><span>手机在线刷真题<small>${key === 'english' ? '按中考题型练，每题有中文解析' : '逐题判分'}</small></span><button class="btn" type="button" data-national-open="${key}" data-national-mode="short">去刷题 →</button></div>` : ''}
+        </div>
         ${claude.length ? `<div class="paper-rows"><p class="row-title">精编模拟卷 <span class="sprint-tag hot">变式题</span></p>${claude.map(p => `<div class="paper-row">
           <span>${esc(p.title)}<small>${p.questionCount} 题</small></span>
           <button class="btn" type="button" data-claude-phone="${p.id}">${freeButtonLabel('phone', p.id, ['手机做', '免费手机做整卷', '试前 5 题'])}</button>
           <button class="btn" type="button" data-claude-print="${p.id}">${freeButtonLabel('print', p.id, ['打印', '免费打印整卷', '打印前 5 题'])}</button>
         </div>`).join('')}</div>` : ''}
-        <div class="paper-rows"><p class="row-title">全国真题</p>
-          ${practicable.length ? `<div class="paper-row"><span>手机刷真题<small>${key === 'english' ? '按中考题型练，每题有中文解析' : '逐题判分'}</small></span><button class="btn" type="button" data-national-open="${key}" data-national-mode="short">去刷题 →</button></div>` : ''}
-          ${real.length ? `<div class="paper-row"><span>看原卷 · 打印<small>免费 · ${[...new Set(real.map(p => p.region))].slice(0, 4).join('、')}${real.length > 4 ? ' 等' : ''}</small></span><button class="btn" type="button" data-national-open="${key}" data-national-mode="paper">看原卷 →</button></div>` : '<p class="muted">真题整理中。</p>'}
-        </div>
-        ${!claude.length ? '<p class="muted row-note">精编模拟卷正在编写，会按留言需求陆续加上。</p>' : ''}
       </details>`;
     }).join('')}
   </section>`;
@@ -2797,6 +2827,7 @@ function x4mShowcaseCardHTML(compact = true) {
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 335 条带口诀 A4 默写纸</a>
+      <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷 2,453 道小四门真题 ›</button>' : ''}
     </div>
   </section>`;
@@ -2946,8 +2977,9 @@ function renderHome(focus = '') {
       </section>
     </div>
     <div class="home-tab-panel" data-tab-panel="papers" ${homeTab !== 'papers' ? 'hidden' : ''}>
+      ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
-      <div class="home-section-head"><span>更多练习</span><small>早鸟自测卷、同步章节卷、分科整卷，按需选用</small></div>
+      <div class="home-section-head"><span>更多练习</span><small>早鸟自测卷、同步章节卷、全 9 科真题与模拟卷，按需选用</small></div>
       ${state.stage === '7-up' ? xscCardHTML() : ''}
       ${earlybirdCardHTML()}
       ${syncCardHTML()}
