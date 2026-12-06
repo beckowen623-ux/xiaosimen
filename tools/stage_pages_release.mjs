@@ -40,6 +40,7 @@ const pages = [
   "robots.txt", "12bc7c3346ddc5bc9fdf031dce24dafc.txt", "sitemap.xml",
   "manifest.webmanifest", "_routes.json", "_headers", "sw.js",
   "national-exams.js", "national-exams.css", "knowledge.js", "knowledge.css",
+  "answer-tools.js", "answer-tools.css",
 ];
 mkdirSync(output);
 writeFileSync(join(output, "index.html"), index.replace(dateMeta, `name="xiaosimen-paid-launch-date" content="${launchDate}"`));

@@ -3807,7 +3807,59 @@ function renderSavedQuestion(q) {
   byId('savedAccess').addEventListener('click', () => openUnlock('自动复习与订正错题属于完整版。'));
   if (q.image) renderFigure(q);
   moveFocus(byId('questionTitle'), true);
+  window.AnswerTools?.onQuestion(q);
+  syncPracticeHistory();
 }
+
+// ---- 手机系统返回手势 / 返回键：刷题时按“返回”按钮的逻辑退一层，不再直接退出网页 ----
+// 刷题页始终保留一条站内浏览记录；返回时先收起工具箱、关弹窗，再点页面上的“返回”。
+function syncPracticeHistory() {
+  if (!document.body.classList.contains('practice') || history.state?.x4mPractice) return;
+  try { history.pushState({ x4mPractice: true }, '', location.href); } catch { /* ignore */ }
+}
+window.addEventListener('popstate', () => {
+  if (history.state?.x4mPractice || !document.body.classList.contains('practice')) return;
+  const dialog = document.querySelector('dialog[open]');
+  if (dialog) { dialog.close(); syncPracticeHistory(); return; }
+  if (window.AnswerTools?.close()) { syncPracticeHistory(); return; }
+  const back = view.querySelector('.practice-top button, #homeBtn');
+  if (back) back.click();
+  else renderHome('homeTitle');
+  syncPracticeHistory();
+});
+
+// ---- 手机左右滑动换题（从屏幕边缘起手的是系统返回手势，不算） ----
+function previousQuestion() {
+  if (state.mode === 'clearWrong' || state.idx <= 0) return false;
+  goToQuestion(state.idx - 1);
+  return true;
+}
+function nextQuestion() {
+  const next = byId('nextBtn');
+  if (!next || next.hidden || state.idx >= state.queue.length - 1) return false;
+  goToQuestion(state.idx + 1);
+  return true;
+}
+let practiceSwipe = null;
+view.addEventListener('touchstart', event => {
+  practiceSwipe = null;
+  if (!document.body.classList.contains('practice') || event.touches.length !== 1 || document.body.classList.contains('at-drawing')) return;
+  const t = event.target;
+  if (!t.closest('.question-card') || t.closest('input, textarea, select, table, .national-source, .national-reading, .mark-mode, .nav-grid')) return;
+  const x = event.touches[0].clientX;
+  if (x < 28 || x > window.innerWidth - 28) return;
+  practiceSwipe = { x, y: event.touches[0].clientY, at: Date.now() };
+}, { passive: true });
+view.addEventListener('touchend', event => {
+  const s = practiceSwipe;
+  practiceSwipe = null;
+  if (!s || !event.changedTouches.length) return;
+  const dx = event.changedTouches[0].clientX - s.x;
+  const dy = event.changedTouches[0].clientY - s.y;
+  if (Math.abs(dx) < 60 || Math.abs(dy) > 45 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - s.at > 700) return;
+  if (String(window.getSelection?.() || '').trim()) return;
+  if (dx < 0 ? nextQuestion() : previousQuestion()) view.querySelector('.question-card')?.classList.add(dx < 0 ? 'swipe-in-left' : 'swipe-in-right');
+}, { passive: true });
 
 function renderPractice() {
   const q = state.queue[state.idx];
@@ -3827,6 +3879,8 @@ function renderPractice() {
   else if (q.type === 'blank') renderBlank(q);
   else renderChoice(q);
   wireExamTimer();
+  window.AnswerTools?.onQuestion(q);
+  syncPracticeHistory();
 }
 
 function renderChoice(q) {
@@ -3842,9 +3896,9 @@ function renderChoice(q) {
     body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : ''}${q.originalHtml ? `<div class="national-source">${q.originalHtml}</div>` : ''}
       ${q.type === 'multiple' ? `<p class="muted selection-hint">请选择 ${required}–${maximum} 项后提交。</p>` : ''}
       <div class="options" role="group" aria-label="${type}选项">
-        ${choices.map((o, i) => `<button class="opt" type="button" data-choice="${i}" aria-pressed="false">
+        ${choices.map((o, i) => `<div class="opt-row"><button class="opt" type="button" data-choice="${i}" aria-pressed="false">
           ${q.type === 'judge' ? `<span class="opt-key">${o.key === 'true' ? '✓' : '✗'}</span>` : `<span class="opt-key">${esc(o.key)}</span>`}<span class="opt-text">${esc(o.text)}</span><span class="opt-status"></span>
-        </button>`).join('')}
+        </button><button type="button" class="opt-strike" data-strike="${i}" title="排除这个选项（划掉）" aria-label="排除选项 ${esc(o.key === 'true' ? '正确' : o.key === 'false' ? '错误' : o.key)}">✕</button></div>`).join('')}
       </div>`,
   });
   const finishUI = wireShell(q);
@@ -3855,28 +3909,58 @@ function renderChoice(q) {
   function showResult(correct) {
     finished = true;
     const preview = correct === null;
+    // 作答后四种状态：选对(hit 绿) / 选错(wrong 红) / 漏选的正确项(missed 绿虚线) / 其余变灰
+    const multi = q.type === 'multiple';
+    view.querySelector('.options')?.classList.add('answered');
+    view.querySelectorAll('.opt-strike').forEach(btn => btn.remove());
     optionButtons.forEach((btn, i) => {
       const key = choices[i].key;
       const right = q.answer.includes(key);
-      const wrong = !preview && selected.includes(key) && !right;
+      const picked = !preview && selected.includes(key);
+      const status = preview ? (right ? 'missed' : '') : picked && right ? 'hit' : picked ? 'wrong' : right ? 'missed' : '';
       btn.disabled = true;
+      btn.classList.remove('struck');
       btn.classList.toggle('right', right);
-      btn.classList.toggle('wrong', wrong);
-      btn.querySelector('.opt-status').textContent = right ? '正确项' : wrong ? '选错' : '';
+      btn.classList.toggle('wrong', status === 'wrong');
+      btn.classList.toggle('hit', status === 'hit');
+      btn.classList.toggle('missed', status === 'missed');
+      btn.querySelector('.opt-status').textContent = status === 'hit' ? '✓ 选对' : status === 'wrong' ? '✗ 选错' : status === 'missed' ? (preview ? '✓ 正确答案' : multi ? '漏选 · 正确答案' : '✓ 正确答案') : '';
     });
-    const verdict = preview ? '参考解析' : correct ? '答对了' : '答错了';
+    const keyLabel = key => (q.type === 'judge' ? (key === 'true' ? '✓' : '✗') : key);
+    const compare = preview ? '' : `<p class="answer-compare"><span>你的答案 ${selected.slice().sort().map(k => `<b class="ans-key ${q.answer.includes(k) ? 'ok' : 'bad'}">${esc(keyLabel(k))}</b>`).join('')}</span><span>正确答案 ${q.answer.map(k => `<b class="ans-key ok">${esc(keyLabel(k))}</b>`).join('')}</span></p>${
+      !correct && multi ? `<p class="answer-diff">${[q.answer.filter(k => !selected.includes(k)).length ? `漏选 <b>${q.answer.filter(k => !selected.includes(k)).join('、')}</b>` : '', selected.filter(k => !q.answer.includes(k)).length ? `错选 <b class="bad">${selected.filter(k => !q.answer.includes(k)).join('、')}</b>` : ''].filter(Boolean).join('；')}</p>` : ''}`;
+    const verdict = preview ? '参考解析' : correct ? '✓ 答对了' : '✗ 答错了';
     const tone = preview ? 'preview' : correct ? 'correct' : 'incorrect';
     byId('result').innerHTML = `<div class="result-panel ${tone}">
       <p class="result-title"><strong>${verdict}</strong><span>正确答案 <b>${esc(displayAnswer(q))}</b></span></p>
+      ${compare}
       <div class="exp-body">${expParas(q.explanation)}</div>
       ${q.trap ? `<p class="result-note">易错点 · ${esc(q.trap.replace(/^易错点[：:]\s*/, ''))}</p>` : ''}
       ${sourceHTML(q)}
     </div>`;
     finishUI();
   }
+  // 排除法：点 ✕ 把明显错的选项划掉；划掉的若已选中就取消，再选它会自动恢复
+  view.querySelectorAll('[data-strike]').forEach(strike => strike.addEventListener('click', () => {
+    if (finished) return;
+    const i = Number(strike.dataset.strike);
+    const btn = optionButtons[i];
+    const on = !btn.classList.contains('struck');
+    btn.classList.toggle('struck', on);
+    strike.classList.toggle('on', on);
+    if (on && selected.includes(choices[i].key)) {
+      selected = selected.filter(value => value !== choices[i].key);
+      btn.setAttribute('aria-pressed', 'false');
+      submit.disabled = selected.length < required;
+    }
+  }));
   optionButtons.forEach((btn, i) => btn.addEventListener('click', () => {
     if (finished) return;
     const key = choices[i].key;
+    if (btn.classList.contains('struck')) {
+      btn.classList.remove('struck');
+      view.querySelector(`[data-strike="${i}"]`)?.classList.remove('on');
+    }
     if (maximum === 1) selected = [key];
     else if (selected.includes(key)) selected = selected.filter(value => value !== key);
     else if (selected.length < maximum) selected.push(key);
@@ -4521,6 +4605,16 @@ function renderSummary() {
   state.keys = null;
   moveFocus(byId('summaryTitle'), true);
 }
+// ←/→ 换题、J 开关答题工具箱、Esc 收起（输入框内不拦截）
+document.addEventListener('keydown', event => {
+  if (!document.body.classList.contains('practice') || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+  if (!view.querySelector('.question-card')) return;
+  if (event.key === 'ArrowLeft' && previousQuestion()) event.preventDefault();
+  else if (event.key === 'ArrowRight' && nextQuestion()) event.preventDefault();
+  else if (event.key === 'j' || event.key === 'J') { event.preventDefault(); window.AnswerTools?.toggle(); }
+  else if (event.key === 'Escape' && window.AnswerTools?.close()) event.preventDefault();
+});
 // 键盘快捷键：1–4 / A–D 选选项，回车提交或下一题（输入框内不拦截）。
 document.addEventListener('keydown', event => {
   if (!document.body.classList.contains('practice') || !state.keys || event.ctrlKey || event.metaKey || event.altKey) return;

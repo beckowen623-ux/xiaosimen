@@ -948,3 +948,34 @@ body { font-variant-numeric: tabular-nums; }
 .pay-claim-link { padding: 0; border: 0; background: none; color: #1d4ed8; font-size: 13px; text-decoration: underline; cursor: pointer; justify-self: start; }
 .pay-claim-form { display: grid; gap: 8px; }
 .pay-claim-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
+
+/* ===== 2026-12 作答配色：选对绿 / 选错红 / 漏选绿虚线 / 其余灰 + 排除法 ===== */
+.opt-row { position: relative; }
+.options:not(.answered) .opt { padding-right: 48px; }
+.opt-strike { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 36px; height: 36px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: 15px; opacity: .55; }
+.opt-strike:hover { opacity: 1; border-color: var(--line); background: var(--canvas); }
+.opt-strike.on { opacity: 1; color: var(--bad); border-color: var(--line); background: #fff; }
+.opt.struck { opacity: .5; background: var(--canvas); }
+.opt.struck .opt-text { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+.options.answered .opt { opacity: .6; }
+.options.answered .opt.hit, .options.answered .opt.wrong, .options.answered .opt.missed { opacity: 1; }
+.options.answered .opt.hit { border: 2px solid #22a05a; background: #e7f8ee; }
+.options.answered .opt.wrong { border: 2px solid #e0435f; background: #fdecef; }
+.options.answered .opt.missed { border: 2px dashed #22a05a; background: #f2fbf5; }
+.options.answered .opt.hit .opt-key, .options.answered .opt.missed .opt-key { background: #16a34a; color: #fff; }
+.options.answered .opt.wrong .opt-key { background: #dc2626; color: #fff; }
+.options.answered .opt.hit .opt-status { background: #16a34a; color: #fff; }
+.options.answered .opt.wrong .opt-status { background: #dc2626; color: #fff; }
+.options.answered .opt.missed .opt-status { background: transparent; border: 1px dashed #16a34a; color: #15803d; }
+.opt-status:not(:empty) { align-self: center; font-weight: 700; }
+.answer-compare { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 2px; font-size: 14px; font-weight: 600; }
+.ans-key { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 4px; padding: 0 6px; border-radius: 6px; color: #fff; font-size: 13px; }
+.ans-key.ok { background: #16a34a; }
+.ans-key.bad { background: #dc2626; }
+.answer-diff { font-size: 13.5px; color: var(--muted); }
+.answer-diff b { color: #15803d; }
+.answer-diff b.bad { color: #dc2626; }
+.question-card.swipe-in-left { animation: x4mSwipeL .22s ease-out; }
+.question-card.swipe-in-right { animation: x4mSwipeR .22s ease-out; }
+@keyframes x4mSwipeL { from { transform: translateX(28px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes x4mSwipeR { from { transform: translateX(-28px); opacity: .4; } to { transform: none; opacity: 1; } }
