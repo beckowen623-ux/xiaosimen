@@ -120,16 +120,22 @@ else {
 
 // 考点速记的每册、每类和来源引用都要能在静态页面中加载。
 const pointIds = new Set();
-const keyPointSubjects = ['yuwen', 'yingyu', ...subjects];
+const originalPointSubjects = ['yuwen', 'yingyu', ...subjects];
+const keyPointData = {};
+for (const subject of originalPointSubjects) {
+  Object.assign(keyPointData, loadDataFile(`data/key-points-${subject}.js`).XIAOSIMEN_KEY_POINTS);
+}
+const pointSandbox = { window: { XIAOSIMEN_KEY_POINTS: keyPointData } };
+vm.createContext(pointSandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'data/key-points-supplement-20261207.js'), 'utf8'), pointSandbox);
+const keyPointSubjects = [...originalPointSubjects, 'physics'];
 for (const subject of keyPointSubjects) {
-  const dataFile = `data/key-points-${subject}.js`;
-  if (!fs.existsSync(path.join(root, dataFile))) { fail(`考点速记缺少 ${dataFile}`); continue; }
-  const data = loadDataFile(dataFile).XIAOSIMEN_KEY_POINTS?.[subject];
+  const data = keyPointData[subject];
   if (!Array.isArray(data?.items) || !data.items.length || !data.sources) {
     fail(`${subject}: 考点或来源缺失`);
     continue;
   }
-  const stages = Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
+  const stages = subject === 'physics' ? ['8-up'] : Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
   for (const stage of stages) {
     if (!data.items.some(item => item.stage === stage)) fail(`${subject}: ${STAGE_GRADE[stage]}缺考点`);
   }
@@ -139,9 +145,10 @@ for (const subject of keyPointSubjects) {
   for (const [ref, source] of Object.entries(data.sources)) {
     let protocol;
     try { protocol = new URL(source?.url).protocol; } catch { /* 无效的来源地址 */ }
+    const suppliedDocument = source?.kind === 'provided' && !Object.hasOwn(source, 'url');
     if (typeof source?.label !== 'string' || !source.label.trim() ||
-        protocol !== 'https:') {
-      fail(`${subject}: 来源 ${ref} 缺少标签或 HTTPS 链接`);
+        (protocol !== 'https:' && !suppliedDocument)) {
+      fail(`${subject}: 来源 ${ref} 须有标题及 HTTPS 链接，或明确标记为所提供资料`);
     }
   }
   for (const item of data.items) {

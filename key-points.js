@@ -7,6 +7,7 @@ const subjectInfo = {
   lishi: { name: '历史', icon: 'landmark' },
   dili: { name: '地理', icon: 'compass' },
   shengwu: { name: '生物', icon: 'leaf' },
+  physics: { name: '物理', icon: 'eye' },
 };
 const stages = {
   '7-up': '七年级上册',
@@ -18,6 +19,7 @@ const stages = {
 };
 const types = { core: '应知应会', trap: '易错辨析' };
 const data = window.XIAOSIMEN_KEY_POINTS || {};
+const totalPoints = Object.values(data).reduce((sum, bank) => sum + (bank.items?.length || 0), 0);
 const params = new URLSearchParams(location.search);
 let subject = Object.hasOwn(subjectInfo, params.get('subject')) ? params.get('subject') : 'yuwen';
 const tabList = document.getElementById('pointSubjects');
@@ -63,7 +65,7 @@ function wrapPtBlank(txt, forPrintBlank) {
 
 function maskKeywords(text, forPrintBlank = false) {
   const src = String(text ?? '');
-  const re = /([“「][^”」]{2,16}[”」]|《[^》]{2,14}》|\d{2,4}年|\d+(?:\.\d+)?(?:%|℃|毫米|米|条|项|大)|(?:根本|核心|前提|基础|关键|标志|实质|原则|制度|特征|意义|作用|影响|地位|目标是|本质是|主要是|包括|决定|要求|坚持|体现为|表现为|是)([^，。；、！？（）()\n]{2,14}))/g;
+  const re = /([“「][^”」\n]{1,64}[”」]|《[^》]{2,14}》|\d{2,4}年|\d+(?:\.\d+)?(?:%|℃|毫米|米|条|项|大)|(?:根本|核心|前提|基础|关键|标志|实质|原则|制度|特征|意义|作用|影响|地位|目标是|本质是|主要是|包括|决定|要求|坚持|体现为|表现为|是)([^，。；、！？（）()\n]{2,14}))/g;
   let out = '';
   let last = 0;
   let m;
@@ -94,7 +96,7 @@ function maskKeywords(text, forPrintBlank = false) {
 }
 
 function pointHTML(item, sources) {
-  const ruleHtml = reciteMode ? maskKeywords(item.rule) : escapeHTML(item.rule);
+  const ruleHtml = reciteMode ? maskKeywords(item.reciteRule || item.rule) : escapeHTML(item.rule);
   const pitfallHtml = reciteMode ? maskKeywords(item.pitfall) : escapeHTML(item.pitfall);
   const mnemonicHtml = item.mnemonic
     ? `<div class="point-mnemonic"><b>💡 秒记口诀：</b><span>${reciteMode ? maskKeywords(item.mnemonic) : escapeHTML(item.mnemonic)}</span></div>`
@@ -115,10 +117,12 @@ function pointHTML(item, sources) {
     </details>
     <details class="point-sources">
       <summary>参考来源</summary>
-      ${item.evidence ? `<p>真题索引 · ${escapeHTML(item.evidence)}</p>` : ''}
+      ${item.evidence ? `<p>资料定位 · ${escapeHTML(item.evidence)}</p>` : ''}
       <ul>${item.refs.map(ref => {
         const source = sources[ref];
-        return `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a></li>`;
+        return source.url
+          ? `<li><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a></li>`
+          : `<li>${escapeHTML(source.label)}</li>`;
       }).join('')}</ul>
     </details>
   </article>`;
@@ -141,7 +145,7 @@ function openPointsPrint(matches, blankMode) {
     <div class="pt-pr-item">
       <p class="pt-pr-title"><b>${idx + 1}. ${escapeHTML(item.title)}</b> <small>（${escapeHTML(stages[item.stage] || '')} · ${escapeHTML(item.topic)}）</small></p>
       ${item.mnemonic ? `<p><b>口诀：</b>${blankMode ? maskKeywords(item.mnemonic, true) : escapeHTML(item.mnemonic)}</p>` : ''}
-      <p><b>要点：</b>${blankMode ? maskKeywords(item.rule, true) : escapeHTML(item.rule)}</p>
+      <p><b>要点：</b>${blankMode ? maskKeywords(item.reciteRule || item.rule, true) : escapeHTML(item.rule)}</p>
       <p><b>易混：</b>${blankMode ? maskKeywords(item.pitfall, true) : escapeHTML(item.pitfall)}</p>
       <p><b>自测：</b>${escapeHTML(item.question)} ${blankMode ? '______________________' : `（答：${escapeHTML(item.answer)}）`}</p>
     </div>`).join('');
@@ -159,7 +163,7 @@ function openPointsPrint(matches, blankMode) {
       </div>
     </div>
     <div class="pt-pr-page">
-      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 360 条全科（语英＋小四门）权威口诀速记与默写纸。</div>` : ''}
+      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 ${totalPoints} 条全科口诀速记与默写纸。</div>` : ''}
       <header class="pt-pr-head">
         <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${mustOnly ? '考前必背' : ''}${modeLabel}</h1>
         <p>人教版 · 姓名：__________　日期：__________　核对得分：______</p>

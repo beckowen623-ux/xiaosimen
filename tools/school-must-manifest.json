@@ -1,0 +1,2256 @@
+{
+  "version": 1,
+  "batch": "2026-12-07",
+  "baseCommit": "d0c9493",
+  "sourceCount": 15,
+  "uniqueSourceCount": 14,
+  "sources": [
+    {
+      "key": "s01",
+      "filename": "周末作文题目及指导.pdf",
+      "label": "八上语文·“速与达”记叙文写作指导",
+      "kind": "pdf",
+      "sha256": "2707bd163ac9140e63bc859b3ffed10284b6f13c6499702f387a9472b397e220",
+      "bytes": 143940,
+      "pages": 2
+    },
+    {
+      "key": "s02",
+      "filename": "校本作业（四）.pdf",
+      "label": "八上地理·资源与农业默写练习",
+      "kind": "pdf",
+      "sha256": "cb4b510733c57986818cde30c651b6b3d3e40951adafc6c2e7eadeb1f4d05a98",
+      "bytes": 245496,
+      "pages": 2,
+      "pairedWith": "s03"
+    },
+    {
+      "key": "s03",
+      "filename": "校本材料（四）.pdf",
+      "label": "八上地理·资源与农业复习材料",
+      "kind": "pdf",
+      "sha256": "c9139af03c7493889a4d6759fc0e62439884a7e90ea87c4f5032797dff26400f",
+      "bytes": 250230,
+      "pages": 2
+    },
+    {
+      "key": "s04",
+      "filename": "校本练习4.pdf",
+      "label": "八上生物·生物与环境专项练习及答案",
+      "kind": "pdf",
+      "sha256": "590763572e964abc013c196201a2a014a6a360d7af1fbaeebcc08e34942d9afe",
+      "bytes": 461500,
+      "pages": 4
+    },
+    {
+      "key": "s05",
+      "filename": "校本7：生态系统复习提纲（含空白）.pdf",
+      "label": "八上生物·生态系统结构和功能复习提纲",
+      "kind": "pdf",
+      "sha256": "84b616ad39b92c34f7375dd047aede60f17dadb095e14b55447ba52178cd6429",
+      "bytes": 447929,
+      "pages": 4
+    },
+    {
+      "key": "s06",
+      "filename": "20261114 生态瓶实践活动.pptx",
+      "label": "八上生物·生态瓶实践活动",
+      "kind": "pptx",
+      "sha256": "f6cc39b21a3c667f2c06dae3999154d1da31ce73f710a78d282d57204d6b3b12",
+      "bytes": 15935055,
+      "slides": 11
+    },
+    {
+      "key": "s07",
+      "filename": "八年级历史上册课堂小测本.docx",
+      "label": "八上历史·课堂自测",
+      "kind": "docx",
+      "sha256": "6241bf5d6a3b0f285dc4cc0e3ab2182ca8e7e653762ac09819506ca10ac9f523",
+      "bytes": 50537
+    },
+    {
+      "key": "s08",
+      "filename": "八年级 第三节“神奇的‘眼睛’.pdf",
+      "label": "八上物理·神奇的“眼睛”专题练习",
+      "kind": "pdf",
+      "sha256": "66d5ef4a37a2f4c82c9be32c9dc7d39c8efc3bb7f39fc3b81334cdd9e57427ab",
+      "bytes": 4050829,
+      "pages": 2
+    },
+    {
+      "key": "s09",
+      "filename": "八上后半学期学习手册.pdf",
+      "label": "八上语文·后半学期学习手册",
+      "kind": "pdf",
+      "sha256": "27e28678fc0a1a542973b863acb3327c57b71debf3c7ac4c1d70722aa9b71185",
+      "bytes": 127429744,
+      "pages": 119
+    },
+    {
+      "key": "s10",
+      "filename": "初二上专项练习三（语基）答案.pdf",
+      "label": "八上语文·语言基础专项参考答案",
+      "kind": "pdf",
+      "sha256": "16cb1ba8bd5475980241a32f7d2b514a9c8dc39089a84c8a34b13da7f42d1ee7",
+      "bytes": 121585,
+      "pages": 1,
+      "pairedWith": "s11"
+    },
+    {
+      "key": "s11",
+      "filename": "初二上专项练习三（语基）试卷.pdf",
+      "label": "八上语文·语言基础专项练习",
+      "kind": "pdf",
+      "sha256": "b9d8c24eb20e68e06a65c9e4df87e24280591e14f88bb6d4386cbcdfd95d4e60",
+      "bytes": 321853,
+      "pages": 2
+    },
+    {
+      "key": "s12",
+      "filename": "校本7：生态系统复习提纲（含空白）.pdf",
+      "label": "八上生物·生态系统结构和功能复习提纲（重复副本）",
+      "kind": "pdf",
+      "sha256": "84b616ad39b92c34f7375dd047aede60f17dadb095e14b55447ba52178cd6429",
+      "bytes": 447929,
+      "pages": 4,
+      "duplicateOf": "s05"
+    },
+    {
+      "key": "s13",
+      "filename": "校本8（生物圈和生态安全提纲默写）.pdf",
+      "label": "八上生物·生物圈与生态安全复习提纲",
+      "kind": "pdf",
+      "sha256": "05f80862c1a61a5e3a12565a45f61979b9e93b32e1a3cdfe11c8c00fd51e157a",
+      "bytes": 179329,
+      "pages": 2
+    },
+    {
+      "key": "s14",
+      "filename": "八年级历史上册课堂笔记(1).docx",
+      "label": "八上历史·课堂笔记",
+      "kind": "docx",
+      "sha256": "6f2086e4c5563c1be5cd44f02dabe7ea78767381764c2c1dcde4fbfeaf319831",
+      "bytes": 140180
+    },
+    {
+      "key": "s15",
+      "filename": "微信图片_2026-12-07_124235_551.jpg",
+      "label": "八上英语·成长经历写作（图片印刷页74）",
+      "kind": "jpg",
+      "sha256": "953ad3a4676b2c1c0f5dbc0f74f8cbb8b85be6e24fc6fe7efb54bd186f780f68",
+      "bytes": 222893
+    }
+  ],
+  "counts": {
+    "added": 150,
+    "total": 510,
+    "must": 243,
+    "subjects": {
+      "yuwen": {
+        "total": 170,
+        "must": 113,
+        "added": 80
+      },
+      "yingyu": {
+        "total": 63,
+        "must": 6,
+        "added": 3
+      },
+      "daode": {
+        "total": 43,
+        "must": 0,
+        "added": 0
+      },
+      "lishi": {
+        "total": 107,
+        "must": 73,
+        "added": 35
+      },
+      "dili": {
+        "total": 56,
+        "must": 17,
+        "added": 9
+      },
+      "shengwu": {
+        "total": 64,
+        "must": 27,
+        "added": 16
+      },
+      "physics": {
+        "total": 7,
+        "must": 7,
+        "added": 7
+      }
+    }
+  },
+  "protectedFiles": {
+    "functions/api/config.js": "0865ccf08d6d1e5206dfa651b3ab8dc782953c2213c88d2fcfbec0f4180b0c85",
+    "functions/api/media/[[path]].js": "bd33a00133ada1bb003178a334b910f75ef34fb703938c8d996a8b7213b2be1b",
+    "functions/api/track.js": "743aeaa4f4ec6a1f99b4ee241621fd8bea9db2a1c2b9beaa5b16e15da1dded27",
+    "functions/api/_stats.js": "702a8fd8c35c1e7bddd732a3f4f07688af7035c60d3105f1c261fb866e506167",
+    "functions/_client-ip.js": "2ea4c2cb3e7ba1fce10c1706bb2392c743fe738e6418d7d921e393a8c77d64d8",
+    "functions/_middleware.js": "6760eebdd9b9d1a07245827058f120060a005aa4846e193be76b2609c16770cf",
+    "functions/_pay.js": "3af519d0d21c9b4899ceac95256067e99ce723cae4b58d81962da265f2c1acf8",
+    "functions/_referrals.js": "53e2d48af8e9b7e3ef9d8f3a97676e137148c587c8cb1828ee9ced3f039f44c9",
+    "functions/_share.js": "0ac0011b2b1982e245cf69bf6bd34de2d956572c832b811ae7c9334b20856233",
+    "functions/_sprint.js": "662811c3e082d395b9dc99b9b0c412cc2804138f6a822af0e0148365610dd27c",
+    "functions/_uploads.js": "98e986ef6df10a983cb1226d8be9d7ae44c5b5ff741db946fdd8e070970162ba",
+    "data/key-points-yuwen.js": "f1a75cf1173c7c11c4b05122aab671684dfd0d3011c89b91d69e65c3bce82f56",
+    "data/key-points-yingyu.js": "6ffde7216b29ff38cc51006f1a2baa4d5bcd0c7f70f27254476d3ea9f849d0e4",
+    "data/key-points-daode.js": "990144280719bd86cfea2e262ca6794ad36c0534b7537edfe1df359cadb1a7ff",
+    "data/key-points-lishi.js": "acc107835620769436e5f4f90cdc915b1e6d2d6b228711d510ca0db4b3e9a631",
+    "data/key-points-dili.js": "854236f4880a143e6ea0f1875638dbe6c16595bdb76258a0ff4ca7415138368c",
+    "data/key-points-shengwu.js": "90d4c9a7deff9659005881267512d1eebe977c5869d6d88d8e9e5f7febc0433d",
+    "data/daode.js": "111dbfd4bcef060a6141f92d135e2b24c8b4ea33e45d370b0cfb8ddb1b6193ef",
+    "data/subjective-daode.js": "5d5056969eb17769824d522de4aea26b51f98965766db366fb79e3249e13caea",
+    "data/lishi.js": "767e6d468aaaac98c0c95be9883326abc6cc37da0b96b72e121f8906412616ee",
+    "data/subjective-lishi.js": "7927afa55f35a467b98263a821dbc61fb37118fdd84dab900a637db05c97ccba",
+    "data/dili.js": "3499642b8f22adad1a02c4e2611e7fe1b557a417f9a1e8759b1a52b654450295",
+    "data/subjective-dili.js": "b93d7ef1193d4dc23e05a9aff103ee973e7cc142bdf4ef6644da8a87f3b3195d",
+    "data/shengwu.js": "b373aac6675aae532f36ba582395e20cabef9141e589d031e41e28a55200a9e1",
+    "data/subjective-shengwu.js": "30ef7bd9e185876d12d7478f7aead0ea5b9d2b3824eea802586137dd476c5edd"
+  },
+  "appCoreSha256": "8ec40d22800580e8c233e05ced6b3062f4f69a5e7827dedeffec96518b66d0c9",
+  "coverage": [
+    {
+      "source": "s09",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "yuwen-sm26-lit-curie-hardship-joy",
+        "yuwen-8u-beiying"
+      ],
+      "notes": "《美丽的颜色》现存续页的艰苦与快乐；《背影》字词起始。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        1,
+        2
+      ],
+      "ids": [
+        "yuwen-8u-beiying",
+        "yuwen-sm26-lit-prose-idioms"
+      ],
+      "notes": "《背影》字音、多音字、赋闲与清闲、文学常识、线索和白描；新增情感成语释义。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        2,
+        3,
+        4
+      ],
+      "ids": [
+        "yuwen-8u-baiyanglizan",
+        "yuwen-sm26-lit-baiyang-idiom-glosses"
+      ],
+      "notes": "《白杨礼赞》字词、近义词、文学常识、象征、烘托、抑扬、楠木对比及普通与不平凡；新增成语的确切释义。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        4,
+        5
+      ],
+      "ids": [
+        "yuwen-8u-sanwenerpian"
+      ],
+      "notes": "《永久的生命》《我为什么而活着》的字词、作家、议论性散文、个体与整体生命、三种情感及活着值得；现有卡已经足够，不另堆卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        5,
+        6
+      ],
+      "ids": [
+        "yuwen-8u-kunmingdeyu",
+        "yuwen-sm26-lit-prose-idioms"
+      ],
+      "notes": "《昆明的雨》字词、鲜腴与膏腴、文学常识、意象和情感、由画入文、独句成段；连绵不断的释义另补。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        6,
+        7
+      ],
+      "ids": [
+        "yuwen-8u-shigongqiao",
+        "yuwen-shuomingwen"
+      ],
+      "notes": "《中国石拱桥》字词、赵州桥与卢沟桥、石拱桥特征和成就原因、语言限制词的准确性；现有卡与说明文方法卡复用。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        7,
+        8
+      ],
+      "ids": [
+        "yuwen-8u-suzhouyuanlin",
+        "yuwen-sm26-lit-context-word-pairs",
+        "yuwen-sm26-lit-paper-pronunciation"
+      ],
+      "notes": "《苏州园林》字词、盘曲与曲调、因地制宜、作家、图画美、四讲究三细节及说明方法；已有主干复用，补词语辨析。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        8,
+        9
+      ],
+      "ids": [
+        "yuwen-8u-jinianbei",
+        "yuwen-sm26-lit-expository-vocabulary"
+      ],
+      "notes": "《人民英雄永垂不朽》字词、形近字、崇敬与崇拜、总体特征、十幅浮雕空间与时间顺序。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        9,
+        10
+      ],
+      "ids": [
+        "yuwen-8u-menghuifanhua",
+        "yuwen-sm26-lit-expository-vocabulary",
+        "yuwen-sm26-lit-context-word-pairs"
+      ],
+      "notes": "《梦回繁华》字词、题跋与城郭等词义、簇拥与围聚、张择端及画卷主体内容、全文逻辑顺序与主体空间顺序。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        11,
+        12
+      ],
+      "ids": [
+        "yuwen-sm26-lit-sentence-missing-elements"
+      ],
+      "notes": "成分残缺：缺主语、谓语、宾语；介词结构与使字连用。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        12,
+        13
+      ],
+      "ids": [
+        "yuwen-8u-bingju-repeat"
+      ],
+      "notes": "语义重复的约数、近义词、程度词、成语和文言词；复用现有卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        13,
+        14
+      ],
+      "ids": [
+        "yuwen-sm26-lit-sentence-modifier-order",
+        "yuwen-sm26-lit-connector-position"
+      ],
+      "notes": "逻辑顺序、多项定语、多项状语及关联词位置。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        14,
+        15
+      ],
+      "ids": [
+        "yuwen-8u-bingju-logic",
+        "yuwen-sm26-lit-sentence-logic-inclusion"
+      ],
+      "notes": "主客颠倒、自相矛盾、否定不当复用；新增分类包含与强加因果。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        15,
+        16,
+        17
+      ],
+      "ids": [
+        "yuwen-sm26-lit-sentence-collocation",
+        "yuwen-sm26-lit-sentence-two-sides-conditions",
+        "yuwen-sm26-lit-sentence-number-change"
+      ],
+      "notes": "主谓、主宾、动宾及修饰语搭配，两面一面、关联词配对、减少量和倍数。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        17,
+        18
+      ],
+      "ids": [
+        "yuwen-8u-bingju-mix"
+      ],
+      "notes": "表意不明、指代不明、句式杂糅各类型，复用现有卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "ids": [
+        "yuwen-8u-sentence-order"
+      ],
+      "notes": "句子衔接与排序全部类型、首句判断、句子单元、语感检验及训练解析；现有方法卡足以覆盖，不记选项序号。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        22,
+        23,
+        24
+      ],
+      "ids": [
+        "yuwen-8u-dedaoduozhu",
+        "yuwen-sm26-lit-dedao-argument-chain",
+        "yuwen-sm26-lit-dedao-polysemy",
+        "yuwen-sm26-lit-dedao-governance-quotes"
+      ],
+      "notes": "《孟子》常识、得道篇文白对照、通假、多义、古今异义、活用、理解性默写及仁政论证；现有核心卡保留，补具体词义和论证链。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        24,
+        25,
+        26
+      ],
+      "ids": [
+        "yuwen-8u-fuguibunengyin",
+        "yuwen-sm26-lit-fugui-key-terms",
+        "yuwen-sm26-lit-fugui-success-principle"
+      ],
+      "notes": "富贵篇先破后立、大丈夫标准、仁礼义、妾妇之道、使动与通假、之与戒的多义、得志不得志默写。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        27,
+        28,
+        29
+      ],
+      "ids": [
+        "yuwen-shengyuyouhuan",
+        "yuwen-sm26-lit-sheng-six-figures",
+        "yuwen-sm26-lit-sheng-causative-soyi",
+        "yuwen-sm26-lit-sheng-tongjia-polysemy",
+        "yuwen-sm26-lit-sheng-growth-and-state"
+      ],
+      "notes": "生于忧患篇全文主题：六例、磨炼与成才、使动、通假、多义、古今异义、个人与国家、正反论证、默写与启示。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "ids": [
+        "yuwen-8u-yugongyishan",
+        "yuwen-sm26-lit-yugong-opening-geography",
+        "yuwen-sm26-lit-yugong-transport-terms",
+        "yuwen-sm26-lit-yugong-polysemy",
+        "yuwen-sm26-lit-yugong-myth-ending",
+        "yuwen-sm26-lit-classical-sentence-forms"
+      ],
+      "notes": "愚公篇文白对照、文学常识、阴阳方位、字音词义、多义、通假、活用句式、人物对比、默写、神话结尾与寓意；妻子与智叟态度已有卡复用。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        35,
+        36,
+        37,
+        38
+      ],
+      "ids": [
+        "yuwen-8u-zhouyafu",
+        "yuwen-sm26-lit-zhou-military-terms",
+        "yuwen-sm26-lit-zhou-polysemy",
+        "yuwen-sm26-lit-classical-sentence-forms"
+      ],
+      "notes": "周亚夫篇《史记》常识、劳军经过、军与使等多义、军旅词、通假、活用与被动省略、三组对比及侧面衬托。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        29,
+        34,
+        38
+      ],
+      "ids": [
+        "yuwen-sm26-lit-classical-sentence-forms"
+      ],
+      "notes": "对照文言倒装与被动：甚矣、困于心、告之于帝、帝感其诚、天子为动。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        39,
+        40
+      ],
+      "ids": [
+        "yuwen-8u-yinjiu",
+        "yuwen-sm26-lit-yinjiu-reclusion-truth"
+      ],
+      "notes": "《饮酒》全文句意、心远与归隐、见与望、真意、动静结合及理解性默写；现有卡的辨字说明另给完整字段补丁。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        41,
+        42
+      ],
+      "ids": [
+        "yuwen-chunwang-chibi",
+        "yuwen-sm26-lit-chunwang-scene-and-title"
+      ],
+      "notes": "《春望》四联、炼字、国破城荒、花鸟两种理解、对偶夸张、尾联、望的多层义及主旨。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        42,
+        43,
+        44
+      ],
+      "ids": [
+        "yuwen-chunwang-chibi",
+        "yuwen-sm26-lit-yanmen-middle-couplets"
+      ],
+      "notes": "《雁门太守行》四联、声色、炼字、易水与黄金台典故、悲壮报国及秋色的不同合理理解。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        44,
+        45,
+        46
+      ],
+      "ids": [
+        "yuwen-chunwang-chibi",
+        "yuwen-sm26-lit-chibi-object-and-small-big"
+      ],
+      "notes": "《赤壁》全文、折戟起兴、逆向假设、以小见大、怀才不遇以及无中生有和死中求活。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        46,
+        47,
+        48
+      ],
+      "ids": [
+        "yuwen-8u-yujiaao-lqz",
+        "yuwen-sm26-lit-yujiaao-dream-and-terms"
+      ],
+      "notes": "《渔家傲》全文、梦魂、问答衔接、词语、用典比喻、梦与现实、豪放风格及理解性默写。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        48,
+        49
+      ],
+      "ids": [
+        "yuwen-8u-songci1",
+        "yuwen-sm26-lit-huanxisha-old-new"
+      ],
+      "notes": "《浣溪沙》全文、新旧对比、天然奇偶、独徘徊、惜时伤春与通达欣慰。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        50,
+        51
+      ],
+      "ids": [
+        "yuwen-8u-songci1",
+        "yuwen-sm26-lit-caisangzi-upper-and-eyeword"
+      ],
+      "notes": "《采桑子》全文、颍州西湖、词眼、视听结合、动静相衬及闲适情怀。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        51,
+        52
+      ],
+      "ids": [
+        "yuwen-8u-songci2",
+        "yuwen-sm26-lit-xiangjianhuan-scene-symbol"
+      ],
+      "notes": "《相见欢》全文、登临暮景、象征、簪缨借代、直接抒情、拟人及忧国情感；倩按讲义和教材注 qìng。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        52,
+        53
+      ],
+      "ids": [
+        "yuwen-8u-songci2",
+        "yuwen-sm26-lit-rumengling-emotional-turns"
+      ],
+      "notes": "《如梦令》全文、词义、反复、惊字、沉醉与兴尽、情感三转；争渡按本次讲义解释。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        54
+      ],
+      "ids": [
+        "yuwen-sm26-lit-red-star-zhude",
+        "yuwen-sm26-lit-red-star-spirit-application"
+      ],
+      "notes": "《红星照耀中国》朱德介绍续页与红军精神训练；只取现存可见段落，不补造缺页情节。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        54,
+        55
+      ],
+      "ids": [
+        "yuwen-8u-hongyan-plot",
+        "yuwen-sm26-lit-hongyan-origin-reading-method"
+      ],
+      "notes": "《红岩》作者、创作基础、时代背景、主要内容、革命历史小说阅读方法和四条情节线。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        55,
+        56
+      ],
+      "ids": [
+        "yuwen-8u-hongyan-plot",
+        "yuwen-sm26-lit-hongyan-bookstore-relationships",
+        "yuwen-sm26-lit-hongyan-chenggang-warning",
+        "yuwen-sm26-lit-hongyan-jiangjie-hua"
+      ],
+      "notes": "《红岩》第1—9章：纵火与救济、学生运动、书店联络、特务渗透、印报、江姐丧夫坚持任务、识敌被捕与审讯。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        56,
+        57
+      ],
+      "ids": [
+        "yuwen-sm26-lit-hongyan-heroes-first-ten",
+        "yuwen-8u-hongyan-heroes"
+      ],
+      "notes": "前十章英雄推荐用章内事例；第10章许云峰识破敌人宴会偷拍、造谣的圈套由现有人物形象卡与新卡的审题原则覆盖。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        57
+      ],
+      "ids": [
+        "yuwen-sm26-lit-hongyan-prison-struggles",
+        "yuwen-8u-hongyan-heroes"
+      ],
+      "notes": "第11—16章狱中斗争、龙光华争水牺牲、绝食与追悼、江姐被捕受刑、元旦联欢和许云峰转移。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        58
+      ],
+      "ids": [
+        "yuwen-sm26-lit-hongyan-spy-disguises",
+        "yuwen-8u-hongyan-plot",
+        "yuwen-8u-hongyan-heroes"
+      ],
+      "notes": "第17—22章狱内外斗争、刘思扬软禁与识破老朱、成岗对抗诚实注射剂、狱中印报、小萝卜头传消息、郑克昌化名高邦晋及狱中保护同志。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        59,
+        60,
+        61
+      ],
+      "ids": [
+        "yuwen-sm26-lit-hongyan-breakout-two-prisons",
+        "yuwen-8u-hongyan-plot",
+        "yuwen-8u-hongyan-heroes"
+      ],
+      "notes": "第23—30章秘密联系、华子良潜伏、许云峰挖通道、绣红旗、先烈就义、两处越狱、英雄群像及精神动力；按实际情节顺序处理材料表格中的矛盾。"
+    },
+    {
+      "source": "s10",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "yuwen-chunwang-chibi",
+        "yuwen-8u-yinjiu",
+        "yuwen-8u-yujiaao-lqz",
+        "yuwen-sm26-lit-paper-pronunciation",
+        "yuwen-sm26-lit-baiyang-idiom-glosses",
+        "yuwen-sm26-lit-prose-idioms",
+        "yuwen-sm26-lit-phrase-structure",
+        "yuwen-sm26-lit-sentence-collocation",
+        "yuwen-sm26-lit-hero-couplet",
+        "yuwen-sm26-lit-hongyan-origin-reading-method",
+        "yuwen-sm26-lit-hongyan-bookstore-relationships",
+        "yuwen-sm26-lit-hongyan-chenggang-warning",
+        "yuwen-sm26-lit-hongyan-jiangjie-hua",
+        "yuwen-sm26-lit-hongyan-heroes-first-ten"
+      ],
+      "notes": "参考答案按s11题干配对：默写第15/16归位；字音字形第3删无关zhà；成语、短语结构、病句、对联、英雄推荐与名著填空均有对应内容。"
+    },
+    {
+      "source": "s11",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "yuwen-chunwang-chibi",
+        "yuwen-8u-yinjiu",
+        "yuwen-8u-yujiaao-lqz",
+        "yuwen-8u-beiying",
+        "yuwen-8u-baiyanglizan",
+        "yuwen-8u-sanwenerpian",
+        "yuwen-8u-kunmingdeyu",
+        "yuwen-sm26-lit-paper-pronunciation",
+        "yuwen-sm26-lit-baiyang-idiom-glosses",
+        "yuwen-sm26-lit-prose-idioms",
+        "yuwen-sm26-lit-phrase-structure",
+        "yuwen-8u-sentence-order"
+      ],
+      "notes": "全页：诗词默写16题、字音字形20题、成语11题、语段字词与潜字释义、动宾短语辨析及跨页语序题。"
+    },
+    {
+      "source": "s11",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "yuwen-sm26-lit-sentence-collocation",
+        "yuwen-sm26-lit-hero-couplet",
+        "yuwen-sm26-lit-hongyan-heroes-first-ten",
+        "yuwen-sm26-lit-hongyan-origin-reading-method",
+        "yuwen-sm26-lit-hongyan-bookstore-relationships",
+        "yuwen-sm26-lit-hongyan-chenggang-warning",
+        "yuwen-sm26-lit-hongyan-jiangjie-hua",
+        "yuwen-8u-sentence-order"
+      ],
+      "notes": "全页：高原树木语序，主持词搭配病句、组合对联、前十章推荐英雄；红岩创作基础、场所人物、书店导图、扫帚警报、江姐与华为语段。导图已视觉核对，未依赖空白文本抽取。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        62,
+        63
+      ],
+      "ids": [
+        "yuwen-8u-news-reading",
+        "yuwen-sm26-read-news-genres"
+      ],
+      "notes": "新闻概念、六要素、五部分及消息、特写、人物通讯、事件通讯、评论辨析；标题与导语通法复用现有卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        64
+      ],
+      "ids": [
+        "yuwen-8u-news-reading"
+      ],
+      "notes": "导语补写、信息提取、一句话新闻与主体核心事件概括，非遗及全民阅读等例题作为通法依据，避免单为换例重建卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        65,
+        66
+      ],
+      "ids": [
+        "yuwen-8u-news-reading",
+        "yuwen-sm26-read-narrative-forms"
+      ],
+      "notes": "非遗新闻标题不超过20字；美食宣传语须使用修辞；馆长采访问价值意义，设计者采访问风格意图过程。第66页后半转入散文、小说特点。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        67
+      ],
+      "ids": [
+        "yuwen-sm26-read-narrative-line",
+        "yuwen-sm26-read-narrative-order",
+        "yuwen-sm26-read-narrative-person",
+        "yuwen-sm26-read-rhetoric-core-effects"
+      ],
+      "notes": "记叙六要素、五类线索、顺倒插、人称与比喻作用；六要素用于概括公式，分别与新闻六要素按文体区分。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        68
+      ],
+      "ids": [
+        "yuwen-sm26-read-rhetoric-core-effects",
+        "yuwen-sm26-read-rhetoric-sentence-effects"
+      ],
+      "notes": "拟人、夸张、排比、反复及其作用由新增八上修辞卡覆盖；对偶、反问、设问和句式效果由另一张八上卡覆盖。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        69
+      ],
+      "ids": [
+        "yuwen-8u-prose-techniques",
+        "yuwen-sm26-read-narrative-discussion-emotion",
+        "yuwen-sm26-read-narrative-arrangement"
+      ],
+      "notes": "对比衬托、照应、悬念、铺垫、伏笔、讽刺由八上表现手法及新增谋篇卡覆盖；句段结构作用衔接到八上内容—结构答法。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        70
+      ],
+      "ids": [
+        "yuwen-8u-prose-techniques",
+        "yuwen-sm26-read-narrative-discussion-emotion"
+      ],
+      "notes": "欲扬先抑、象征、托物言志复用现有；新增议论在开中末的实际作用，以及直接和间接抒情。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        71,
+        72
+      ],
+      "ids": [
+        "yuwen-sm26-read-description-levels",
+        "yuwen-8u-prose-techniques",
+        "yuwen-sm26-read-narrative-diction"
+      ],
+      "notes": "八上专项完整覆盖人物特点＋证据答法、人物五描、自然及社会环境、正侧面、场面与细节；细描白描复用八上卡，动词形容词叠词拟声色彩词由八上赏析卡覆盖。作用须与具体人物、情节、主题相联系。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        73,
+        74
+      ],
+      "ids": [
+        "yuwen-sm26-read-narrative-summary",
+        "yuwen-sm26-read-narrative-line",
+        "yuwen-sm26-read-rhetoric-sentence-effects",
+        "yuwen-sm26-read-narrative-diction",
+        "yuwen-sm26-read-river-theme-values"
+      ],
+      "notes": "六类句式效果、内容概括与主旨、线索顺序、词语语境义和句子赏析步骤及答题格式。已视觉核查第74页。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        75,
+        76
+      ],
+      "ids": [
+        "yuwen-8u-prose-techniques",
+        "yuwen-8u-key-sentence",
+        "yuwen-sm26-read-description-levels",
+        "yuwen-sm26-read-narrative-order",
+        "yuwen-sm26-read-narrative-discussion-emotion",
+        "yuwen-sm26-read-narrative-summary"
+      ],
+      "notes": "表达方式与表现手法分别辨析；句段作用按内容、位置、结构及实际上下文分析；关键句由位置关键词主旨艺术特色理解；人物概括只提特点，人物分析按特点＋证据分点。全部目标均为八上卡。第76页末开始《大河出深山》。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        77,
+        78
+      ],
+      "ids": [
+        "yuwen-sm26-read-narrative-summary",
+        "yuwen-sm26-read-narrative-line",
+        "yuwen-sm26-read-river-theme-values"
+      ],
+      "notes": "完整阅读大河、渠道、流沙河、楚江、水库治理与回归故乡等情节；保留小溪、流沙河特点与情感对应，以及双线结构、奉献与反哺的证据。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        79
+      ],
+      "ids": [
+        "yuwen-sm26-read-narrative-line",
+        "yuwen-sm26-read-narrative-diction",
+        "yuwen-sm26-read-aloud-design"
+      ],
+      "notes": "双线答案、童年乐园之乐的对比与动作两点、重读只有冲撞轰然及延长重重叠叠一马平川的具体理由。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        80
+      ],
+      "ids": [
+        "yuwen-sm26-read-river-theme-values",
+        "yuwen-sm26-read-expository-object"
+      ],
+      "notes": "大河一往无前、奉献、反哺三组精神—影响对应；下半页说明文定义、事物与事理分类。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        81,
+        82
+      ],
+      "ids": [
+        "yuwen-sm26-read-expository-object",
+        "yuwen-sm26-read-expository-structure",
+        "yuwen-sm26-read-expository-order"
+      ],
+      "notes": "平实与文艺语言风格；标题中心句材料关键词找特征；总分并列递进结构；三种说明顺序及石拱桥、梦回繁华实例。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        83,
+        84
+      ],
+      "ids": [
+        "yuwen-shuomingwen",
+        "yuwen-8u-expository-filter",
+        "yuwen-sm26-read-definition-explanation"
+      ],
+      "notes": "十种说明方法及例句、下定义与作诠释区别、准确严密科学与生动语言、估计时间范围程度频率限定词。主要方法及删词通法已足够覆盖，予以复用。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        85,
+        86
+      ],
+      "ids": [
+        "yuwen-8u-expository-filter",
+        "yuwen-shuomingwen",
+        "yuwen-sm26-read-expository-order",
+        "yuwen-sm26-read-definition-explanation"
+      ],
+      "notes": "信息筛选定位比较选取；顺序须给词语和内容依据；说明方法标志与特征效果答题格式，避免只认标志词。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        87
+      ],
+      "ids": [
+        "yuwen-shuomingwen",
+        "yuwen-8u-expository-filter",
+        "yuwen-sm26-read-expository-paragraph"
+      ],
+      "notes": "摹状貌列图表；语言作用、替换、删除须结合原义与变化；新增句段按开中末位置及实际内容作答。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        88,
+        89,
+        90
+      ],
+      "ids": [
+        "yuwen-sm26-read-hibernation-information",
+        "yuwen-sm26-read-expository-paragraph",
+        "yuwen-sm26-read-expository-insertion",
+        "yuwen-shuomingwen",
+        "yuwen-8u-expository-filter"
+      ],
+      "notes": "完整阅读冬眠材料；三层超能力跨段概括、常态睡眠与冬眠作比较、末段挑战与未来展望、科研应用推测限定。材料科学叙述只作为阅读题内依据，不转作现行医学结论。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        91
+      ],
+      "ids": [
+        "yuwen-shuomingwen",
+        "yuwen-sm26-read-hibernation-information",
+        "yuwen-sm26-read-expository-insertion"
+      ],
+      "notes": "极有可能表示推测而非绝对；作比较完整答案；已看原图确认补充材料放第⑥与⑦段之间，依据中心相符，不放第⑩与⑪段之间。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        92,
+        93
+      ],
+      "ids": [
+        "yuwen-sm26-read-noncontinuous-integration"
+      ],
+      "notes": "图表、纯文本、图文三类阅读；标题表头单位注释、横纵比较、流程图步骤、多则共性个性及结论整合，直接由新增八上整合卡覆盖，不依赖九下通用卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        94,
+        95,
+        96
+      ],
+      "ids": [
+        "yuwen-8u-expository-filter",
+        "yuwen-sm26-read-noncontinuous-integration",
+        "yuwen-sm26-read-space-information-traps",
+        "yuwen-sm26-read-space-chart-data",
+        "yuwen-sm26-read-space-name-imitation"
+      ],
+      "notes": "完整阅读飞天三材料。已看第94页原图，保留360纳米±2纳米、梦舟两个型号、2004—2024年序列、四号路程时间与五号1731克样本、科学精神及三组名称来历寓意仿写；均按题内材料时间范围表述。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        97,
+        98,
+        99,
+        100
+      ],
+      "ids": [
+        "yuwen-8u-news-reading",
+        "yuwen-sm26-read-news-genres",
+        "yuwen-sm26-read-news-writing-truth",
+        "yuwen-sm26-read-biography-selection"
+      ],
+      "notes": "写作第一单元新闻：构成、时效真实性、语言、400字消息题；典礼与音乐节两例的导语重点、主体经过、现场引语与结语意义。第100页后半转入第二单元传记。示例中身份与校名均不进入卡片。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        101,
+        102,
+        103,
+        104
+      ],
+      "ids": [
+        "yuwen-8u-writing-coherence",
+        "yuwen-sm26-read-biography-selection"
+      ],
+      "notes": "写作第二单元：传记搜集资料、真实稳定典型、评价分寸，自传小传的结构与详略。家人小传、我的小传均要求不少于500字；爷爷按人生阶段和愿望选材，自传以音乐兴趣串联。源文允许想象填补事实空隙的说法未转成编造事实的要求，沿用真实性原则。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        104,
+        105,
+        106,
+        107,
+        108
+      ],
+      "ids": [
+        "yuwen-8u-writing-scenery",
+        "yuwen-sm26-read-rhetoric-core-effects"
+      ],
+      "notes": "写作第三单元：多感官、动静虚实正侧面、定点和移步、融情于景；西湖之韵按时段描写并融传说，窗外定点听声并对照风雨变化，两练习均不少于500字。现有景物卡已足够覆盖核心技法，保留案例采分点于本记录。第108页后半转入第四单元。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        108,
+        109,
+        110,
+        111,
+        112
+      ],
+      "ids": [
+        "yuwen-8u-writing-coherence",
+        "yuwen-8u-sentence-order",
+        "yuwen-sm26-read-narrative-diction"
+      ],
+      "notes": "写作第四单元：话题、句序、过渡、语境与修改；湖水指代衔接示例、节日集中事件及白天到夜晚过渡、劳动过程用时间词对话动作串联并穿插感受。节日和劳动练习不少于500字。第112页后半开始第五单元。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        112,
+        113,
+        114,
+        115,
+        116
+      ],
+      "ids": [
+        "yuwen-8u-writing-expository",
+        "yuwen-sm26-read-expository-object",
+        "yuwen-sm26-read-expository-order",
+        "yuwen-sm26-read-expository-structure",
+        "yuwen-shuomingwen"
+      ],
+      "notes": "写作第五单元：观察比较找独有特征，依特征选顺序方法。建筑说明可总说再分写，九龙桥从整体到局部写三特征；科技产品题向老人介绍须通俗易懂，可配图表，智能手表例突出健康出行和易用。两项练习不少于500字；不把范文的所有产品功能转写为现实产品保证。第116页后半开始第六单元。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        116,
+        117,
+        118,
+        119
+      ],
+      "ids": [
+        "yuwen-8u-writing-invitation",
+        "yuwen-sm26-read-proposal-action"
+      ],
+      "notes": "写作第六单元：目的对象场合、敬谦与礼貌；倡议书调查问题、具体安排要求和呼吁；邀请函按嘉宾身份写称谓、时地主题、发言要求、反馈方式期限与署名日期。倡议题不少于500字，邀请函依题干不另加字数。旧卡敬谦与无据比例问题见corrections。"
+    },
+    {
+      "source": "s01",
+      "pages": [
+        1,
+        2
+      ],
+      "ids": [
+        "yuwen-sm26-read-speed-arrival-audit",
+        "yuwen-sm26-read-speed-arrival-story"
+      ],
+      "notes": "完整阅读速与达材料：自拟题、记叙文、不少于800字；速为效率，达含质量深度长久价值；四类立意、书法实践亲情文化四类选材、转变轨迹与标题示例。未将范文思路当作学生已经历事实。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "总览"
+      ],
+      "ids": [
+        "lishi-8u-overview"
+      ],
+      "notes": "既有总览覆盖1840—1949、社会性质、两对矛盾、双重任务及旧新民主主义革命分期；课堂笔记另有四条线索与民国政府沿革。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第1课"
+      ],
+      "ids": [
+        "lishi-8u-l01",
+        "lishi-sm26-post-nanjing-privileges",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖禁烟、战争原因与过程、南京等条约及影响；新增虎门条约特权及其主权含义。课堂笔记列出的定海三总兵、海龄和三元里抗英作为抗争材料提示，未另拆成必背名单。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第2课"
+      ],
+      "ids": [
+        "lishi-8u-l02",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡已覆盖1856—1860、英法联军火烧圆明园、沙俄割地、天津与北京条约及影响，不重复新建。沙俄150多万平方千米是19世纪50—80年代累计，不能限为战争四年。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第3课"
+      ],
+      "ids": [
+        "lishi-8u-l03"
+      ],
+      "notes": "既有卡覆盖金田、永安、天京、北伐西征、天京事变、天京陷落和两纲领；新增平均分田方案的积极意义、空想性及联合镇压。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第4课"
+      ],
+      "ids": [
+        "lishi-8u-l04",
+        "lishi-sm26-self-strengthening-enterprises",
+        "lishi-sm26-frontier-defense-personnel",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖目的、代表、口号、军事教育、评价和建省；新增企业人物对应、边疆危机及反侵略人物。左宗棠的受命、出兵、收复分开表述。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第5课"
+      ],
+      "ids": [
+        "lishi-8u-l05",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖主要战役及邓世昌等人物、马关内容影响、门户开放、民族资本主义和张謇；新增三国干涉还辽及瓜分形式。徐邦道、林永升列为原材料人物补充，不另拆卡。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第6课"
+      ],
+      "ids": [
+        "lishi-8u-l06",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖公车上书、维新主张、报刊、严复天演论、意义性质和失败教训；新增诏书开始标志及政经文军措施、六君子。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第7课"
+      ],
+      "ids": [
+        "lishi-8u-l07",
+        "lishi-sm26-boxer-slogan-and-defeat",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖义和团口号、八国联军、辛丑条约与影响；新增具体抗争、口号局限及主客观失败原因。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第8课"
+      ],
+      "ids": [
+        "lishi-8u-l08"
+      ],
+      "notes": "既有卡覆盖孙中山、兴中会、同盟会、纲领、三民主义及局限；课堂笔记新增的三次武装起义用补充卡承接。小测本无这一细表，仍以既有卡为主。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第9课"
+      ],
+      "ids": [
+        "lishi-8u-l09",
+        "lishi-sm26-provisional-constitution-powers",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖武昌起义、民国成立、纪年、辛亥评价；新增临时约法的权力分工、袁世凯窃权与二次革命。空白原因仅按高置信教材常识补齐。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第10课"
+      ],
+      "ids": [
+        "lishi-8u-l10"
+      ],
+      "notes": "既有卡完整覆盖民族工业短暂春天；课堂笔记另有袁世凯称帝准备、护国战争、复辟败亡和军阀割据，新增专项卡承接。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第11课"
+      ],
+      "ids": [
+        "lishi-8u-l11",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖新文化与五四的基本史事、阵地口号、主力转移及意义；新增狂人日记与评价局限、五四直接成果和三层性质。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第12课"
+      ],
+      "ids": [
+        "lishi-8u-l12",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖马克思主义传播、建党条件、一大二大与意义；课堂笔记新增一大具体议程、中央局、工人运动高潮与同盟者教训。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第13课"
+      ],
+      "ids": [
+        "lishi-8u-l13",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖正式合作、政治基础、黄埔、北伐目的成果；新增中共三大决定、军校领导、北伐战役和原因、两次政变与东北易帜。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第14课"
+      ],
+      "ids": [
+        "lishi-8u-l14",
+        "lishi-sm26-jinggang-red-army-organization",
+        "lishi-sm26-rural-road-and-principles"
+      ],
+      "notes": "既有卡覆盖南昌、八七、秋收、三湾、井冈山、古田与瑞金；新增会师部队组织、根据地对照、工农武装割据及道路启示，并纠正原稿会师月份。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第15课"
+      ],
+      "ids": [
+        "lishi-8u-l15",
+        "lishi-long-march"
+      ],
+      "notes": "既有卡覆盖路线、四渡赤水和金沙江区分、两次会师、遵义与意义；课堂笔记新增长征原因、遵义会中会后区别、胜利原因。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第16课"
+      ],
+      "ids": [
+        "lishi-8u-l16",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖九一八、东北抗战、华北危机、瓦窑堡与西安事变；课堂笔记新增八一宣言及一二九运动的领导、主力、口号和作用。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第17课"
+      ],
+      "ids": [
+        "lishi-8u-l17",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖七七、第二次合作、淞沪、重庆和南京大屠杀；课堂笔记新增八路军与新四军来源、朱德彭德怀叶挺的职务。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第18课"
+      ],
+      "ids": [
+        "lishi-8u-l18"
+      ],
+      "notes": "既有卡覆盖平型关、台儿庄、武汉、百团、敌后中枢、远征军、世界反法西斯同盟与开罗宣言；新增枣宜长沙豫湘桂、破袭目标、游击战、左权及日本诱降策略。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第19课"
+      ],
+      "ids": [
+        "lishi-8u-l19",
+        "lishi-sm26-anti-japanese-victory-causes",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖中流砥柱五点、根据地措施、七大指导思想、投降与胜利意义；新增洛川、论持久战、七大政治路线和抗战胜利四因。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第20课"
+      ],
+      "ids": [
+        "lishi-8u-l20"
+      ],
+      "notes": "既有卡覆盖双十协定、全面内战和陕北山东自卫反击；课堂笔记新增谈判双方不同目的、1946年政协及张家口节点。"
+    },
+    {
+      "source": "s07",
+      "sections": [
+        "第21课"
+      ],
+      "ids": [
+        "lishi-8u-l21",
+        "lishi-three-campaigns-nanjing"
+      ],
+      "notes": "既有卡覆盖土改、刘邓大别山、三大战役、渡江南京、七届二中全会重心目标和胜利原因；新增土改总路线、战役指挥部队、两个务必、新民主主义革命胜利意义及国共关系变化。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "总览"
+      ],
+      "ids": [
+        "lishi-8u-overview",
+        "lishi-sm26-modern-history-strands"
+      ],
+      "notes": "既有总览覆盖1840—1949、社会性质、两对矛盾、双重任务及旧新民主主义革命分期；课堂笔记另有四条线索与民国政府沿革。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第1课"
+      ],
+      "ids": [
+        "lishi-8u-l01",
+        "lishi-sm26-post-nanjing-privileges",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖禁烟、战争原因与过程、南京等条约及影响；新增虎门条约特权及其主权含义。课堂笔记列出的定海三总兵、海龄和三元里抗英作为抗争材料提示，未另拆成必背名单。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第2课"
+      ],
+      "ids": [
+        "lishi-8u-l02",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡已覆盖1856—1860、英法联军火烧圆明园、沙俄割地、天津与北京条约及影响，不重复新建。沙俄150多万平方千米是19世纪50—80年代累计，不能限为战争四年。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第3课"
+      ],
+      "ids": [
+        "lishi-8u-l03",
+        "lishi-sm26-taiping-land-and-failure"
+      ],
+      "notes": "既有卡覆盖金田、永安、天京、北伐西征、天京事变、天京陷落和两纲领；新增平均分田方案的积极意义、空想性及联合镇压。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第4课"
+      ],
+      "ids": [
+        "lishi-8u-l04",
+        "lishi-sm26-self-strengthening-enterprises",
+        "lishi-sm26-frontier-defense-personnel",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖目的、代表、口号、军事教育、评价和建省；新增企业人物对应、边疆危机及反侵略人物。左宗棠的受命、出兵、收复分开表述。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第5课"
+      ],
+      "ids": [
+        "lishi-8u-l05",
+        "lishi-sm26-partition-and-retrocession",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖主要战役及邓世昌等人物、马关内容影响、门户开放、民族资本主义和张謇；新增三国干涉还辽及瓜分形式。徐邦道、林永升列为原材料人物补充，不另拆卡。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第6课"
+      ],
+      "ids": [
+        "lishi-8u-l06",
+        "lishi-sm26-hundred-days-measures",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖公车上书、维新主张、报刊、严复天演论、意义性质和失败教训；新增诏书开始标志及政经文军措施、六君子。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第7课"
+      ],
+      "ids": [
+        "lishi-8u-l07",
+        "lishi-sm26-boxer-slogan-and-defeat",
+        "lishi-unequal-treaties"
+      ],
+      "notes": "既有卡覆盖义和团口号、八国联军、辛丑条约与影响；新增具体抗争、口号局限及主客观失败原因。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第8课"
+      ],
+      "ids": [
+        "lishi-8u-l08",
+        "lishi-sm26-revolutionary-uprisings"
+      ],
+      "notes": "既有卡覆盖孙中山、兴中会、同盟会、纲领、三民主义及局限；课堂笔记新增的三次武装起义用补充卡承接。小测本无这一细表，仍以既有卡为主。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第9课"
+      ],
+      "ids": [
+        "lishi-8u-l09",
+        "lishi-sm26-provisional-constitution-powers",
+        "lishi-sm26-yuan-and-second-revolution",
+        "lishi-early-modernization"
+      ],
+      "notes": "既有卡覆盖武昌起义、民国成立、纪年、辛亥评价；新增临时约法的权力分工、袁世凯窃权与二次革命。空白原因仅按高置信教材常识补齐。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第10课"
+      ],
+      "ids": [
+        "lishi-8u-l10",
+        "lishi-sm26-monarchy-restoration-and-protection"
+      ],
+      "notes": "既有卡完整覆盖民族工业短暂春天；课堂笔记另有袁世凯称帝准备、护国战争、复辟败亡和军阀割据，新增专项卡承接。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第11课"
+      ],
+      "ids": [
+        "lishi-8u-l11",
+        "lishi-sm26-new-culture-critique",
+        "lishi-sm26-may-fourth-results-and-spirit",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖新文化与五四的基本史事、阵地口号、主力转移及意义；新增狂人日记与评价局限、五四直接成果和三层性质。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第12课"
+      ],
+      "ids": [
+        "lishi-8u-l12",
+        "lishi-sm26-first-congress-agenda",
+        "lishi-sm26-workers-movement-and-allies",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖马克思主义传播、建党条件、一大二大与意义；课堂笔记新增一大具体议程、中央局、工人运动高潮与同盟者教训。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第13课"
+      ],
+      "ids": [
+        "lishi-8u-l13",
+        "lishi-sm26-first-front-and-huangpu",
+        "lishi-sm26-northern-expedition-battles-and-causes",
+        "lishi-sm26-national-revolution-split",
+        "lishi-sm26-kuomintang-communist-relations",
+        "lishi-may-fourth-first-cooperation"
+      ],
+      "notes": "既有卡覆盖正式合作、政治基础、黄埔、北伐目的成果；新增中共三大决定、军校领导、北伐战役和原因、两次政变与东北易帜。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第14课"
+      ],
+      "ids": [
+        "lishi-8u-l14",
+        "lishi-sm26-jinggang-red-army-organization",
+        "lishi-sm26-rural-road-and-principles"
+      ],
+      "notes": "既有卡覆盖南昌、八七、秋收、三湾、井冈山、古田与瑞金；新增会师部队组织、根据地对照、工农武装割据及道路启示，并纠正原稿会师月份。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第15课"
+      ],
+      "ids": [
+        "lishi-8u-l15",
+        "lishi-sm26-long-march-causes-and-leadership",
+        "lishi-long-march"
+      ],
+      "notes": "既有卡覆盖路线、四渡赤水和金沙江区分、两次会师、遵义与意义；课堂笔记新增长征原因、遵义会中会后区别、胜利原因。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第16课"
+      ],
+      "ids": [
+        "lishi-8u-l16",
+        "lishi-sm26-anti-japanese-mobilization",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖九一八、东北抗战、华北危机、瓦窑堡与西安事变；课堂笔记新增八一宣言及一二九运动的领导、主力、口号和作用。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第17课"
+      ],
+      "ids": [
+        "lishi-8u-l17",
+        "lishi-sm26-army-reorganization-1937",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖七七、第二次合作、淞沪、重庆和南京大屠杀；课堂笔记新增八路军与新四军来源、朱德彭德怀叶挺的职务。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第18课"
+      ],
+      "ids": [
+        "lishi-8u-l18",
+        "lishi-sm26-resistance-battles-supplement",
+        "lishi-sm26-behind-lines-people-war",
+        "lishi-sm26-japanese-strategy-and-wannan"
+      ],
+      "notes": "既有卡覆盖平型关、台儿庄、武汉、百团、敌后中枢、远征军、世界反法西斯同盟与开罗宣言；新增枣宜长沙豫湘桂、破袭目标、游击战、左权及日本诱降策略。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第19课"
+      ],
+      "ids": [
+        "lishi-8u-l19",
+        "lishi-sm26-luochuan-and-protracted-war",
+        "lishi-sm26-seventh-congress-line-and-bases",
+        "lishi-sm26-anti-japanese-victory-causes",
+        "lishi-resistance-war-timeline"
+      ],
+      "notes": "既有卡覆盖中流砥柱五点、根据地措施、七大指导思想、投降与胜利意义；新增洛川、论持久战、七大政治路线和抗战胜利四因。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第20课"
+      ],
+      "ids": [
+        "lishi-8u-l20",
+        "lishi-sm26-chongqing-talks-and-early-civil-war"
+      ],
+      "notes": "既有卡覆盖双十协定、全面内战和陕北山东自卫反击；课堂笔记新增谈判双方不同目的、1946年政协及张家口节点。"
+    },
+    {
+      "source": "s14",
+      "sections": [
+        "第21课"
+      ],
+      "ids": [
+        "lishi-8u-l21",
+        "lishi-sm26-liberated-area-land-reform",
+        "lishi-sm26-three-campaigns-commanders",
+        "lishi-sm26-second-plenum-and-victory-significance",
+        "lishi-sm26-kuomintang-communist-relations",
+        "lishi-three-campaigns-nanjing"
+      ],
+      "notes": "既有卡覆盖土改、刘邓大别山、三大战役、渡江南京、七届二中全会重心目标和胜利原因；新增土改总路线、战役指挥部队、两个务必、新民主主义革命胜利意义及国共关系变化。"
+    },
+    {
+      "source": "s02",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "dili-sm26-mineral-features",
+        "dili-sm26-mineral-use",
+        "dili-sm26-marine-types",
+        "dili-sm26-salt-port",
+        "dili-sm26-marine-protect"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s02",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "dili-sm26-agriculture-east-west",
+        "dili-sm26-agriculture-north-south",
+        "dili-sm26-grain-layout",
+        "dili-sm26-agriculture-science",
+        "dili-agriculture-fit"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s03",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "dili-sm26-mineral-features",
+        "dili-sm26-mineral-use",
+        "dili-sm26-marine-types",
+        "dili-sm26-salt-port",
+        "dili-sm26-marine-protect"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s03",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "dili-sm26-agriculture-east-west",
+        "dili-sm26-agriculture-north-south",
+        "dili-sm26-grain-layout",
+        "dili-sm26-agriculture-science",
+        "dili-agriculture-fit"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s04",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "shengwu-sm26-environment-relations",
+        "shengwu-sm26-mouse-control",
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-ecology-bars",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-biosphere-range",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s04",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "shengwu-sm26-environment-relations",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-ecology-bars",
+        "shengwu-sm26-wetland-case",
+        "shengwu-food-web"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s04",
+      "pages": [
+        3
+      ],
+      "ids": [
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-ecology-bars",
+        "shengwu-sm26-wetland-case",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s04",
+      "pages": [
+        4
+      ],
+      "ids": [
+        "shengwu-sm26-environment-relations",
+        "shengwu-sm26-mouse-control",
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-ecology-bars",
+        "shengwu-sm26-wetland-case",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-biosphere-range",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s05",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s05",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-four-groups"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s05",
+      "pages": [
+        3
+      ],
+      "ids": [
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s05",
+      "pages": [
+        4
+      ],
+      "ids": [
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-four-groups"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-bottle-land-record",
+        "shengwu-sm26-bottle-four-groups"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        3
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        4
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        5
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-build"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        6
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        7
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        8
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        9
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        10
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s06",
+      "pages": [
+        11
+      ],
+      "ids": [
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-build",
+        "shengwu-sm26-bottle-land-record"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s08",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "physics-sm26-eye-image",
+        "physics-sm26-eye-accommodation",
+        "physics-sm26-see-light",
+        "physics-sm26-myopia-hyperopia",
+        "physics-sm26-focal-length"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s08",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "physics-sm26-eye-accommodation",
+        "physics-sm26-myopia-hyperopia",
+        "physics-sm26-remove-lens",
+        "physics-sm26-chip-imaging"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s13",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "shengwu-sm26-biosphere-range",
+        "shengwu-sm26-ecosystem-types",
+        "shengwu-sm26-services-security",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-sm26-ecology-protection",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s13",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "shengwu-sm26-biosphere-range",
+        "shengwu-sm26-ecosystem-types",
+        "shengwu-sm26-services-security",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-sm26-ecology-protection",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s15",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "yingyu-sm26-growth-sentences",
+        "yingyu-sm26-growth-essay",
+        "yingyu-sm26-growth-expression",
+        "yingyu-spend-cost-take-pay",
+        "yingyu-enough-too-to",
+        "yingyu-join-attend-win-beat"
+      ],
+      "notes": "按主题整理为必背、自测及挖空默写；空白版与示例复用同一知识卡。"
+    },
+    {
+      "source": "s12",
+      "pages": [
+        1
+      ],
+      "ids": [
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "与s05逐字节相同的重复文件，统一复用，不重复追加。"
+    },
+    {
+      "source": "s12",
+      "pages": [
+        2
+      ],
+      "ids": [
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-four-groups"
+      ],
+      "notes": "与s05逐字节相同的重复文件，统一复用，不重复追加。"
+    },
+    {
+      "source": "s12",
+      "pages": [
+        3
+      ],
+      "ids": [
+        "shengwu-sm26-decomposers",
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-foodweb-count",
+        "shengwu-sm26-disturbance-pollution",
+        "shengwu-ecosystem-parts",
+        "shengwu-food-web",
+        "shengwu-ecosystem-stability"
+      ],
+      "notes": "与s05逐字节相同的重复文件，统一复用，不重复追加。"
+    },
+    {
+      "source": "s12",
+      "pages": [
+        4
+      ],
+      "ids": [
+        "shengwu-sm26-carbon-cycle",
+        "shengwu-sm26-bottle-parts",
+        "shengwu-sm26-bottle-four-groups"
+      ],
+      "notes": "与s05逐字节相同的重复文件，统一复用，不重复追加。"
+    }
+  ],
+  "corrections": [
+    {
+      "source": "s10",
+      "pages": [
+        1
+      ],
+      "detail": "默写第15、16项答案与s11题干对调。应按题意配对，不按参考答案序号复制。",
+      "correctedAnswers": {
+        "s11-一-15": "感时花溅泪，恨别鸟惊心。",
+        "s11-一-16": "报君黄金台上意，提携玉龙为君死。"
+      }
+    },
+    {
+      "source": "s10",
+      "pages": [
+        1
+      ],
+      "detail": "字音字形第3项抽取为“颓zhà”，题干是“tuí唐”，只应填“颓”；无关zhà不入卡。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        31
+      ],
+      "detail": "原扫描图确实把“荷担者三夫”的荷注为hé；国家智慧教育教科书检索内容注hè，故新卡用hè。其余始龀、箕畚等音调均按原图核实。",
+      "verificationUrl": "https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/4f64356a-8df7-4579-9400-e32c9a7f6718.pkg/pdf.pdf#page=148"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        52
+      ],
+      "detail": "保留核验说明：“试倩”的倩在本次讲义为qìng；按2022课标修订的人教教科书同样注qìng，不能凭现代常用音qiàn擅改。",
+      "verificationUrl": "https://www.12.bdfz.net/%E8%AF%AD%E6%96%87/%EF%BC%88%E6%A0%B9%E6%8D%AE2022%E5%B9%B4%E7%89%88%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E4%BF%AE%E8%AE%A2%EF%BC%89%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E6%95%99%E7%A7%91%E4%B9%A6%EF%BC%88%E4%BA%94%E2%80%A2%E5%9B%9B%E5%AD%A6%E5%88%B6%EF%BC%89%C2%B7%E8%AF%AD%E6%96%87%E5%85%AB%E5%B9%B4%E7%BA%A7%E4%B8%8A%E5%86%8C.pdf#page=171"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        39,
+        40
+      ],
+      "existingId": "yuwen-8u-yinjiu",
+      "detail": "已有卡把“辨”说成言字旁，字形说明不正确；保留原ID，建议仅替换受影响的完整pitfall字段。",
+      "patch": {
+        "pitfall": "默写与炼字：①“悠然见南山”用“见”，表现无意间偶见南山的自然闲适，不能用“望”替代；②“欲辨已忘言”用“辨”（辨别、说明），不写成“辩”（争辩）；③“结庐在人境”的“庐”是广字头，不写成“芦”。"
+      }
+    },
+    {
+      "source": "s09",
+      "pages": [
+        52,
+        53
+      ],
+      "existingId": "yuwen-8u-songci2",
+      "detail": "已有卡的争渡释义与本次讲义口径不同。按本次讲义替换为“奋力把船划出去”，不将其他注释版本一概判错；倩仍保留qìng。",
+      "patch": {
+        "pitfall": "字词与默写：①“簪缨散”的“簪”（zān，竹字头）与“缨”（丝字旁）代指达官显贵；“试倩悲风”的“倩”按本次讲义与教材注 qìng，意为请；②《如梦令》的“争渡”按本次讲义解释为“奋力把船划出去”，两个“争渡”用反复表现急于找寻出路的焦灼；“鸥鹭”的字形不要写错。"
+      }
+    },
+    {
+      "source": "s09",
+      "pages": [
+        55,
+        59,
+        60
+      ],
+      "detail": "资料p55“解放后”才越狱的概述不够准确；p60人物表“江姐组织和领导越狱斗争”的简述也不宜直接改写成她参加最终脱险。p59在江姐就义后才继续叙述最后的越狱，新卡依章节顺序区分先烈就义与后来同志脱险。"
+    },
+    {
+      "source": "s09",
+      "pages": [
+        59,
+        60,
+        61
+      ],
+      "existingId": "yuwen-8u-hongyan-plot",
+      "detail": "原卡把华子良的联络、接应与直接带领利用通道脱险混写；按材料中的分工改写pitfall，原ID及其他字段保留。",
+      "patch": {
+        "pitfall": "情节易混：①《挺进报》秘密印刷所设在成岗家；②甫志高被捕后叛变，出卖许云峰、成岗、江姐等同志，郑克昌是潜入书店的特务；③秘密通道由许云峰挖出，华子良长期装疯隐蔽，为狱内外建立联系并带领解放军接应，回答时分清挖通道与联络接应的不同人物。"
+      }
+    },
+    {
+      "source": "s09",
+      "pages": [
+        1,
+        54
+      ],
+      "detail": "两处均从相关篇目的续页开始：第1页只保留《美丽的颜色》后部，第54页从朱德介绍续接《红星照耀中国》。只据实际可见内容建卡，不将缺失上文补造成学校材料。"
+    },
+    {
+      "existingId": "yuwen-8u-writing-invitation",
+      "reason": "旧rule把“拙见”归入敬辞，应为谦辞；旧pitfall中“应用文丢分80%在格式”无材料依据。用完整字段替换，保留真正格式和得体要求。",
+      "patch": {
+        "rule": "①表达要得体：根据写作的“目的、对象、场合”选用语句；感谢要恭敬，道歉要诚恳，对长辈尊敬，对平辈亲切。敬辞用于对方，如“莅临、赐教、惠存、垂询”；谦辞用于己方，如“拙见、鄙人、寒舍”和“绵薄之力、抛砖引玉”。②邀请函：标题居中；称谓顶格并加冒号；正文另起一行空两格，写清“时间、地点、活动主题、邀请目的”，需要嘉宾发言时注明时长、内容或准备要求，并告知回复方式与期限；结尾使用得体的敬语；右下角先署名，下一行写日期。",
+        "pitfall": "格式与用语检查：称谓须顶格并加冒号；活动时间、地点、主题和邀请事项须明确；“莅临”等敬辞用于受邀者，“拙见”等谦辞用于己方；落款必须“署名在上、日期在下”。不能漏写嘉宾需准备的发言等事项，也不能把客气话写成对受邀者的命令。"
+      },
+      "refs": [
+        "sm26-s09"
+      ],
+      "sourcePages": {
+        "s09": [
+          116,
+          117,
+          118,
+          119
+        ]
+      }
+    },
+    {
+      "source": "s07,s14",
+      "detail": "两材料第14课将井冈山会师写作1928.10，改为1928年4月。现有lishi-8u-l14日期本已正确，不需因日期改动；replacementRule仅为完整且明确区分工农革命军第四军与后来红四军名称的建议。",
+      "url": "https://cpc.people.com.cn/GB/33837/2534147.html",
+      "existingId": "lishi-8u-l14",
+      "replacementRule": "①“南昌起义（1927.8.1）”：周恩来、贺龙、叶挺、朱德等领导，打响“武装反抗”国民党反动派第一枪，标志中共独立领导“革命战争”、创建“人民军队”和“武装夺取政权”的开端；②“八七会议（1927.8.7汉口）”：确定“土地革命”和“武装起义”方针，毛泽东提出“政权是由枪杆子中取得的”；③“秋收起义（1927.9）”打出“工农革命军”旗帜；“三湾改编（1927.9）”支部建在连上，从“组织”上确立党对军队的领导；④“1927年10月”创建第一个农村革命根据地“井冈山革命根据地”，拉开中国革命从“城市”转入“农村”的序幕；“1928年4月”井冈山会师（朱德、陈毅与毛泽东），合编为“工农革命军第四军”，后改称“中国工农红军第四军”；⑤工农武装割据内涵：“武装斗争、土地革命、根据地建设”；⑥“古田会议（1929.12）”确立“思想建党、政治建军”原则；⑦“1931年冬”在江西“瑞金”成立中华苏维埃共和国临时中央政府。"
+    },
+    {
+      "source": "existing:lishi-8u-l04;s07;s14",
+      "detail": "既有卡军事项误写1875年左宗棠收复新疆；1875年为受命督办新疆军务，1876年正式出兵，至1878年初收复除伊犁地区外的新疆领土。两材料1875—1878可理解为受命筹备至收复阶段，不能缩为1875年即已收复。伊犁须另经外交交涉。完整替换建议同时移除军事项中重复且错误的收复年月。",
+      "url": "https://css.hunan.gov.cn/css/tslm/hxws/wssy/201803/hxwhyj_24g/202011/t20201126_13966983.html",
+      "additionalUrls": [
+        "https://css.hunan.gov.cn/css/xxgk/gzdt/gydt/202512/t20251203_33861971.html"
+      ],
+      "existingId": "lishi-8u-l04",
+      "replacementRule": "①洋务运动（19世纪“60年代到90年代中期”）：目的“利用西方先进技术，强兵富国，维护清王朝的统治”；代表人物：中央“奕䜣”，地方“曾国藩、李鸿章、左宗棠、张之洞”；口号前期“自强”（军事工业：“江南机器制造总局、福州船政局”等），后期“求富”（民用企业：“轮船招商局、开平煤矿、汉阳铁厂、湖北织布局”）；军事（组建“新式洋枪队”，建成“广东、南洋、北洋、福建”四支海军，1885年设海军衙门）；教育（兴办“京师同文馆”等新式学堂、设立“翻译馆”、派遣“留学生出国深造”）；②结果与评价：1895年甲午战争“北洋舰队”全军覆没标志破产，失败根本原因“只学习西方技术，没有变革落后的封建制度”；地位“中国历史上第一次近代化运动”；进步性“客观上促进了中国民族资本主义的产生”；③边疆危机：1875年“左宗棠”受命督办新疆军务，1876年出兵，至1878年初收复除伊犁地区外的新疆领土；经外交谈判收回伊犁地区大部分领土，1884年建“新疆行省”；1885年建“台湾行省”。"
+    },
+    {
+      "source": "s07,s14",
+      "detail": "第16课“九一八事变（日本侵华开始）”时间含义不当。日本对中国侵略早于1931年；应写中国人民抗日战争的起点、局部抗战开始。沿用既有lishi-8u-l16和lishi-resistance-war-timeline的正确表述。",
+      "existingId": "lishi-8u-l16"
+    },
+    {
+      "source": "s07,s14",
+      "detail": "第二次鸦片战争课次中的沙俄150多万平方千米为19世纪50—80年代累计，不能全部归入1856—1860年。既有lishi-8u-l02的rule已给出累计时段，但pitfall写成战争期间割地150多万，应同步澄清。",
+      "existingId": "lishi-8u-l02",
+      "replacementPitfall": "火烧圆明园的是“英法联军”；沙俄在19世纪50—80年代共割占中国东北和西北“150多万”平方千米领土，不能全部归入1856—1860年第二次鸦片战争期间。"
+    },
+    {
+      "source": "existing:lishi-early-modernization",
+      "detail": "既有跨课卡将1911年辛亥革命与中华民国建立放在同一句，易误读为1911年成立民国。推广为必背时建议补明1912年。",
+      "existingId": "lishi-early-modernization",
+      "replacementRule": "19世纪60—90年代洋务运动以“自强”“求富”为口号学习西方技术、兴办近代工业，开启中国早期现代化探索；1898年戊戌变法主张学习西方政治制度，实行“君主立宪”；1911年辛亥革命推翻清王朝统治、宣告中国两千多年君主专制制度的终结，1912年1月1日“中华民国”成立。"
+    },
+    {
+      "source": "existing:lishi-long-march",
+      "detail": "既有跨课卡把红军三大主力会师简写为会宁一地，学校两材料及既有逐课卡均列会宁和将台堡。推广为必背时建议补全两地。",
+      "existingId": "lishi-long-march",
+      "replacementRule": "1934年10月，中共中央和中央红军开始长征。1935年1月“遵义会议”开始确立以毛泽东为主要代表的马克思主义正确路线在中共中央的领导地位，是党的历史上生死攸关的转折点。1935年10月，中央红军到达陕北“吴起镇”。1936年10月，红四方面军和红二方面军分别在“会宁”和“将台堡”同红一方面军会师，红军三大主力会师，宣告长征胜利结束。",
+      "replacementPitfall": "1935年10月“吴起镇”会师是中央红军长征胜利；1936年10月“会宁、将台堡”的红军三大主力会师，才是整个长征胜利结束的标志。"
+    },
+    {
+      "source": "s07,s14",
+      "detail": "两材料为填空提纲，不能视为已有逐空标准答案。补齐范围限既有卡与高置信教材常识：洋务企业人物对应；冯子材镇南关；宋教仁案与1913年二次革命；张自忠枣宜；政治诱降和军事打击；七大政治路线；三大战役解放地区等。未辨识空白、重复补充笔记标签及空表格不作为答案，未添加不确定数字或人物。"
+    },
+    {
+      "source": "s07,s14",
+      "detail": "原提取文本仅有统一PAGE 1标记，不代表DOCX实际分页。sourcePages与coverage均用真实课次定位，不虚构页码。输出未保留校名、姓名、班级、座号及来源文件所在私人目录。"
+    },
+    {
+      "source": "s05",
+      "pages": [
+        2,
+        4
+      ],
+      "detail": "“不能光合作用氧气”为漏字，规范为夜晚不能通过光合作用产生氧气；夜间仍进行呼吸。"
+    },
+    {
+      "source": "s03",
+      "pages": [
+        2
+      ],
+      "detail": "秦岭—淮河以北并非一律一年两熟：补充华北两年三熟至一年两熟的完整范围，避免把简表当全区绝对规律。",
+      "url": "https://www.yueyang.gov.cn/ztxx/58817/58827/58828/content_1303067.html"
+    }
+  ]
+}

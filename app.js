@@ -1651,6 +1651,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-07', '八上考前复习补充150张必背卡：语文80、历史35、生物16、地理9、物理7、英语3。新增内容均归入⭐考前必背，支持按学科、八上册次与专题筛选、自测、背诵遮罩和A4挖空默写。配套空白与答案合并、重复资料去重，并修正已核对的字词、诗句答案配对及历史时间表述；全科速记共510条，其中243条考前必背。'],
   ['2026-12-06', '第三、四批内容重磅上线：① 全国真题库再增 12 套高清可打印卷（补齐 2025 福建语文/数学/物理/化学/历史/道法，正式集齐「2025 福建全 9 科」组成福建近两年中考全科汇编；同步扩容 2025 上海/云南/河北/陕西地理与广东/云南生物，全库地理达 11 套、生物达 8 套），并为 2025 福建中考英语接入「🎧 本卷真题听力音频」（支持边听边做与倍速播放）；② 全科考点速记与 A4 默写纸扩容至 360 条（+25 条），新增七年级上册历史（全 20 课精编 10 条）、地理（第 1–3 章 7 条）、生物（第 1–2 单元 8 条）全套「⭐ 考前必背」带口诀考点卡，顶部直达条 1 秒直达。'],
   ['2026-12-06', '全国中考真题库重磅扩容 ＋ 全年级开放免费 A4 打印！一次性新增 28 套高清可打印真题卷（含独立参考答案）：补齐地理 6 套（2026 山西、2025 福建/湖南/江西/苏州/成都，全库达 7 套）与生物 6 套（2026 山西、2025 福建/湖南/江西/成都/重庆，实现生物破零）；同步新增 2026 天津全 7 科官方卷、2026 山西全 6 科补齐（山西 2026 全 9 科集齐）、2026 苏州英语（苏州 2026 全 7 科集齐）及 2026 云南物理/化学原卷。全国真题卷现已取消“仅初三可见”限制，首页首屏、同步真题页与小四门专区均支持全年级 1 秒直达免费看原卷与 A4 打印。'],
   ['2026-12-01', '全科速记默写纸重磅上线「⭐ 考前必背」1 秒直达条并扩充至 335 条：新增八年级上册历史逐课考前必背 22 条（新统编 7 单元第 1–21 课完整覆盖，直接开背诵遮罩或一键打印 A4 挖空默写纸），同时为八上语文 30 条核心考点与《语英提分工坊》20 关必考新关统一标星，支持「⭐ 只看考前必背」一键过滤与收藏直达。'],
@@ -1937,7 +1938,7 @@ function contentStatsHTML() {
     real && `真题 ${real} 套`,
     `小四门 ${x4mCount} 题`,
     '语英/小四门 243 关工坊',
-    '360 条口诀默写',
+    '510 条口诀默写',
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
@@ -2573,7 +2574,7 @@ function x4mGroupHTML(queue, progress) {
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
-        <a class="btn" href="./key-points.html">${icon('book-open')} 360 条口诀默写</a>
+        <a class="btn" href="./key-points.html">${icon('book-open')} 510 条口诀默写</a>
         ${x4mOriginals.length ? `<button class="btn" type="button" data-national-open="${x4mOriginals[0].subject}" data-national-mode="paper">中考原卷</button>` : ''}
       </div>
     </div>
@@ -2827,7 +2828,7 @@ function x4mShowcaseCardHTML(compact = true) {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
-      <a class="btn" href="./key-points.html">📝 360 条带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html">📝 510 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷 2,453 道小四门真题 ›</button>' : ''}
     </div>
@@ -2907,7 +2908,7 @@ function yyShowcaseCardHTML() {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-yy.html">▶ 进入《语英提分工坊》（186 关＋10 期中英音频）→</a>
-      <a class="btn" href="./key-points.html?subject=yuwen">📝 150 条语英带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html?subject=yuwen">📝 233 条语英带口诀 A4 默写纸</a>
       <a class="btn" href="./lab-yy.html?tab=audio&lang=en">🎧 听 4 期英语真实音频</a>
     </div>
   </section>
@@ -2920,7 +2921,7 @@ function yyShowcaseCardHTML() {
     <div class="x4m-ml-foot">
       ${yyEb.map(p => `<button type="button" class="btn sm" data-earlybird="${esc(p.id)}">📄 ${esc(gradeText(p.title))}</button>`).join('')}
       ${enSync.slice(0, 2).map(p => `<button type="button" class="btn sm" data-claude-phone="${esc(p.id)}">📘 ${esc(gradeText(p.title))}</button>`).join('')}
-      <a class="btn sm" href="./key-points.html?subject=yingyu">英语 60 条口诀默写纸 ›</a>
+      <a class="btn sm" href="./key-points.html?subject=yingyu">英语 63 条口诀默写纸 ›</a>
     </div>
   </section>`;
 }
@@ -3021,7 +3022,7 @@ function renderHome(focus = '') {
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
         <b>开通完整版 · 初一用到初三（单买 ¥99.9 / 3 人拼团 ¥59.9）</b>
-        <span>一次解锁三大提分主线、360 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
+        <span>一次解锁三大提分主线、510 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
     </section>` : '')}

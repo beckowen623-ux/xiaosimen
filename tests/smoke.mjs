@@ -16,7 +16,7 @@ const check = (cond, passMsg, failMsg) => {
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. 全量前端脚本与 Cloudflare Functions 语法检查
-const classicJs = ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'lab-x4m.js', 'lab-yy.js', 'data/yy-lab-data.js', 'referrals.js', 'share-offer.js', 'sw.js'];
+const classicJs = ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'lab-x4m.js', 'lab-yy.js', 'data/yy-lab-data.js', 'data/key-points-supplement-20261207.js', 'referrals.js', 'share-offer.js', 'sw.js'];
 for (const rel of classicJs) {
   try {
     new vm.Script(read(rel), { filename: rel });
@@ -68,7 +68,7 @@ check(!kpHtml.includes('小四门 + 英语'), '考点速记页副标题与实际
 check(kpHtml.includes('id="pointTopic"'), '考点速记页包含专题筛选下拉框 #pointTopic', 'key-points.html 缺少 #pointTopic');
 check(kpHtml.includes('id="pointMustBar"') && kpHtml.includes('id="pointMustBtn"'), '考点速记页包含考前必背直达条与筛选开关', 'key-points.html 缺少 #pointMustBar 或 #pointMustBtn');
 {
-  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-lishi.js', 'data/key-points-dili.js', 'data/key-points-shengwu.js', 'data/yy-lab-data.js'];
+  const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-yingyu.js', 'data/key-points-lishi.js', 'data/key-points-dili.js', 'data/key-points-shengwu.js', 'data/key-points-supplement-20261207.js', 'data/yy-lab-data.js'];
   const badHits = [];
   for (const rel of scanFiles) {
     const txt = read(rel);
