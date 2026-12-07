@@ -280,7 +280,7 @@
     }
 
     const url = canvas.toDataURL("image/png");
-    const overlay = el("div", "share-poster-overlay");
+    const overlay = el("dialog", "share-poster-overlay");
     const card = el("div", "share-poster-card");
     const img = el("img");
     img.src = url;
@@ -292,12 +292,15 @@
     download.download = "share-recommend.png";
     const close = el("button", "share-offer-btn", "关闭");
     close.type = "button";
-    close.addEventListener("click", () => overlay.remove());
+    const dismiss = () => { try { overlay.close(); } catch {} overlay.remove(); };
+    close.addEventListener("click", dismiss);
     actions.append(download, close);
     card.append(tip, img, actions);
     overlay.append(card);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) dismiss(); });
+    overlay.addEventListener("cancel", (e) => { e.preventDefault(); dismiss(); });
     document.body.append(overlay);
+    if (typeof overlay.showModal === "function") overlay.showModal();
     status.textContent = withQr
       ? "带二维码推荐图已生成（建议配文案短网址一起发，防微信拦截）。"
       : "防拦截推荐图已生成！长按保存，发群/朋友圈配上短网址文案，更像真实分享。";
@@ -433,7 +436,7 @@
 .share-offer-qr-opt{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#78350f;cursor:pointer;user-select:none}
 .share-offer-bar{height:8px;border-radius:99px;background:#fde68a;overflow:hidden}.share-offer-bar i{display:block;height:100%;background:#d97706}
 .share-offer-progress{font-weight:700}.share-offer-code{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;background:#fff}.share-offer-code b{font-size:1.4rem;letter-spacing:4px;color:#b45309}
-.share-offer-row{display:flex;flex-wrap:wrap;gap:8px}.share-poster-overlay{position:fixed;inset:0;z-index:9999;background:#000a;display:grid;place-items:center;padding:16px}.share-poster-card{max-width:440px;width:100%;max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:12px;display:grid;gap:10px;color:#333;font-size:.9rem}.share-poster-card img{width:100%;border-radius:8px;border:1px solid #e5e7eb}.share-poster-actions{display:flex;gap:10px;justify-content:center}
+.share-offer-row{display:flex;flex-wrap:wrap;gap:8px}.share-poster-overlay{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;z-index:2147483647;background:#000a;display:grid;place-items:center;padding:16px;box-sizing:border-box}.share-poster-overlay::backdrop{background:#000a}.share-poster-card{max-width:440px;width:100%;max-height:92vh;overflow:auto;background:#fff;border-radius:12px;padding:12px;display:grid;gap:10px;color:#333;font-size:.9rem}.share-poster-card img{width:100%;border-radius:8px;border:1px solid #e5e7eb}.share-poster-actions{display:flex;gap:10px;justify-content:center}
 .share-offer-tip{color:#78350f;font-size:.82rem!important}.share-offer-status{color:#15803d;font-size:.85rem!important}`;
   document.head.append(style);
 
