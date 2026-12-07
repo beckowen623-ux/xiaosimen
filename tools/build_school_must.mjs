@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const readSource=p=>read(p).replace(/\r\n/g,'\n');
 const input=JSON.parse(read('supplement-src/must-20261207.json'));
 const baseSubjects=['yuwen','yingyu','daode','lishi','dili','shengwu'];
 const allowedSubjects=new Set([...baseSubjects,'physics']);
 const provided=new Map(input.sources.map(s=>[s.key,s]));
 assert.equal(provided.size,15,'应记录全部15份材料');
 for(const [file,hash] of Object.entries(input.protectedFiles)) {
-  assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),hash,`${file}保护校验失败`);
+  assert.equal(createHash('sha256').update(readSource(file)).digest('hex'),hash,`${file}保护校验失败`);
 }
 const inventoryArg=process.argv.indexOf('--verify-sources');
 if(inventoryArg>=0) {

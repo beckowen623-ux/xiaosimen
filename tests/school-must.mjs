@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const readSource = p => read(p).replace(/\r\n/g, '\n');
 const runtime = 'data/key-points-supplement-20261207.js';
 assert.ok(fs.existsSync(path.join(root, runtime)), '学校必背补充数据应当能够随页面加载');
 const source = JSON.parse(read('supplement-src/must-20261207.json'));
@@ -48,8 +49,8 @@ for(const [s,b] of Object.entries(before)) {
 const count=all.length;
 vm.runInContext(read(runtime),ctx);
 assert.equal(Object.values(banks).flatMap(b=>b.items).length,count,'重复加载不重复追加');
-for(const [file,hash] of Object.entries(manifest.protectedFiles)) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex'),hash,`${file}保持不变`);
-assert.equal(createHash('sha256').update(read('app.js').split('// ---------- 界面 ----------')[0]).digest('hex'),manifest.appCoreSha256,'刷题进度、队列与试用核心逻辑保持不变');
+for(const [file,hash] of Object.entries(manifest.protectedFiles)) assert.equal(createHash('sha256').update(readSource(file)).digest('hex'),hash,`${file}保持不变`);
+assert.equal(createHash('sha256').update(readSource('app.js').split('// ---------- 界面 ----------')[0]).digest('hex'),manifest.appCoreSha256,'刷题进度、队列与试用核心逻辑保持不变');
 for(const row of source.coverage) {
   assert.ok(row.ids.length,`${row.source}覆盖不为空`);
   for(const id of row.ids) {
