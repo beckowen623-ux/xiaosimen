@@ -640,7 +640,7 @@ const stagePref = progress => Object.hasOwn(STAGE_MAP, progress.stage) ? progres
 const state = {
   stage: stagePref(loadProgress()), mode: 'all', queue: [], idx: 0, streakCorrect: 0,
   keyword: '', searchSubject: '', clearPending: new Set(), clearTotal: 0, navOpen: false,
-  x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
+  homeTab: 'papers', x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
 };
 const HOME_RETURN_KEY = 'x4m_home_return_v1';
 let savedHomeReturn = null;
@@ -649,7 +649,7 @@ function isOnHomeView() {
 }
 function rememberHomePosition() {
   if (!isOnHomeView()) return;
-  savedHomeReturn = { tab: state.homeTab || 'x4m', y: Math.max(0, Math.round(window.scrollY || 0)) };
+  savedHomeReturn = { tab: state.homeTab || 'papers', y: Math.max(0, Math.round(window.scrollY || 0)) };
   try { sessionStorage.setItem(HOME_RETURN_KEY, JSON.stringify(savedHomeReturn)); } catch {}
 }
 function readStoredHomeReturn() {
@@ -1414,7 +1414,7 @@ function accessNoticeHTML(days) {
     : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
     <div>${expired}<p><b>免费送：</b>每个家庭 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）+ 1 次整卷打印（${freeUses.print ? '已用' : '未用'}），任选一套；其他卷子前 5 题免费，各地原卷免费看。</p>
-    <p class="muted access-value-line"><b>作者自家孩子同步自用，每天都在完善。</b>永久版 <b>¥99.9 一次买断</b>，含全科三大提分主线、云端错题同步和后续更新。也可先用 ¥19.9 体验 30 天。</p></div>
+    <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 30 天。</p></div>
     <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 用 30 天）'}</button>
   </section>`;
 }
@@ -2022,37 +2022,32 @@ function contentStatsHTML() {
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
 function homeIntroHTML() {
-  return `<section class="home-intro editorial-hero">
+  return `<section class="home-intro editorial-hero print-home">
     <div class="editorial-hero-copy">
-      <div class="editorial-meta-row">
-        <span class="editorial-seal">作者孩子亲用 · 2026 真题</span>
-        <span class="intro-kicker">初一到初三 · 手机刷、纸质打印都行</span>
-      </div>
-      <h1 id="homeTitle" tabindex="-1">爱丽克丝中考题库</h1>
-      <div class="hero-story-banner">
-        <span class="hero-story-tag">👨‍👩‍👧 写给自家孩子用的中考提分题库</span>
-        <b>按孩子的年级找同步题，先做一题或打印一页试试。</b>
-        <p>不买堆满桌的教辅、不搞焦虑题海：只做「3 分钟找漏洞 → 4 步微课学透 → 印 A4 补缺卷 → 错题 1/3/7 天清零」。自家孩子天天在用、拿成绩验证过，每天还在跟着学习进度持续打磨。</p>
-      </div>
-      <div class="hero-stage-row" aria-label="快捷切换年级学期">
-        <span class="hero-stage-label">孩子学期：</span>
-        <div class="stage-chips hero-stage-chips" role="group" aria-label="快捷切换学期">${STAGES.map(st => `<button type="button" class="drill-chip" data-stage-pick="${st.stage}" aria-pressed="${st.stage === state.stage}">${STAGE_SHORT[st.stage].split(' ')[0]}</button>`).join('')}</div>
-      </div>
-      <div class="hero-trust-strip">
-        <span>✓ 闲鱼 100% 好评</span>
-        <span>✓ 3 台设备 + 云端错题</span>
-        <span>✓ ¥99.9 一次买断</span>
-      </div>
-      ${contentStatsHTML()}
-      <div class="editorial-hero-actions">
-        <a class="btn primary" href="./key-points.html?book=${encodeURIComponent(state.stage)}${state.stage === "7-up" ? "&amp;subject=lishi&amp;must=1" : state.stage === "8-up" ? "&amp;must=1" : ""}&amp;from=home-trial">免费试一组考点</a>
-        <button class="btn hero-national-btn" type="button" data-national-open="all" data-national-mode="paper">🖨️ 全国中考真题卷 · 免费 A4 打印</button>
-        <button class="btn demo-btn" type="button" data-demo-video>▶ 1 分钟看三大主线怎么用</button>
-      </div>
+      <h1 id="homeTitle" tabindex="-1">孩子不碰手机，家长打印 A4 就能练</h1>
+      <p class="print-home-lead">家长选资料，孩子在纸上做。试卷与参考答案分开查看、打印和核对。</p>
     </div>
     <figure class="editorial-hero-art" aria-hidden="true">
-      <img src="./assets/hero-scholar-desk.webp" alt="" width="840" height="680" decoding="async" fetchpriority="high">
+      <img src="./assets/hero-scholar-desk.webp" alt="" width="840" height="680" decoding="async" loading="lazy">
     </figure>
+    <section class="home-print-section" aria-labelledby="homePrintTitle">
+      <h2 id="homePrintTitle">🖨️ 家长常用的 3 类 A4 资料</h2>
+      <div class="home-print-grid">
+        <button type="button" class="home-print-card is-primary" data-home-tab="papers" data-home-target="nationalShowcaseTitle">
+          <strong>全国中考真题与同步章节卷</strong>
+          <span>高清 A4 原卷，参考答案可分开打印。符合条件的同步卷，每个家庭可免费试印 1 套整卷。</span>
+        </button>
+        <a class="home-print-card" href="./key-points.html">
+          <strong>全科 510 条 A4 默写纸</strong>
+          <span>含考前必背。挖空默写配独立答案页，期末每天练 10 分钟。</span>
+        </a>
+        <button type="button" class="home-print-card" data-home-tab="kp" data-home-target="knowledgeHome">
+          <strong>数理化压轴模型与 A4 补缺卷</strong>
+          <span>按 395 个考点查找模型，选孩子的薄弱点出卷。</span>
+        </button>
+      </div>
+    </section>
+    ${window.X4MPrintHelp?.html() || ''}
   </section>`;
 }
 function weeklyCardHTML(progress) {
@@ -2564,9 +2559,11 @@ function earlybirdScore(results) {
 }
 
 function nationalShowcaseCardHTML() {
-  if (!nationalCatalog) return '';
-  const allReal = nationalCatalog.filter(p => !p.claude && !p.earlybird && !p.sync);
-  if (!allReal.length) return '';
+  const allReal = (nationalCatalog || []).filter(p => !p.claude && !p.earlybird && !p.sync);
+  if (!allReal.length) return `<section class="card national-showcase">
+    <h2 id="nationalShowcaseTitle" tabindex="-1">全国真题免费 A4 打印</h2>
+    <button type="button" class="btn primary" data-national-open="all" data-national-mode="paper">选择原卷打印</button>
+  </section>`;
   const countOf = key => allReal.filter(p => p.subject === key).length;
   const chips = ALL_EXAM_SUBJECTS.filter(s => countOf(s.key) > 0).map(s =>
     `<button type="button" class="national-subj-chip" data-national-open="${s.key}" data-national-mode="paper"><b>${s.icon} ${s.label}</b><small>${countOf(s.key)} 套</small></button>`
@@ -2576,7 +2573,7 @@ function nationalShowcaseCardHTML() {
       <span class="national-showcase-badge">🏆 王牌亮点 · 全年级开放 · 免费 A4 打印</span>
       <button type="button" class="btn sm primary" data-national-open="all" data-national-mode="paper">查看全部 ${allReal.length} 套真题 →</button>
     </div>
-    <h2 id="nationalShowcaseTitle">全国中考真题汇编（全 9 科 · 含 2026 最新卷与地理/生物会考）</h2>
+    <h2 id="nationalShowcaseTitle" tabindex="-1">全国中考真题汇编（全 9 科 · 含 2026 最新卷与地理/生物会考）</h2>
     <p class="x4m-ml-lead">同款纸质真题汇编书动辄四五十元，这里 <b>${allReal.length} 套全国高清原卷永久免费看、直接连打印机 A4 出卷</b>（默认只印空白试题，参考答案独立分页）。初一初二就能提前练地理/生物会考与见真题，初三直接刷冲刺！</p>
     <div class="national-subj-chips" role="group" aria-label="按科目直达可打印真题卷">${chips}</div>
   </section>`;
@@ -3005,12 +3002,12 @@ function renderHome(focus = '') {
   const accessNotice = accessNoticeHTML(trialDays);
   refreshStreak(progress);
   byId('headerSearch').hidden = false;
-  const homeTab = ['x4m', 'kp', 'yy', 'papers', 'review'].includes(state.homeTab) ? state.homeTab : 'x4m';
+  const homeTab = ['x4m', 'kp', 'yy', 'papers', 'review'].includes(state.homeTab) ? state.homeTab : 'papers';
   const homeTabs = [
-    ['x4m', '🎬 小四门'],
+    ['papers', '🖨️ 真题打印'],
     ['kp', '🎯 数理化'],
+    ['x4m', '🎬 小四门'],
     ['yy', '📖 语英'],
-    ['papers', '📝 同步真题'],
     ['review', '📕 错题更多'],
   ];
   view.innerHTML = `
@@ -3048,6 +3045,7 @@ function renderHome(focus = '') {
     <div class="home-tab-panel" data-tab-panel="papers" ${homeTab !== 'papers' ? 'hidden' : ''}>
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
+      ${contentStatsHTML()}
       <div class="home-section-head"><span>更多练习</span><small>早鸟自测卷、同步章节卷、全 9 科真题与模拟卷，按需选用</small></div>
       ${state.stage === '7-up' ? xscCardHTML() : ''}
       ${earlybirdCardHTML()}
@@ -3087,8 +3085,8 @@ function renderHome(focus = '') {
     </div>
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
-        <b>开通完整版 · ¥99.9 一次买断</b>
-        <span>一次解锁三大提分主线、510 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
+        <b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科</b>
+        <span>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
     </section>` : '')}
@@ -3131,6 +3129,10 @@ function rerenderHomeInPlace(anchorId) {
 }
 // 首屏几张卡（学期、早鸟卷、小升初、同步卷）的事件：完整首页和轻首页共用
 function wireTopCards() {
+  view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
+    rememberHomePosition();
+    void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
+  }));
   const sync = byId('sync');
   if (sync) {
     sync.querySelectorAll('[data-claude-phone]').forEach(b => b.addEventListener('click', () => { void claudePaperAction(b.dataset.claudePhone, 'phone'); }));
@@ -3151,6 +3153,12 @@ function wireTopCards() {
     state.homeTab = b.dataset.homeTab;
     view.querySelectorAll('[data-home-tab][role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.homeTab === state.homeTab)));
     view.querySelectorAll('[data-tab-panel]').forEach(p => { p.hidden = p.dataset.tabPanel !== state.homeTab; });
+    const target = b.dataset.homeTarget && byId(b.dataset.homeTarget);
+    if (target) {
+      target.setAttribute('tabindex', '-1');
+      moveFocus(target);
+      target.scrollIntoView({ block: 'start' });
+    }
   }));
   view.querySelectorAll('[data-earlybird]').forEach(b => b.addEventListener('click', () => { void earlybirdAction(b.dataset.earlybird, b.closest('#xsc') ? 'xscMark' : 'ebMark'); }));
   view.querySelectorAll('[data-eb-mode]').forEach(b => b.addEventListener('click', () => setEbMode(b.dataset.ebMode)));
@@ -3230,15 +3238,21 @@ function renderLiteHome() {
   document.body.classList.remove('practice');
   view.innerHTML = `
     ${homeIntroHTML()}
-    ${stageBarHTML()}
-    ${state.stage === '7-up' ? xscCardHTML() : ''}
-    ${earlybirdCardHTML()}
-    ${syncCardHTML()}
-    ${state.stage === '7-up' || String(state.stage).startsWith('9-') ? '' : xscCardHTML()}
+    <div class="home-tab-panel" data-tab-panel="papers" ${state.homeTab !== 'papers' ? 'hidden' : ''}>
+      ${nationalShowcaseCardHTML()}
+      ${stageBarHTML()}
+      ${state.stage === '7-up' ? xscCardHTML() : ''}
+      ${earlybirdCardHTML()}
+      ${syncCardHTML()}
+    </div>
+    <div class="home-tab-panel" data-tab-panel="kp" ${state.homeTab !== 'kp' ? 'hidden' : ''}>
+      ${window.KnowledgeHub?.homeCardHTML(state.stage) || ''}
+    </div>
     <section class="card loading-card" id="liteLoading" role="status">${state.banksFailed
       ? '<p class="muted">按章节练、错题本、小四门等内容没加载下来（网络不稳）。上面的早鸟卷、同步章节卷、小升初衔接照常能用。</p><button class="btn" type="button" id="liteRetry">重新加载</button>'
       : '<p class="muted">按章节练、错题本、小四门等内容还在加载，网络慢的话要多等几秒……</p>'}</section>`;
   wireTopCards();
+  if (byId('knowledgeHome')) window.KnowledgeHub?.wireHome(byId('knowledgeHome'));
   byId('liteRetry')?.addEventListener('click', event => {
     event.currentTarget.disabled = true;
     event.currentTarget.textContent = '正在加载…';
@@ -3297,10 +3311,6 @@ function wireHome() {
     rerenderHomeInPlace('weeklyCard');
   }));
   view.querySelectorAll('[data-weekly]').forEach(btn => btn.addEventListener('click', () => { void runWeekly(btn.dataset.weekly); }));
-  view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
-    rememberHomePosition();
-    void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
-  }));
   wireSubjectSections();
   byId('dailyBtn')?.addEventListener('click', () => beginPractice([dailyQuestion()], 'daily'));
   byId('dailyShare')?.addEventListener('click', event => { void shareDailyQuestion(event.currentTarget); });
@@ -5024,6 +5034,10 @@ async function init() {
     });
     // 知识点目录（约 15KB）到了就刷新首页的知识点卡片
     void window.KnowledgeHub?.loadIndex().then(() => { if (byId('knowledgeHome') && !document.body.classList.contains('practice')) rerenderHomeInPlace('knowledgeHome'); }).catch(() => {});
+
+    const initialQuery = new URLSearchParams(location.search);
+    if (!location.hash && !initialQuery.has('go') && !initialQuery.has('print') && !initialQuery.has('pt') &&
+        !isOnHomeView() && !document.body.classList.contains('practice')) renderLiteHome();
 
     // 目录一就位，首屏瞬间秒开；小四门 2.5MB 题库等首屏画完后再后台空闲拉取，避免与首屏抢带宽
     await catalogReady;

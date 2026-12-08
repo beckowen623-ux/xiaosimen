@@ -33,7 +33,7 @@ if (existsSync(output)) {
 }
 
 const pages = [
-  "app.js", "styles.css", "referrals.js", "share-offer.js", "referrals.css", "qrcode.js",
+  "app.js", "styles.css", "print-help.js", "referrals.js", "share-offer.js", "referrals.css", "qrcode.js",
   "key-points.html", "key-points.js", "key-points.css",
   "models.html", "models.css", "models.js", "lab-x4m.html", "lab-x4m.css", "lab-x4m.js",
   "lab-yy.html", "lab-yy.css", "lab-yy.js",

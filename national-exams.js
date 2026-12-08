@@ -377,6 +377,7 @@
       const audioBar = paper.audio ? `<div class="national-audio-bar"><div class="national-audio-head"><b>🎧 本卷真题听力音频（支持边听边做）</b><div class="national-audio-speeds"><button type="button" class="btn sm" data-audio-rate="0.85">0.85×</button><button type="button" class="btn sm primary" data-audio-rate="1">1.0×</button><button type="button" class="btn sm" data-audio-rate="1.2">1.2×</button></div></div><audio id="nationalAudio" controls preload="none" src="${escape(resolveAudio(paper.audio))}"></audio></div>` : '';
       const draw = () => {
         shell(`<div class="national-reader-bar"><button type="button" class="btn" id="nationalBack">← 返回列表</button>${paper.pages?.length && !paper.answerPages?.length ? '' : `<button type="button" class="btn" id="nationalAnswers">${state.showAnswers ? '收起答案' : '显示答案'}</button>`}<button type="button" class="btn" id="nationalPrint">打印</button></div>
+          ${window.X4MPrintHelp?.html() || ''}
           <h2 class="national-reader-title">${escape(paper.title)}</h2>${audioBar}<div class="national-reader" id="nationalPrintArea">${readerContent(paper, questions)}</div>`);
         document.getElementById('nationalBack').onclick = () => { revision++; render(); };
         const audioEl = document.getElementById('nationalAudio');

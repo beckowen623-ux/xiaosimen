@@ -661,12 +661,16 @@
     const paperSelect = node("select");
     paperSelect.setAttribute("aria-label", "哪一套");
     let practice = !mode.print;
+    const printHelp = node("div");
+    printHelp.innerHTML = window.X4MPrintHelp?.html() || "";
+    printHelp.hidden = practice;
     let showAnswers = false;
     const modeToggle = button("打印版", () => {
       practice = !practice;
       modeToggle.textContent = practice ? "打印版" : "在线做题";
       answerToggle.hidden = practice;
       printButton.hidden = practice;
+      printHelp.hidden = practice;
       render();
     });
     const answerToggle = button("显示答案", () => {
@@ -685,7 +689,7 @@
     bar.append(groupSelect, paperSelect, modeToggle, answerToggle, printButton, button("关闭", close));
     const sheet = node("article", "", "sprint-paper");
     const scoreBar = node("div", "", "sp-score");
-    overlay.append(bar, sheet, scoreBar);
+    overlay.append(bar, printHelp, sheet, scoreBar);
     const current = () => papers.find(p => p.id === paperSelect.value) || papers[0];
     const fillPapers = () => {
       const selected = paperSelect.value;

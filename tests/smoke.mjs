@@ -16,7 +16,7 @@ const check = (cond, passMsg, failMsg) => {
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 
 // 1. 全量前端脚本与 Cloudflare Functions 语法检查
-const classicJs = ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'lab-x4m.js', 'lab-yy.js', 'data/yy-lab-data.js', 'data/key-points-supplement-20261207.js', 'data/final-review-sheet.js', 'referrals.js', 'share-offer.js', 'sw.js'];
+const classicJs = ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'print-help.js', 'lab-x4m.js', 'lab-yy.js', 'data/yy-lab-data.js', 'data/key-points-supplement-20261207.js', 'data/final-review-sheet.js', 'referrals.js', 'share-offer.js', 'sw.js'];
 for (const rel of classicJs) {
   try {
     new vm.Script(read(rel), { filename: rel });
@@ -140,9 +140,18 @@ check(new Set(papers.filter(p => !p.earlybird && !p.sync && !p.claude && p.regio
 check(fs.existsSync(path.join(root, 'assets/audio/fj-2025-english.mp3')) && papers.some(p => p.id === 'fj-2025-english' && p.audio),
   '2025 福建英语真题听力音频存在且已挂载',
   '缺少 2025 福建英语真题听力音频或目录未挂载');
-check(appJs.includes('function nationalShowcaseCardHTML(') && appJs.includes('hero-national-btn') && !appJs.includes('if (!isNinth()) return `<details class="card fold-row subject-later">'),
+check(appJs.includes('function nationalShowcaseCardHTML(') && appJs.includes('data-home-tab="papers" data-home-target="nationalShowcaseTitle"') && !appJs.includes('if (!isNinth()) return `<details class="card fold-row subject-later">'),
   '全国真题卷已全年级显眼开放（含首屏 Hero 与同步真题大卡，取消初三隐藏门禁）',
   '全国真题卷入口缺失或仍存在非初三隐藏门禁');
+const homeIntro = appJs.slice(appJs.indexOf('function homeIntroHTML()'), appJs.indexOf('function weeklyCardHTML('));
+check(appJs.includes("homeTab: 'papers'") && homeIntro.includes('href="./key-points.html"') &&
+  homeIntro.includes('data-home-tab="kp" data-home-target="knowledgeHome"') &&
+  (homeIntro.match(/class="home-print-card/g) || []).length === 3,
+  '首页默认真题打印，三类 A4 入口齐全', '首页默认 Tab 或 A4 入口异常');
+check(['app.js', 'national-exams.js', 'referrals.js', 'knowledge.js', 'key-points.js'].every(file => read(file).includes('window.X4MPrintHelp?.html()')) &&
+  read('print-help.js').includes('复制本站网址发电脑') && read('tools/stage_pages_release.mjs').includes('"print-help.js"'),
+  '首屏及纸卷、补缺卷、默写纸共享打印帮助', '打印帮助缺少入口或发布文件');
+check(!/freeWayHTML|3 人拼团|3 人团/.test(appJs), '首页没有旧拼团入口', '首页残留旧拼团提示');
 
 // 7. EdgeOne 真实访客 IP（clientIp）在 networkHash（免费整卷）与兑换码限流中生效
 const { onRequest: middlewareOnRequest } = await import(new URL('../functions/_middleware.js', import.meta.url).href);

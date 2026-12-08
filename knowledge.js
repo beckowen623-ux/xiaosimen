@@ -626,6 +626,7 @@
           <button type="button" class="btn" id="kpPrClose">关闭</button>
         </div>
       </div>
+      ${window.X4MPrintHelp?.html() || ''}
       <div class="kp-pr-page">
         ${previewStrip}
         <header class="kp-pr-head">

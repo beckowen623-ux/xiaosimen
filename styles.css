@@ -1013,6 +1013,68 @@ body { font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   #unlockDialog { padding: 14px; }
 }
+
+/* Parent print entry points */
+.editorial-hero.print-home {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 0 12px;
+}
+.print-home h1 { margin: 0; }
+.print-home-lead { color: var(--muted); font-size: 14px; }
+.home-print-section, .print-home > .print-tip { grid-column: 1 / -1; }
+.home-print-section h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 17px; }
+.home-print-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home-print-card {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+.home-print-card.is-primary { border-color: var(--green); background: var(--green-soft); }
+.home-print-card:hover { border-color: var(--green); }
+.home-print-card strong { font-size: 15px; color: var(--green-dark); }
+.home-print-card span { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.print-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+}
+.print-tip p { margin: 0; }
+.print-tip strong { color: var(--ink); }
+.print-tip .btn { min-height: 32px; padding: 2px 0; font-size: 12px; white-space: normal; }
+.print-tip-status input { max-width: 100%; }
+.print-tip-status:empty { display: none; }
+#nationalShowcaseTitle, #knowledgeHome { scroll-margin-top: 64px; }
+@media (min-width: 900px) {
+  .editorial-hero.print-home { grid-template-columns: minmax(0, 1fr) 120px; align-items: center; }
+  .print-home .editorial-hero-art img { max-height: 70px; width: auto; }
+}
+@media (max-width: 899px) {
+  .print-home .editorial-hero-art { display: none; }
+}
+@media (max-width: 620px) {
+  .home-print-grid { grid-template-columns: 1fr; gap: 5px; }
+  .home-print-card { gap: 1px; padding: 6px 9px; }
+}
+@media print {
+  .print-tip { display: none !important; }
+}
 @media (max-width: 640px) {
   .hero-stage-row { align-items: flex-start; overflow: visible; }
   .hero-stage-label { padding-top: 7px; }

@@ -153,6 +153,7 @@ function showPointsPrint(title, body, extraAction = "") {
         <button type="button" class="btn" id="ptPrClose">关闭</button>
       </div>
     </div>
+    ${window.X4MPrintHelp?.html() || ''}
     <div class="pt-pr-page">${body}</div>`;
   document.body.appendChild(overlay);
   document.body.classList.add('pt-printing');
