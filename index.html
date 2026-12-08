@@ -33,11 +33,11 @@
   <script src="./national-exams.js?v=7" defer></script>
   <link rel="stylesheet" href="./knowledge.css?v=7">
 <link rel="stylesheet" href="./answer-tools.css?v=1">
-  <script src="./knowledge.js?v=9" defer></script>
+  <script src="./knowledge.js?v=10" defer></script>
   <!-- 真题目录（早鸟卷、同步卷、小升初都靠它）和页面脚本同时下载，不用等脚本跑起来再下；版本号发布时自动填 -->
   <link rel="preload" as="script" href="data/national-catalog.js?v=__NATIONAL_VERSION__">
   <script src="./answer-tools.js?v=1" defer></script>
-<script src="./app.js?v=54" defer></script>
+<script src="./app.js?v=55" defer></script>
   <!-- 第二次打开不用等网络：脚本、题库存在本机（sw.js），网页 3 秒没回来就用上次的版本 -->
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {}); });</script>
 </head>
@@ -87,7 +87,7 @@
         <button class="btn" id="cloudLoadBtn" type="button">从云端恢复</button>
       </div>
       <div class="dialog-actions" id="cloudLockedActions">
-        <button class="btn primary" id="cloudUnlockBtn" type="button">开通云端同步</button>
+        <button class="btn primary" id="cloudUnlockBtn" type="button">开通云端同步（¥99.9 一次买断）</button>
       </div>
       <p id="cloudSyncStatus" class="muted" role="status"></p>
     </section>
@@ -111,11 +111,18 @@
     </div>
     <p class="muted" id="unlockReason"></p>
     <div class="access-offers">
+      <section id="upgradeOffer" class="offer-primary" hidden>
+        <h3>⬆️ 30 天月卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
+        <p class="muted offer-note">无需换码，付款后原月卡直接升级为永久完整版（3 台设备共用，刷题与错题记录全部保留）。</p>
+        <div class="offer-cta-row">
+          <button class="btn primary" type="button" id="directPayUpgrade" data-direct-pay="upgrade">微信/支付宝补差价升永久 ¥80</button>
+        </div>
+      </section>
       <section id="schoolOffer" class="offer-primary">
         <h3>永久版 ¥99.9 <span class="offer-badge">推荐</span></h3>
         <p class="muted offer-note">一次买断 · 3 台设备 · 免费同步 2027 更新</p>
-        <button class="btn primary" type="button" id="directPaySchool" data-direct-pay="xiaosimen_full" hidden>微信 / 支付宝立即开通</button>
-        <p class="direct-pay-hint" id="directPayHint" hidden>支持微信/支付宝 · 跳转爱发电官方收银台（首次需短信验证约 10 秒），付完回本页自动秒解锁，支持订单号找回</p>
+        <button class="btn primary" type="button" id="directPaySchool" data-direct-pay="xiaosimen_full" hidden>微信 / 支付宝立即开通 ¥99.9</button>
+        <p class="direct-pay-hint" id="directPayHint" hidden>支持微信/支付宝 · 跳转爱发电官方收银台（首次需短信验证约 10 秒），付完自动秒解锁，3 台设备共用＋云端备份</p>
       </section>
       <div class="unlock-rating-bar">
         <button type="button" class="rating-thumb-btn" id="ratingProofBtn" aria-label="查看闲鱼 100% 好评原图">
@@ -128,35 +135,10 @@
       </div>
       <section id="trialOffer">
         <h3>30 天体验月卡 ¥19.9</h3>
-        <p class="muted offer-note">想先试一个月 · 2 台设备 · 每人限购 1 次</p>
-        <button class="btn" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>开通体验月卡</button>
-      </section>
-      <section id="upgradeOffer" class="offer-primary" hidden>
-        <h3>⬆️ 30 天月卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
-        <p class="muted offer-note">无需换码，付款后原月卡直接升级为永久完整版（3 台设备共用，刷题与错题记录全部保留）。</p>
-        <div class="offer-cta-row">
-          <button class="btn primary" type="button" id="directPayUpgrade" data-direct-pay="upgrade">微信/支付宝补差价升永久 ¥80</button>
-          <button class="btn" type="button" id="directPayUpgradeShare" data-direct-pay="upgrade_share" hidden>使用分享验证码补差价 ¥60</button>
-        </div>
+        <p class="muted offer-note">30 天全科体验，满意随时原码补差价 ¥80 升永久。</p>
+        <button class="btn" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>微信 / 支付宝开通月卡 ¥19.9</button>
       </section>
       <div class="direct-pay-box" id="directPayBox" hidden role="status"></div>
-      <details class="purchase-fold" id="xianyuFold">
-        <summary>微信/支付宝无法支付？改用闲鱼担保购买</summary>
-        <div class="offer-cta-row" id="schoolOfferXianyu">
-          <button class="btn" type="button" hidden>复制闲鱼口令</button>
-          <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买永久版</a>
-        </div>
-        <div class="offer-cta-row" id="trialOfferXianyu">
-          <button class="btn" type="button" hidden>复制 ¥19.9 月卡口令</button>
-          <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买月卡</a>
-        </div>
-        <div class="offer-cta-row" id="bundleOfferXianyu">
-          <button class="btn" type="button" hidden>复制套餐口令</button>
-          <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买套餐</a>
-        </div>
-        <p class="seller-fallback">打开闲鱼 App，搜索用户 <b>王者荣耀速度飞车</b> <button class="btn text-button" type="button" id="copySeller">复制用户名</button></p>
-        <p id="xianyuMessage" class="muted" role="status"></p>
-      </details>
     </div>
     <div class="purchase-help" aria-label="购买帮助">
       <button class="btn text-button redeem-jump" type="button" id="redeemJump">已有兑换码</button>
@@ -170,39 +152,32 @@
         <button class="btn primary" type="submit">兑换</button>
       </div>
       <details class="referral-fold" id="inviteFold" hidden><summary>已有邀请码？（可选填）</summary>
-      <label class="referral-input">邀请码（ALIX- 开头，普通单买与 3 人拼团均不用填）<input id="inviteCode" type="text" maxlength="13" autocomplete="off" autocapitalize="characters"></label></details>
+      <label class="referral-input">邀请码（ALIX- 开头，按需填写）<input id="inviteCode" type="text" maxlength="13" autocomplete="off" autocapitalize="characters"></label></details>
     </form>
     <p id="redeemMessage" class="muted" role="status"></p>
     <details class="buy-faq purchase-fold">
       <summary>买前问答</summary>
       <dl>
         <dt>教材版本不同，可以用吗？</dt>
-        <dd>可以。数理化知识点和压轴题模型可直接按考点名搜索，永久版免费同步 2027 更新。</dd>
+        <dd>可以。数理化知识点和题型模型可按考点名查找。</dd>
         <dt>换设备会丢错题吗？</dt>
-        <dd>永久版支持 3 台设备，月卡支持 2 台。可用兑换码云端备份和恢复错题与实验室进度，也可下载本机备份。设备名额用完可联系作者重置。</dd>
+        <dd>可用兑换码云端备份和恢复错题及实验室进度。永久版支持 3 台设备，月卡支持 2 台。</dd>
         <dt>付款后怎么开通？</dt>
-        <dd>优先微信/支付宝直付秒开，也支持闲鱼担保下单。闲鱼发来的 10 位兑换码在本页输入即可开通。月卡从首次兑换起算，开通后不支持退换，到期可用原码补差升级。</dd>
+        <dd>优先微信/支付宝直付秒开，也支持闲鱼担保下单。收到闲鱼发来的 10 位兑换码后，在本页输入即可开通。</dd>
       </dl>
     </details>
-    <details class="share-save-fold purchase-fold" id="shareSaveFold">
-      <summary>查看拼团 / 分享 / 双题库优惠</summary>
-      <div class="access-offers">
-        <section>
-          <h3>3 人拼团 · 每人 ¥59.9</h3>
-          <p class="muted offer-note">由发起人通过上方闲鱼渠道联系卖家，3 人一起领 3 个独立兑换码，每个家庭分别激活。</p>
-        </section>
-        <section id="shareOffer">
-          <h3>分享后购买 · 永久版 ¥79.9</h3>
-          <div data-share-offer data-price="79.9" data-save="20" data-message="给家里有初中生的家长分享一个用得上的入口：全国中考真题可以免费查看和打印，选好科目就能看原卷和答案。这个链接也是我的分享优惠链接，有需要可以打开看看：" data-poster-hook="初中家长可以先试试：全国中考真题免费查看和打印" data-poster-title="爱丽克丝中考综合学习站" data-poster-sub="不止是题库 · 全国真题打印 + 数理化模型秒搜 + 小四门演播室" data-poster-points="🖨️ 全国优质中考真题高清 A4 免费打印::2026、2025 年全国各地优质中考真题，9 科齐全＋官方评分标准；英语真题自带倍速听力，纸上写完回站登记错题自动按 1/3/7/14 天复习|📐 数理化反刷题模型库::395 个核心知识点＋59 大压轴模型秒搜直达＋125 道规范大题拆解，不会做直接查模型而不是盲目刷十道|🎬 小四门《考点演播室》微课闯关::双主持动画视频＋女声故事＋57 关反死记硬背闯关，听着就把史地生道法逻辑记住|✍️ 语英提分工坊＋考前必背默写纸::10 大实战台 186 关（古诗/文言/13部名著/阅读病句/英语升格）＋10 期中英音频＋全科 510 条带口诀速记与 A4 默写纸（243 条⭐考前必背）" data-poster-proof="作者写给自家孩子同步亲用，本次期中考从年级中上游冲进名列前茅，3 台设备云端错题同步" data-poster-free="点开就能直接免费打印全国优质中考真题，你打开看一眼就算帮我省钱啦" data-poster-colors="#2c5282,#1e3a5f"></div>
-          <button class="btn primary" type="button" id="directPayShare" data-direct-pay="xiaosimen_share" hidden style="margin-top:8px">微信/支付宝直接付 分享价 ¥79.9</button>
-        </section>
-        <section id="bundleOffer">
-          <h3>双题库套餐 ¥139.8 <span class="offer-badge">中考+考证合买立省 ¥20</span></h3>
-          <p class="muted offer-note">中考题库（¥99.9）+ <b>爱丽克丝考证题库</b>（¥59.9，初级/中级会计、中级审计、软考、税务师，tinawin.cc.cd），家里大人在考证一起买省 ¥20。</p>
-          <button class="btn primary" type="button" id="directPayBundle" data-direct-pay="bundle" hidden>微信/支付宝直接付 ¥139.8</button>
-        </section>
-        <p class="muted">优惠任选其一。月卡用原码补差升级，单买补 ¥80，分享价补 ¥60，拼团价补 ¥40。</p>
+    <details class="purchase-fold" id="xianyuFold">
+      <summary>微信/支付宝无法支付？改用闲鱼担保购买</summary>
+      <div class="offer-cta-row" id="schoolOfferXianyu">
+        <button class="btn" type="button" hidden>复制闲鱼口令</button>
+        <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买永久版</a>
       </div>
+      <div class="offer-cta-row" id="trialOfferXianyu">
+        <button class="btn" type="button" hidden>复制 ¥19.9 月卡口令</button>
+        <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买月卡</a>
+      </div>
+      <p class="seller-fallback">打开闲鱼 App，搜索用户 <b>王者荣耀速度飞车</b> <button class="btn text-button" type="button" id="copySeller">复制用户名</button></p>
+      <p id="xianyuMessage" class="muted" role="status"></p>
     </details>
   </dialog>
   <dialog class="dialog video-dialog" id="demoDialog" aria-label="1 分钟全科三大主线演示">

@@ -18,17 +18,20 @@ for (const back of ['//other.example/', '/\\%', 'https://other.example/key-point
   assert.equal(readPurchaseEntry(entry(back)).back, '');
 }
 const html = read('index.html');
-const dialog = html.slice(html.indexOf('id="unlockDialog"'));
+const dialog = html.match(/<dialog[^>]*id="unlockDialog"[\s\S]*?<\/dialog>/)?.[0];
+assert.ok(dialog);
+assert.ok(dialog.indexOf('id="upgradeOffer"') < dialog.indexOf('id="schoolOffer"'), '月卡升级应在顶部');
 assert.ok(dialog.indexOf('id="schoolOffer"') < dialog.indexOf('id="ratingProofBtn"'), '方案必须排在好评之前');
 assert.ok(dialog.indexOf('id="ratingProofBtn"') < dialog.indexOf('id="trialOffer"'), '好评应紧贴永久版');
-assert.ok(dialog.indexOf('id="trialOffer"') < dialog.indexOf('id="shareSaveFold"'), '月卡必须排在优惠说明之前');
-assert.match(dialog, /data-direct-pay="xiaosimen_full" hidden>微信 \/ 支付宝立即开通<\/button>\s*<p[^>]+id="directPayHint"[^>]*>支持微信\/支付宝/);
-assert.match(dialog, /<summary>微信\/支付宝无法支付？改用闲鱼担保购买<\/summary>/);
-assert.match(dialog, /<summary>查看拼团 \/ 分享 \/ 双题库优惠<\/summary>/);
-for (const sku of ['xiaosimen_full', 'xiaosimen_trial', 'xiaosimen_share', 'bundle', 'upgrade', 'upgrade_share']) {
-  assert.ok(dialog.includes(`data-direct-pay="${sku}"`), '缺少现有支付 SKU ' + sku);
-}
-assert.match(dialog, /<section id="shareOffer">[\s\S]*?<div data-share-offer /);
+assert.match(dialog, /data-direct-pay="xiaosimen_full" hidden>微信 \/ 支付宝立即开通 ¥99\.9<\/button>\s*<p[^>]+id="directPayHint"[^>]*>支持微信\/支付宝[^<]*3 台设备共用＋云端备份/);
+assert.match(dialog, /data-direct-pay="xiaosimen_trial" hidden>微信 \/ 支付宝开通月卡 ¥19\.9<\/button>/);
+assert.match(dialog, /原码补差价 ¥80 升永久/);
+assert.deepEqual(Array.from(dialog.matchAll(/data-direct-pay="([^"]+)"/g), match => match[1]), ['upgrade', 'xiaosimen_full', 'xiaosimen_trial']);
+assert.match(dialog, /id="payClaimOpen"[^>]*>已付款，查订单 \/ 领码/);
+assert.match(dialog, /id="accessCode"/);
+assert.match(dialog, /id="xianyuFold"[^>]*>\s*<summary>微信\/支付宝无法支付？改用闲鱼担保购买<\/summary>[\s\S]*?<\/details>\s*<\/dialog>$/);
+assert.doesNotMatch(dialog, /shareSaveFold|bundleOffer|price-rules-fold|prebuy-faq|拼团/);
+assert.match(html, /src="\.\/share-offer\.js\?/);
 const faq = dialog.match(/<details class="buy-faq[^"]*">([\s\S]*?)<\/details>/)?.[1];
 assert.equal(faq?.match(/<dt>/g)?.length, 3);
 assert.match(faq, /优先微信\/支付宝直付秒开，也支持闲鱼担保下单/);
@@ -44,5 +47,9 @@ assert.match(purchaseCopy({ kind: 'cloud' }).title, /同步/);
 assert.match(read('lab-x4m.js'), /previewKind=video&(?:amp;)?preview=/);
 for (const file of ['key-points.js', 'lab-yy.js', 'lab-x4m.js']) {
   assert.match(read(file), /buy=plans/, file + ' 应能直接打开购买');
+}
+for (const file of ['index.html', 'app.js', 'knowledge.js', 'lab-yy.html', 'lab-yy.js', 'lab-x4m.html', 'lab-x4m.js', 'models.js']) {
+  const source = read(file).replace(/const UPDATE_LOG = \[[\s\S]*?\n\];/, '');
+  assert.doesNotMatch(source, /3 人(?:拼团|团)|¥59\.9/, file + ' 保留了团购价提示');
 }
 console.log('PASS: 专题直达购买、返回路径限制、两种主要方案优先');

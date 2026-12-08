@@ -178,7 +178,7 @@
     return `<div class="lx-lock-box">
       <span class="lx-chip gold">前 3 关已免费体验</span>
       <h3>解锁全部 ${totalCnt} 关${esc(subjectName)}趣味记忆</h3>
-      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁小四门全部 57 关反死记硬背闯关 ＋ 6 期专属女声故事磨耳朵 ＋ 253 条全科 A4 默写纸 ＋ 数理化 395 点与 59 大压轴模型 ＋ 语英工坊 186 关。</p>
+      <p>开通爱丽克丝中考题库完整版（¥99.9 一次买断），立即解锁小四门全部 57 关反死记硬背闯关 ＋ 6 期专属女声故事磨耳朵 ＋ 253 条全科 A4 默写纸 ＋ 数理化 395 点与 59 大压轴模型 ＋ 语英工坊 186 关。</p>
       <div class="lx-actions">
         <a class="lx-btn primary" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-x4m-lock')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=小四门演播室与实验室">查看开通方案→</a>
         <button type="button" class="lx-btn" data-pick-lv="0">先重温免费前 3 关</button>
@@ -555,7 +555,7 @@
                <button type="button" class="lx-ap-btn ${state.scriptMask ? 'is-on' : ''}" id="lxScriptMask">${state.scriptMask ? '👁️ 关闭文稿遮罩' : '🙈 遮罩边听边背'}</button>
              </div>`
           : `<div class="lx-lock-box" style="background:rgba(255,255,255,.1);border-color:rgba(255,229,170,.45);color:#fff">
-               <p style="color:#e2f3ee">前 4 期（历史/道法/地理）完全免费试听，第 5–6 期随完整版解锁（单买 ¥99.9，3 人团低至 ¥59.9/人）。</p>
+               <p style="color:#e2f3ee">前 4 期（历史/道法/地理）完全免费试听，第 5–6 期随完整版解锁（¥99.9 一次买断）。</p>
                <a class="lx-btn gold" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-x4m-audio')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=小四门演播室与实验室">查看开通方案 →</a>
              </div>`}
       </div>` : '';

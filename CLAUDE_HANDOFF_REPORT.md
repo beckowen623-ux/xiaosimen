@@ -1,5 +1,13 @@
 # 2025-2026 全国中考真题库与系统优化项目交接报告 (Claude Code / AI 交接专用)
 
+## 2026-12-08 · 极简二选一收银台
+
+- `index.html#unlockDialog` 的两个常规方案分别用 `xiaosimen_full` 和 `xiaosimen_trial`，月卡用户顶部使用 `upgrade` 补 ¥80。闲鱼入口位于弹窗最后一栏，领码、输入兑换码和买前三问位于其上方。
+- `app.js`、`knowledge.js`、`lab-x4m.html/js`、`lab-yy.html/js`、`models.html/js` 同步首页、云端入口、试做、打印和工坊的永久版定价文案与静态版本引用。分享脚本继续识别历史分享链接，服务端 SKU、支付请求参数、兑换校验与 `UPDATE_LOG` 保持原样。
+- 回归入口为 `tests/purchase-entry.mjs`。另外运行 `tests/validate.mjs`、`tests/smoke.mjs`、`tests/pay.mjs` 和 Pages 打包。浏览器向模拟收银台发请求，检查普通访客、月卡用户及各按钮的 SKU。
+
+---
+
 ## 2026-12-08 · 购买弹窗 P0
 
 - `index.html#unlockDialog` 优先展示永久版与直付，收银台提示在按钮下方，后接闲鱼截图及考证官方成绩单链接。月卡居次，两种辅助入口分别集中在闲鱼和优惠折叠栏。

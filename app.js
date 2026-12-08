@@ -856,6 +856,7 @@ async function restoreAccess() {
       };
       const metaChanged = JSON.stringify(nextMeta) !== JSON.stringify(trialMeta);
       trialMeta = nextMeta;
+      if (metaChanged) syncDirectPayButtons();
       try { localStorage.setItem('xiaosimen_trial_meta', JSON.stringify(trialMeta)); } catch {}
       if (paidAccess !== authed || metaChanged) {
         paidAccess = authed;
@@ -880,7 +881,7 @@ async function loadPurchaseOptions() {
     if (options.examMinutes && typeof options.examMinutes === 'object') {
       for (const [key, value] of Object.entries(options.examMinutes)) if (key in X4M_MINUTES_DEFAULT && Number.isInteger(value) && value >= 10 && value <= 300) x4mMinutes[key] = value;
     }
-    for (const [elementId, offer] of [['schoolOffer', options.xiaosimen], ['trialOffer', options.trial], ['bundleOffer', options.bundle]]) {
+    for (const [elementId, offer] of [['schoolOffer', options.xiaosimen], ['trialOffer', options.trial]]) {
       const offerElement = byId(elementId + 'Xianyu');
       if (!offerElement) continue;
       const link = offerElement.querySelector('a');
@@ -1029,6 +1030,7 @@ function openUnlock(context = '') {
   byId('unlockReason').textContent = reason;
   redeemMessage.textContent = '';
   byId('xianyuMessage').textContent = '';
+  syncDirectPayButtons();
   if (!unlockDialog.open) {
     unlockDialog.showModal();
     unlockDialog.scrollTop = 0;
@@ -1073,22 +1075,15 @@ function syncDirectPayButtons() {
   const show = directPayEnabled;
   const schoolBtn = byId('directPaySchool');
   const trialBtn = byId('directPayTrial');
-  const bundleBtn = byId('directPayBundle');
-  const shareBtn = byId('directPayShare');
   const upgradeSec = byId('upgradeOffer');
-  const upgradeShareBtn = byId('directPayUpgradeShare');
-  const shareCode = unlockedShareCode();
   const canUpgrade = show && (trialMeta.isTrial || trialMeta.expired);
   if (schoolBtn) schoolBtn.hidden = !show;
   if (trialBtn) trialBtn.hidden = !show;
-  if (bundleBtn) bundleBtn.hidden = !show;
   const hint = byId('directPayHint');
   if (hint) hint.hidden = !show;
   const claim = byId('payClaimOpen');
   if (claim) claim.hidden = !show;
-  if (shareBtn) shareBtn.hidden = !(show && shareCode);
   if (upgradeSec) upgradeSec.hidden = !canUpgrade;
-  if (upgradeShareBtn) upgradeShareBtn.hidden = !(canUpgrade && shareCode);
 }
 
 async function loadDirectPayConfig() {
@@ -1336,7 +1331,6 @@ function openPayConfirmModal(pending) {
 for (const btn of document.querySelectorAll('[data-direct-pay]')) {
   btn.addEventListener('click', () => void startDirectPay(btn.dataset.directPay));
 }
-window.addEventListener('share-offer-updated', syncDirectPayButtons);
 byId('payClaimOpen')?.addEventListener('click', openPayClaimModal);
 {
   const pendingPay = readPendingPayOrder();
@@ -1399,7 +1393,7 @@ function accessNoticeHTML(days) {
       const rem = Math.max(0, Math.ceil((Date.parse(trialMeta.expiresAt) - Date.now()) / 86400_000));
       return `<section class="card mini-card access-notice slim-notice">
         <div><p><b>⏳ 30 天 ¥19.9 体验月卡中 · 剩余 ${rem} 天</b></p>
-        <p class="muted access-value-line">全科功能与永久版完全一致；体验满意随时闲鱼联系作者补差价（原价补 ¥80 / 分享价补 ¥60 / 3 人团补 ¥40）原码一键升级永久版，错题与进度 100% 保留。</p></div>
+        <p class="muted access-value-line">30 天全科体验。满意后可用原码补差价 ¥80 升永久，错题与进度保留。</p></div>
         <button class="btn" type="button" id="openUnlock">查看补差价升永久</button>
       </section><section id="referralPanel" class="quiz-referral" hidden></section>`;
     }
@@ -1412,11 +1406,11 @@ function accessNoticeHTML(days) {
     </section>`;
   }
   const expired = trialMeta.expired
-    ? '<p class="muted"><b>🔒 你的 30 天 ¥19.9 体验月卡已到期（全部刷题与错题记录已保留）</b>，闲鱼联系作者补差价即可原码一键升级永久版。</p>'
+    ? '<p class="muted"><b>🔒 你的 30 天 ¥19.9 体验月卡已到期，刷题与错题记录已保留。</b>用原码补差价 ¥80 即可升级永久版。</p>'
     : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
     <div>${expired}<p><b>免费送：</b>每个家庭 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）+ 1 次整卷打印（${freeUses.print ? '已用' : '未用'}），任选一套；其他卷子前 5 题免费，各地原卷免费看。</p>
-    <p class="muted access-value-line"><b>作者自家孩子同步自用，每天都在完善</b>，涵盖全科三大提分主线（支持 <b>¥19.9 先体验 30 天</b>，满意补差价原码升永久；永久版单买 <b>¥99.9，3 人拼团 ¥59.9/人</b>）：云端错题本同步 · 后续新课新题全部免费更新。</p></div>
+    <p class="muted access-value-line"><b>作者自家孩子同步自用，每天都在完善。</b>永久版 <b>¥99.9 一次买断</b>，含全科三大提分主线、云端错题同步和后续更新。也可先用 ¥19.9 体验 30 天。</p></div>
     <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 用 30 天）'}</button>
   </section>`;
 }
@@ -2037,7 +2031,7 @@ function homeIntroHTML() {
       <div class="hero-trust-strip">
         <span>✓ 闲鱼 100% 好评</span>
         <span>✓ 3 台设备 + 云端错题</span>
-        <span>✓ ¥99.9 一次买断（3 人团 ¥59.9/人）</span>
+        <span>✓ ¥99.9 一次买断</span>
       </div>
       ${contentStatsHTML()}
       <div class="editorial-hero-actions">
@@ -2413,7 +2407,7 @@ function showEarlybirdMark(paper, list, boxId) {
       <div class="weekly-actions"><button class="btn" type="button" data-mark-poster>生成成绩单海报</button></div>
       ${rx.length ? `<div class="eb-rx"><p class="earlybird-next">下一步：错题集中在下面几章，先做这几章的<b>同步章节卷</b>，一章一章补见效最快：</p>
         ${rx.map(x => `<div class="eb-rx-row"><span>${esc(x.unit.replace(/^[^·]+·/, ''))}<small>错 ${x.n} 题</small></span><div>${x.papers.map(p => `<button class="btn" type="button" data-rx-paper="${p.id}">做「${esc(p.label || p.title)}」→</button>`).join('')}</div></div>`).join('')}
-        ${!hasFullAccess() ? `<div class="eb-rx-upsell"><span class="muted">每章前 5 题可免费试做；完整版（单买 ¥99.9，3 人团低至 ¥59.9/人）解锁全套同步卷 + 无限打印 + 云端同步。</span><button class="btn primary" type="button" data-mark-upsell>看看完整版</button></div>` : ''}</div>` : ''}</div>`;
+        ${!hasFullAccess() ? `<div class="eb-rx-upsell"><span class="muted">每章前 5 题可免费试做；完整版（¥99.9 一次买断）解锁全套同步卷 + 无限打印 + 云端同步。</span><button class="btn primary" type="button" data-mark-upsell>看看完整版</button></div>` : ''}</div>` : ''}</div>`;
     box.querySelector('[data-mark-poster]')?.addEventListener('click', () => void openScorePoster({
       title: paper.title || '早鸟自测卷',
       metric: `${score} 分`,
@@ -2422,7 +2416,7 @@ function showEarlybirdMark(paper, list, boxId) {
       focusLine: rx.length ? `本次诊断薄弱章：${rx.map(x => x.unit.replace(/^[^·]+·/, '')).join('、')}` : '错题已自动进错题本，按 1/3/7/14 天提醒复习。',
     }));
     box.querySelectorAll('[data-rx-paper]').forEach(b => b.addEventListener('click', () => { trackVisit('eb_rx'); claudePaperAction(b.dataset.rxPaper, 'phone'); }));
-    box.querySelector('[data-mark-upsell]')?.addEventListener('click', () => openUnlock('开通完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人），即可做完并打印全部薄弱章节同步卷，并开启 1/3/7/14 天错题自动复习与云端同步。'));
+    box.querySelector('[data-mark-upsell]')?.addEventListener('click', () => openUnlock('开通完整版（¥99.9 一次买断），即可做完并打印全部薄弱章节同步卷，并开启 1/3/7/14 天错题自动复习与云端同步。'));
     const small = document.querySelector(`[data-earlybird="${paper.id}"] small`);
     if (small) small.textContent = `上次 ${score} 分`;
   });
@@ -2434,19 +2428,6 @@ function syncPapers(stage = state.stage) {
   return (nationalCatalog || []).filter(p => p.sync && p.stage === stage).sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 // 同步章节卷每套做了多少：题目 id 是 national-<paperId>-qNN
-// 3 人拼团优惠说明（一次发 3 个独立兑换码）
-function freeWayHTML() {
-  if (paidAccess) return '';
-  return `<details class="card fold-row free-way" data-free-way ${state.freeWayOpen ? 'open' : ''}>
-      <summary><b>👥 3 人拼团 · 每人 ¥59.9</b><span>找 2 位同班家长组团，每人立省 ¥40，一次领取 3 个独立码 ›</span></summary>
-      <ol>
-        <li><b>3 人组团每人立省 ¥40：</b>单买原价 ¥99.9，找 2 位同班或同学家长凑齐 3 人，每人仅需 <b>¥59.9</b>！</li>
-        <li><b>发 3 个独立兑换码：</b>每个家庭独享 1 个 10 位兑换码，各自独立绑定 3 台设备与云端错题本同步，互不干扰。</li>
-        <li><b>怎么开团？</b>由发起人打开闲鱼搜索 <b>王者荣耀速度飞车</b> 私信「我要开 3 人团」，统一对接登记并领取 3 个独立兑换码。</li>
-      </ol>
-      <p class="free-note">不想组团的个人买家，也可以点「开通完整版」走单人分享价（¥79.9，立省 ¥20）。</p>
-    </details>`;
-}
 function syncPaperProgress(paperId, progress) {
   const prefix = `national-${paperId}-q`;
   let done = 0, right = 0;
@@ -2772,7 +2753,7 @@ async function openWrongPrintSheet(mode) {
     : `我的专属 A4 错题重做卷（体验样卷 · 完整版可印全部 ${all.length} 题）`;
   printQuestions(title, picked);
   if (!paid && all.length > picked.length) {
-    toast(`当前为免费体验样卷（前 ${picked.length} 题），开通完整版（单买 ¥99.9，3 人团低至 ¥59.9/人）可无限打印全部 ${all.length} 道错题。`);
+    toast(`当前为免费体验样卷（前 ${picked.length} 题），开通完整版（¥99.9 一次买断）可无限打印全部 ${all.length} 道错题。`);
   }
 }
 function printCardHTML() {
@@ -2833,7 +2814,7 @@ function originCardHTML() {
     <p><b>会用工具，但每题自己把关：</b>整理和编写时我会借助 AI 工具提高效率，但考什么、怎么考、哪道题该留，都由我自己判断。每套卷子上线前，我都从头到尾亲自做一遍，有错误、有歧义的题一律剔除。不押题、不保过，只帮孩子多练手、查漏补缺、稳步提分。</p>
     <p>说句实在话：孩子自己不花时间，再多的书和题也只是摆设。我们能做的，是让他的每一分钟都花在值得做的题上。</p>
     <p><b>手机党、纸笔党都照顾到：</b>每张卷子都能打印，答案单独一页。纸上做完，回来在“本周一卷”里点出错题号，错题本照样记着，到时间提醒复习。</p>
-    <p><b>为什么收费：</b>整理全科题库、制作《考点演播室》视频与中英双语音频、维护云端服务器都要持续投入精力与成本。各地原卷永远免费看、免费打印；完整版单买 ¥99.9（3 人拼团低至 ¥59.9/人），一次买断初一用到初三。先免费试，孩子用得上再买。</p>
+    <p><b>为什么收费：</b>整理全科题库、制作《考点演播室》视频与中英双语音频、维护云端服务器都要持续投入精力与成本。各地原卷永远免费看、免费打印；完整版 ¥99.9 一次买断，初一用到初三。先免费试，孩子用得上再买。</p>
     <p>有想要的科目、地区、题型，到作者主页留言，我会按大家的需要加题。</p>
   </details>`;
 }
@@ -3086,7 +3067,6 @@ function renderHome(focus = '') {
         ${state.stage === '7-up' || String(state.stage).startsWith('9-') ? '' : xscCardHTML()}
         ${analysisCardHTML()}
       </div>
-      ${freeWayHTML()}
       <div class="home-meta-grid">
         ${originCardHTML()}
         <details class="card origin-card update-card">
@@ -3097,7 +3077,7 @@ function renderHome(focus = '') {
     </div>
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
-        <b>开通完整版 · 初一用到初三（单买 ¥99.9 / 3 人拼团 ¥59.9）</b>
+        <b>开通完整版 · ¥99.9 一次买断</b>
         <span>一次解锁三大提分主线、510 条口诀默写纸、全套《考点冲刺卷》与 3 台设备云端同步；已有兑换码可点右侧直接激活。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
@@ -3696,7 +3676,7 @@ async function startVariantCheck(q) {
   }
   const usable = paid ? candidates : candidates.filter(isTrialQuestion);
   if (!usable.length) {
-    openUnlock('更多同类变式题验收属于完整版：单买 ¥99.9（3 人拼团低至 ¥59.9/人），解锁全部 395 个数理化知识点变式题、125 道解答大题与 71 套同步章节卷。');
+    openUnlock('更多同类变式题验收属于完整版：¥99.9 一次买断，解锁全部 395 个数理化知识点变式题、125 道解答大题与 71 套同步章节卷。');
     return;
   }
   const picked = usable[0];
@@ -4259,8 +4239,8 @@ function trialUpsellHTML() {
   if (!paper || !state.queue.length || state.queue.length >= paper.questionCount) return '';
   const rest = paper.questionCount - state.queue.length;
   return `<div class="trial-upsell"><p><b>这套卷还有 ${rest} 题</b>（含压轴解答题与逐题解析）在完整版里。</p>
-    <p class="muted">完整版单买 ¥99.9（3 人拼团低至 ¥59.9/人）：71 套同步章节卷、全国真题、全科三大主线工坊与演播室、3 台设备共用、错题按 1/3/7/14 天自动复习，后续新课新卷免费更新。</p>
-    <button class="btn primary" type="button" id="upsellBtn">解锁完整版（3 人团低至 ¥59.9/人）</button></div>`;
+    <p class="muted">完整版 ¥99.9 一次买断，含 71 套同步章节卷、全国真题、全科三大主线工坊与演播室。支持 3 台设备共用和 1/3/7/14 天错题复习，后续新课新卷免费更新。</p>
+    <button class="btn primary" type="button" id="upsellBtn">解锁完整版（¥99.9 一次买断）</button></div>`;
 }
 // 早鸟卷做完：按错题所在章节，直接给出那一章的同步章节卷（错得多的章排前面，最多 3 章）
 // 早鸟卷里跨学期合并的考点模块，对应到同步卷的章节
@@ -5094,9 +5074,3 @@ document.addEventListener('click', event => {
   trackVisit('demo_video');
 });
 byId('demoDialog').addEventListener('close', () => byId('demoVideo').pause());
-// “免费拿”展开：记住状态，每天记一次
-document.addEventListener('toggle', event => {
-  if (!event.target.matches?.('[data-free-way]')) return;
-  if (event.target.closest('#view')) state.freeWayOpen = event.target.open;
-  if (event.target.open && !sessionStorage.getItem('fw')) { try { sessionStorage.setItem('fw', '1'); } catch {} trackVisit('free_way_open_x4m'); }
-}, true);
