@@ -24,7 +24,7 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/elx-badge.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=33">
+  <link rel="stylesheet" href="./styles.css?v=34">
   <script src="./data/daily-questions-xiaosimen.js?v=7" defer></script>
   <link rel="stylesheet" href="./referrals.css?v=3">
   <link rel="stylesheet" href="./national-exams.css?v=3">
@@ -37,7 +37,7 @@
   <!-- 真题目录（早鸟卷、同步卷、小升初都靠它）和页面脚本同时下载，不用等脚本跑起来再下；版本号发布时自动填 -->
   <link rel="preload" as="script" href="data/national-catalog.js?v=__NATIONAL_VERSION__">
   <script src="./answer-tools.js?v=1" defer></script>
-<script src="./app.js?v=52" defer></script>
+<script src="./app.js?v=53" defer></script>
   <!-- 第二次打开不用等网络：脚本、题库存在本机（sw.js），网页 3 秒没回来就用上次的版本 -->
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {}); });</script>
 </head>
@@ -58,6 +58,7 @@
           <a href="./key-points.html" id="headerKeyPoints">速记默写</a>
           <a href="#searchPanel" id="headerSearch" hidden>找题</a>
           <button class="header-button" type="button" id="progressButton">进度</button>
+          <button class="header-button" type="button" id="headerBuy">购买 / 兑换</button>
           <span class="streak" id="streakBox" hidden>连续学习 <b id="streakDays">0</b> 天</span>
         </div>
       </div>
@@ -105,36 +106,17 @@
   </dialog>
   <dialog class="dialog" id="unlockDialog" aria-labelledby="unlockTitle">
     <div class="dialog-head">
-      <h2 id="unlockTitle">爱丽克丝中考题库</h2>
+      <h2 id="unlockTitle">开通爱丽克丝中考题库</h2>
       <form method="dialog"><button class="btn text-button" aria-label="关闭兑换窗口">关闭</button></form>
     </div>
     <p class="muted" id="unlockReason"></p>
-    <button class="btn text-button redeem-jump" type="button" id="redeemJump">已经买了？直接填兑换码 ↓</button>
-    <ul class="unlock-trust" aria-label="核心权益">
-      <li>✓ 作者自家孩子同步自用，本次期中从年级中上游冲进名列前茅</li>
-      <li>✓ 一次买断 ¥99.9（3 人拼团每人低至 ¥59.9），初一用到初三</li>
-      <li>✓ 含数理化 395 点/59 大压轴模型 ＋ 小四门演播室/57 关 ＋ 语英工坊 186 关 ＋ 510 条口诀默写 ＋ 全套冲刺卷</li>
-      <li>✓ 3 台设备共用 + 云端错题本同步 + 后续新课新题免费更新</li>
-    </ul>
-    <div class="unlock-compare" aria-label="性价比对比">
-      <div><span>买齐初中全科教辅 / 1 节辅导课</span><b>¥300～600+</b><small>做完即废，无视频/音频与自动错题复习</small></div>
-      <div class="is-best"><span>爱丽克丝中考题库完整版</span><b>¥99.9（3 人团 ¥59.9/人）</b><small>初一用到初三 · 3 台设备云端同步 · 后续免费更新</small></div>
+    <a class="btn text-button purchase-back" id="purchaseBack" hidden>← 返回刚才的内容</a>
+    <div class="purchase-help" aria-label="购买帮助">
+      <button class="btn text-button redeem-jump" type="button" id="redeemJump">已有兑换码</button>
+      <button class="btn text-button pay-claim-link" type="button" id="payClaimOpen" hidden>已付款，查订单 / 领码</button>
     </div>
-    <div class="unlock-rating-bar">
-      <button type="button" class="rating-thumb-btn" id="ratingProofBtn" title="点击放大查看闲鱼 100% 好评原图">
-        <img src="./assets/proof/xianyu-rating.webp" alt="闲鱼 100% 好评截图" width="68" height="48" loading="lazy">
-      </button>
-      <div>
-        <b>闲鱼真实交易 · 100% 服务好评</b>
-        <span>卖家名：<b>王者荣耀速度飞车</b> · 拍下即发 10 位兑换码</span>
-      </div>
-    </div>
-    <ol class="unlock-steps-3" aria-label="3 步购买流程">
-      <li><b>① 复制口令</b><span>点下方按钮一键复制</span></li>
-      <li><b>② 打开闲鱼</b><span>自动弹出商品页拍下</span></li>
-      <li><b>③ 回来兑换</b><span>填 10 位码立即解锁</span></li>
-    </ol>
-    <p class="direct-pay-hint" id="directPayHint" hidden>💡 直接付会跳到爱发电收银台：第一次需要用手机号收验证码登录一次（约 10 秒），付完回到本页会自动解锁。 <button class="text-button pay-claim-link" type="button" id="payClaimOpen">已付款没解锁？用订单号领取</button></p>
+    <p class="direct-pay-hint" id="directPayHint" hidden>微信或支付宝付款会打开爱发电。首次需短信验证，付款后回本页即可开通。</p>
+    <div class="direct-pay-box" id="directPayBox" hidden role="status"></div>
     <div class="access-offers">
       <section id="upgradeOffer" class="offer-primary" hidden>
         <h3>⬆️ 30 天月卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
@@ -145,17 +127,17 @@
         </div>
       </section>
       <section id="schoolOffer" class="offer-primary">
-        <h3>单人完整版 ¥99.9 <span class="offer-badge">3 人拼团低至 ¥59.9/人</span></h3>
-        <p class="muted offer-note">一次买断全科三大主线（小四门演播室视频+57 关 / 数理化 395 点+59 大模型+125 道大题 / 语英工坊 186 关+10 期中英音频）＋ 510 条带口诀 A4 默写纸 ＋ 全部《考点冲刺卷》＋ 3 台云端同步。</p>
+        <h3>永久版 ¥99.9</h3>
+        <p class="muted offer-note">一次付款，长期使用全科练习、逐题解析、整套默写纸和自动错题复习。支持 3 台设备与云端备份。</p>
         <button class="btn primary" type="button" id="directPaySchool" data-direct-pay="xiaosimen_full" hidden>微信/支付宝直接付 ¥99.9</button>
         <div class="offer-cta-row">
-          <button class="btn primary" type="button" hidden>复制闲鱼口令（推荐）</button>
+          <button class="btn primary" type="button" hidden>复制闲鱼口令</button>
           <a class="btn" target="_blank" rel="noopener noreferrer" hidden>直达闲鱼商品页</a>
         </div>
       </section>
       <section id="trialOffer">
-        <h3>🌱 先体验 30 天月卡 ¥19.9 <span class="offer-badge">满意补差价原码升永久</span></h3>
-        <p class="muted offer-note">全科功能与永久版全一致（支持 2 台设备，首次兑换起算 30 天，每人限购 1 次）。用顺手随时补差价（原价补 ¥80 / 分享价补 ¥60 / 3 人团补 ¥40）原码一键升永久，错题与进度 100% 保留；开通生效后不支持退换，到期未升级自动停止完整版权限。</p>
+        <h3>30 天月卡 ¥19.9</h3>
+        <p class="muted offer-note">全科功能可用 30 天，支持 2 台设备，每人限购 1 次。到期自动停止完整版权限，学习记录保留，可用原码补差升级。开通后不支持退换。</p>
         <button class="btn primary" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>微信/支付宝直接付 ¥19.9</button>
         <div class="offer-cta-row">
           <button class="btn primary" type="button" hidden>复制 ¥19.9 月卡口令</button>
@@ -185,10 +167,11 @@
           <p class="free-note">一次发放 3 个独立码，无需等待拼单或繁琐操作，拿到码立刻各自兑换生效。</p>
         </details>
         <section id="shareOffer">
-          <div data-share-offer data-price="79.9" data-save="20" data-message="求助各位家长🙏 最近给孩子用爱丽克丝中考学习站提分，用下来真的太顺手了，想凑 3 位家长帮我点一下立省 ¥20 买永久版！它完全不是普通刷题库：① 2026、2025 年全国各地优质中考真题高清 A4 免费打印，9 科齐全＋官方评分标准，英语真题自带倍速听力 ② 数理化反刷题设计：395 个核心点＋59 大压轴模型秒搜直达，不会做直接查模型拆解 ③ 小四门《考点演播室》双主持动画视频＋57 关反死记硬背闯关 ④《语英提分工坊》186 关＋510 条带口诀速记与 A4 默写纸（243 条⭐考前必背）。作者自家孩子天天在用，这次期中直接冲进名列前茅！点开就能免费印全国优质中考真题，帮我点一下吧：" data-poster-hook="求 3 位家长帮点一下，让我省 ¥20 买永久版 🙏" data-poster-title="爱丽克丝中考综合学习站" data-poster-sub="不止是题库 · 全国真题打印 + 数理化模型秒搜 + 小四门演播室" data-poster-points="🖨️ 全国优质中考真题高清 A4 免费打印::2026、2025 年全国各地优质中考真题，9 科齐全＋官方评分标准；英语真题自带倍速听力，纸上写完回站登记错题自动按 1/3/7/14 天复习|📐 数理化反刷题模型库::395 个核心知识点＋59 大压轴模型秒搜直达＋125 道规范大题拆解，不会做直接查模型而不是盲目刷十道|🎬 小四门《考点演播室》微课闯关::双主持动画视频＋女声故事＋57 关反死记硬背闯关，听着就把史地生道法逻辑记住|✍️ 语英提分工坊＋考前必背默写纸::10 大实战台 186 关（古诗/文言/13部名著/阅读病句/英语升格）＋10 期中英音频＋全科 510 条带口诀速记与 A4 默写纸（243 条⭐考前必背）" data-poster-proof="作者写给自家孩子同步亲用，本次期中考从年级中上游冲进名列前茅，3 台设备云端错题同步" data-poster-free="点开就能直接免费打印全国优质中考真题，你打开看一眼就算帮我省钱啦" data-poster-colors="#2c5282,#1e3a5f"></div>
+          <div data-share-offer data-price="79.9" data-save="20" data-message="给家里有初中生的家长分享一个用得上的入口：全国中考真题可以免费查看和打印，选好科目就能看原卷和答案。这个链接也是我的分享优惠链接，有需要可以打开看看：" data-poster-hook="初中家长可以先试试：全国中考真题免费查看和打印" data-poster-title="爱丽克丝中考综合学习站" data-poster-sub="不止是题库 · 全国真题打印 + 数理化模型秒搜 + 小四门演播室" data-poster-points="🖨️ 全国优质中考真题高清 A4 免费打印::2026、2025 年全国各地优质中考真题，9 科齐全＋官方评分标准；英语真题自带倍速听力，纸上写完回站登记错题自动按 1/3/7/14 天复习|📐 数理化反刷题模型库::395 个核心知识点＋59 大压轴模型秒搜直达＋125 道规范大题拆解，不会做直接查模型而不是盲目刷十道|🎬 小四门《考点演播室》微课闯关::双主持动画视频＋女声故事＋57 关反死记硬背闯关，听着就把史地生道法逻辑记住|✍️ 语英提分工坊＋考前必背默写纸::10 大实战台 186 关（古诗/文言/13部名著/阅读病句/英语升格）＋10 期中英音频＋全科 510 条带口诀速记与 A4 默写纸（243 条⭐考前必背）" data-poster-proof="作者写给自家孩子同步亲用，本次期中考从年级中上游冲进名列前茅，3 台设备云端错题同步" data-poster-free="点开就能直接免费打印全国优质中考真题，你打开看一眼就算帮我省钱啦" data-poster-colors="#2c5282,#1e3a5f"></div>
           <button class="btn primary" type="button" id="directPayShare" data-direct-pay="xiaosimen_share" hidden style="margin-top:8px">微信/支付宝直接付 分享价 ¥79.9</button>
         </section>
       </details>
+      <details class="share-save-fold"><summary>家长也在考证？查看双题库套餐</summary>
       <section id="bundleOffer">
         <h3>双题库套餐 ¥139.8 <span class="offer-badge">中考+考证合买立省 ¥20</span></h3>
         <p class="muted offer-note">中考题库（¥99.9）+ <b>爱丽克丝考证题库</b>（¥59.9，初级/中级会计、中级审计、软考、税务师，tinawin.cc.cd），家里大人在考证一起买省 ¥20。</p>
@@ -198,8 +181,24 @@
           <button class="btn" type="button" hidden>复制套餐口令</button>
         </div>
       </section>
+      </details>
     </div>
-    <div class="direct-pay-box" id="directPayBox" hidden role="status"></div>
+    <details class="prebuy-faq"><summary>购买保障、闲鱼购买与卖家评价</summary>
+      <ul class="unlock-trust" aria-label="购买保障">
+        <li>永久版支持 3 台设备，可备份与恢复学习记录。</li>
+        <li>闲鱼下单后使用兑换码开通，爱发电付款可按订单号找回。</li>
+      </ul>
+    <div class="unlock-rating-bar">
+      <button type="button" class="rating-thumb-btn" id="ratingProofBtn" title="点击放大查看闲鱼 100% 好评原图">
+        <img src="./assets/proof/xianyu-rating.webp" alt="闲鱼 100% 好评截图" width="68" height="48" loading="lazy">
+      </button>
+      <div>
+        <b>闲鱼真实交易 · 100% 服务好评</b>
+        <span>卖家名：<b>王者荣耀速度飞车</b> · 拍下即发 10 位兑换码</span>
+      </div>
+    </div>
+      <p>复制商品口令后打开闲鱼，拍下并获取 10 位兑换码，回本站兑换。</p>
+    </details>
     <p class="seller-fallback">闲鱼链接打不开或咨询 3 人拼团？打开闲鱼 App，搜索用户 <b>王者荣耀速度飞车</b> <button class="btn text-button" type="button" id="copySeller">复制用户名</button></p>
     <details class="price-rules-fold">
       <summary>查看单买 ¥99.9 / 分享价 ¥79.9 / 3 人拼团说明</summary>

@@ -116,6 +116,16 @@
     audioMask: false,
   };
 
+  function purchaseReturn() {
+    const query = new URLSearchParams(location.search);
+    query.set('tab', state.tab);
+    if (Object.hasOwn(state.idx, state.tab)) query.set('level', state.idx[state.tab]);
+    else query.delete('level');
+    if (state.mustOnly) query.set('must', '1'); else query.delete('must');
+    if (state.tab === 'audio' && state.audioId) query.set('episode', state.audioId);
+    return location.pathname + '?' + query;
+  }
+
   function allLevelIds() {
     return ['poems', 'translate', 'classics', 'reading', 'clinic', 'vocab', 'grammar', 'passage', 'dialogue', 'writing'].flatMap(k => (DATA[k] || []).map(x => x.id));
   }
@@ -169,9 +179,9 @@
     return `<div class="yy-lock-box">
       <span class="yy-chip gold">前 ${freeCnt} 关已免费体验</span>
       <h3>解锁全部 ${totalCnt} 关「${esc(moduleName)}」</h3>
-      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 186 关 ＋ 10 期中英双语音频 ＋ 全科 335 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
+      <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，一次买断用到中考），立即解锁《语英提分工坊》全 186 关 ＋ 10 期中英双语音频 ＋ 全科 510 条带口诀 A4 默写纸 ＋ 小四门《考点演播室》＋ 数理化 395 点与 59 大压轴模型。</p>
       <div class="yy-actions">
-        <a class="yy-btn primary" href="./?from=lab-yy-lock">去首页解锁完整版（3 人团低至 ¥59.9/人）→</a>
+        <a class="yy-btn primary" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-yy-lock')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=语英提分工坊">查看开通方案→</a>
         <button type="button" class="yy-btn" data-pick-lv="0">先重温免费关卡</button>
       </div>
     </div>`;
@@ -817,7 +827,7 @@
         ${locked ? `
           <div style="padding:12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13.5px">
             本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 先用 30 天，或永久完整版（单买 ¥99.9，3 人拼团 ¥59.9/人）解锁全 10 期中英音频＋小四门 6 期故事！
-            <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?from=lab-yy-audio">去首页解锁完整版 →</a></div>
+            <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-yy-audio')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=语英提分工坊">查看开通方案 →</a></div>
           </div>
         ` : `
           <audio id="yyAudioEl" controls controlsList="nodownload noplaybackrate" preload="metadata" src="${esc(resolveMediaUrl(cur.src))}"></audio>
@@ -901,13 +911,13 @@
       <div class="yy-pr-bar no-print">
         <b>${title}（共 ${picked.length} 项）</b>
         <div class="yy-actions">
-          ${!paidAccess && omitted > 0 ? `<a class="yy-btn gold sm" href="./?from=lab-yy-print">回首页解锁完整版（印全部 ${list.length} 项）</a>` : ''}
+          ${!paidAccess && omitted > 0 ? `<a class="yy-btn gold sm" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-yy-print')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=语英提分工坊">查看开通方案（印全部 ${list.length} 项）</a>` : ''}
           <button type="button" class="yy-btn green sm" id="yyPrGo">立即打印 / 存 PDF</button>
           <button type="button" class="yy-btn sm" id="yyPrClose">关闭</button>
         </div>
       </div>
       <div class="yy-pr-page">
-        ${!paidAccess && omitted > 0 ? `<div class="yy-pr-note">免费体验可打印前 ${freeLimit} 项，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 ${list.length} 项及全科 253 条默写纸。</div>` : ''}
+        ${!paidAccess && omitted > 0 ? `<div class="yy-pr-note">免费体验可打印前 ${freeLimit} 项，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 ${list.length} 项及全科 510 条默写纸。</div>` : ''}
         <header class="yy-pr-head">
           <h1>爱丽克丝中考题库 · ${title}</h1>
           <p>初一到初三通用 · 姓名：__________　日期：__________</p>
@@ -1145,5 +1155,9 @@
     state.audioFilter = initLang;
     if (initLang === 'en') state.audioId = 'yy-en-01';
   }
+  const entry = new URLSearchParams(location.search);
+  const level = Number(entry.get('level'));
+  if (Object.hasOwn(state.idx, state.tab) && Number.isInteger(level) && level >= 0 && level < (DATA[state.tab]?.length || 0)) state.idx[state.tab] = level;
+  if (DATA.audio.some(ep => ep.id === entry.get('episode'))) state.audioId = entry.get('episode');
   render();
 })();

@@ -19,7 +19,6 @@ const stages = {
 };
 const types = { core: '应知应会', trap: '易错辨析' };
 const data = window.XIAOSIMEN_KEY_POINTS || {};
-const totalPoints = Object.values(data).reduce((sum, bank) => sum + (bank.items?.length || 0), 0);
 const params = new URLSearchParams(location.search);
 let subject = Object.hasOwn(subjectInfo, params.get('subject')) ? params.get('subject') : 'yuwen';
 const tabList = document.getElementById('pointSubjects');
@@ -128,14 +127,21 @@ function pointHTML(item, sources) {
   </article>`;
 }
 
-function openPointsPrint(matches, blankMode) {
-  if (!matches.length) return;
+const pointSource = (params.get('from') || 'key-points').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'key-points';
+
+function trackPoints(event) {
+  try { if (localStorage.getItem('no-track') === '1') return; } catch {}
   void fetch('/api/track', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event: 'recite_print', source: 'key-points' }),
+    body: JSON.stringify({ event, source: pointSource }),
     keepalive: true,
   }).catch(() => {});
+}
+
+function openPointsPrint(matches, blankMode) {
+  if (!matches.length) return;
+  trackPoints('recite_print');
   const picked = paidAccess ? matches : matches.slice(0, 5);
   const omitted = matches.length - picked.length;
   const old = document.getElementById('ptPrintOverlay');
@@ -157,13 +163,13 @@ function openPointsPrint(matches, blankMode) {
     <div class="pt-pr-bar no-print">
       <div><b>${escapeHTML(subjectInfo[subject].name)} · ${modeLabel}（共 ${picked.length} 条）</b></div>
       <div class="pt-pr-btns">
-        ${!paidAccess && omitted > 0 ? `<a class="btn" href="./">回首页解锁完整版（印全部 ${matches.length} 条）</a>` : ''}
+        ${!paidAccess && omitted > 0 ? `<a class="btn" href="./?buy=plans&amp;from=${encodeURIComponent(pointSource)}&amp;back=${encodeURIComponent(location.pathname + location.search + location.hash)}&amp;preview=${encodeURIComponent((stages[stageFilter.value] || "") + subjectInfo[subject].name + (topicFilter?.value ? " · " + topicFilter.value : "") + modeLabel)}">开通完整版（打印全部 ${matches.length} 条）</a>` : ''}
         <button type="button" class="btn primary" id="ptPrGo">立即打印 / 存 PDF</button>
         <button type="button" class="btn" id="ptPrClose">关闭</button>
       </div>
     </div>
     <div class="pt-pr-page">
-      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">免费体验可打印每科前 5 条，完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人）一次买断可无水印打印全部 ${totalPoints} 条全科口诀速记与默写纸。</div>` : ''}
+      ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">本次筛选可免费预览并打印前 5 条。开通完整版后可打印本次全部 ${matches.length} 条及其他默写纸。</div>` : ''}
       <header class="pt-pr-head">
         <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${mustOnly ? '考前必背' : ''}${modeLabel}</h1>
         <p>人教版 · 姓名：__________　日期：__________　核对得分：______</p>
@@ -180,6 +186,7 @@ function openPointsPrint(matches, blankMode) {
 function updateURL() {
   if (!['http:', 'https:'].includes(location.protocol)) return;
   const query = new URLSearchParams();
+  if (params.has('from')) query.set('from', pointSource);
   if (subject !== 'yuwen') query.set('subject', subject);
   if (stageFilter.value) query.set('book', stageFilter.value);
   if (topicFilter?.value) query.set('topic', topicFilter.value);
@@ -334,6 +341,7 @@ keyword.addEventListener('compositionend', render);
 let currentMatches = [];
 function currentFilteredMatches() { return currentMatches; }
 
+trackPoints('visit');
 updateStages(params.get('book'));
 updateTopics(params.get('topic'));
 typeFilter.value = Object.hasOwn(types, params.get('type')) ? params.get('type') : '';

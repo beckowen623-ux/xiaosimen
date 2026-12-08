@@ -747,6 +747,41 @@ inviteInput.value = window.QuizReferrals?.incoming() || '';
 if (inviteInput.value) byId('inviteFold')?.setAttribute('open', '');
 const visitorSource = new URL(location.href).searchParams.get('from') || 'direct';
 
+function readPurchaseEntry(href) {
+  const current = new URL(href);
+  const action = current.searchParams.get('buy');
+  if (!['plans', 'claim', 'redeem'].includes(action)) return null;
+  let back = '';
+  const raw = current.searchParams.get('back') || '';
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) {
+    const target = new URL(raw, current.origin);
+    const allowed = /^\/(key-points|lab-yy|lab-x4m)(\.html)?$/.test(target.pathname);
+    if (target.origin === current.origin && allowed && !target.searchParams.has('buy')) {
+      back = target.pathname + target.search + target.hash;
+    }
+  }
+  return { action, back };
+}
+
+async function openPurchaseEntry() {
+  const entry = readPurchaseEntry(location.href);
+  if (!entry || readPendingPayOrder()) return;
+  const link = byId('purchaseBack');
+  if (entry.back && link) {
+    link.href = entry.back;
+    link.hidden = false;
+  }
+  if (entry.action === 'claim') {
+    openPayClaimModal();
+    return;
+  }
+  const context = new URL(location.href).searchParams.get('preview');
+  openUnlock(context ? '继续使用：' + context.slice(0, 100) + '。请选择开通方案。' : '');
+  if (entry.action === 'redeem') byId('redeemJump')?.click();
+}
+
+byId('headerBuy')?.addEventListener('click', () => openUnlock());
+
 function isTrialQuestion(q) {
   if (q.kpFree) return true; // 知识点补缺：每个知识点前 3 题和诊断题免费
   if (q.earlybird) return true; // 早鸟自测卷限时免费
@@ -1011,6 +1046,8 @@ function syncDirectPayButtons() {
   if (bundleBtn) bundleBtn.hidden = !show;
   const hint = byId('directPayHint');
   if (hint) hint.hidden = !show;
+  const claim = byId('payClaimOpen');
+  if (claim) claim.hidden = !show;
   if (shareBtn) shareBtn.hidden = !(show && shareCode);
   if (upgradeSec) upgradeSec.hidden = !canUpgrade;
   if (upgradeShareBtn) upgradeShareBtn.hidden = !(canUpgrade && shareCode);
@@ -1110,7 +1147,10 @@ function showPayPaid(st) {
   }
   const actions = byId('payConfirmActions');
   if (actions) {
-    actions.innerHTML = '<button class="btn primary" type="button" id="payConfirmDone">开始刷题</button>';
+    const back = readPurchaseEntry(location.href)?.back;
+    actions.innerHTML = back
+      ? `<a class="btn primary" href="${esc(back)}">继续刚才的内容</a><button class="btn" type="button" id="payConfirmDone">回题库首页</button>`
+      : '<button class="btn primary" type="button" id="payConfirmDone">开始刷题</button>';
     byId('payConfirmDone')?.addEventListener('click', closePayConfirmOverlay);
   }
   toast(st.upgraded ? '已升级为永久完整版！' : '付款成功，已自动解锁！');
@@ -1952,7 +1992,7 @@ function homeIntroHTML() {
       <h1 id="homeTitle" tabindex="-1">爱丽克丝中考题库</h1>
       <div class="hero-story-banner">
         <span class="hero-story-tag">👨‍👩‍👧 写给自家孩子用的中考提分题库</span>
-        <b>这次期中考，我家孩子用这套按点补缺＋错题闭环，从年级中上游冲进名列前茅</b>
+        <b>按孩子的年级找同步题，先做一题或打印一页试试。</b>
         <p>不买堆满桌的教辅、不搞焦虑题海：只做「3 分钟找漏洞 → 4 步微课学透 → 印 A4 补缺卷 → 错题 1/3/7 天清零」。自家孩子天天在用、拿成绩验证过，每天还在跟着学习进度持续打磨。</p>
       </div>
       <div class="hero-stage-row" aria-label="快捷切换年级学期">
@@ -1966,7 +2006,8 @@ function homeIntroHTML() {
       </div>
       ${contentStatsHTML()}
       <div class="editorial-hero-actions">
-        <button class="btn primary hero-national-btn" type="button" data-national-open="all" data-national-mode="paper">🖨️ 全国中考真题卷 · 免费 A4 打印</button>
+        <a class="btn primary" href="./key-points.html?book=${encodeURIComponent(state.stage)}${state.stage === "7-up" ? "&amp;subject=lishi&amp;must=1" : state.stage === "8-up" ? "&amp;must=1" : ""}&amp;from=home-trial">免费试一组考点</a>
+        <button class="btn hero-national-btn" type="button" data-national-open="all" data-national-mode="paper">🖨️ 全国中考真题卷 · 免费 A4 打印</button>
         <button class="btn demo-btn" type="button" data-demo-video>▶ 1 分钟看三大主线怎么用</button>
       </div>
     </div>
@@ -4989,6 +5030,7 @@ async function init() {
     });
   }
 }
+void openPurchaseEntry();
 init();
 
 // 音视频分流：x4m.cc.cd / eo.x4m.cc.cd 上所有音视频走 Cloudflare 子域名 v.x4m.cc.cd（不经过 EdgeOne）

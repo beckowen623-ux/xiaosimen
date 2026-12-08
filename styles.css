@@ -979,3 +979,15 @@ body { font-variant-numeric: tabular-nums; }
 .question-card.swipe-in-right { animation: x4mSwipeR .22s ease-out; }
 @keyframes x4mSwipeL { from { transform: translateX(28px); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes x4mSwipeR { from { transform: translateX(-28px); opacity: .4; } to { transform: none; opacity: 1; } }
+.purchase-help { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 0; }
+.purchase-help .text-button, .purchase-back { min-height: 40px; }
+.purchase-help [hidden], .purchase-back[hidden] { display: none; }
+#unlockDialog .access-offers { margin-top: 8px; }
+#unlockDialog .direct-pay-hint { font-size: 13px; padding: 6px 8px; }
+#unlockDialog .offer-note { margin: 3px 0; }
+@media (max-width: 640px) {
+  .hero-stage-row { align-items: flex-start; overflow: visible; }
+  .hero-stage-label { padding-top: 7px; }
+  .hero-stage-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; min-width: 0; }
+  .hero-stage-chips .drill-chip { min-height: 40px; min-width: 0; padding-inline: 1px; white-space: normal; }
+}
