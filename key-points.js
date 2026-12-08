@@ -139,13 +139,32 @@ function trackPoints(event) {
   }).catch(() => {});
 }
 
+function showPointsPrint(title, body, extraAction = "") {
+  document.getElementById('ptPrintOverlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'ptPrintOverlay';
+  overlay.className = 'pt-print-overlay';
+  overlay.innerHTML = `
+    <div class="pt-pr-bar no-print">
+      <div><b>${title}</b></div>
+      <div class="pt-pr-btns">
+        ${extraAction}
+        <button type="button" class="btn primary" id="ptPrGo">立即打印 / 存 PDF</button>
+        <button type="button" class="btn" id="ptPrClose">关闭</button>
+      </div>
+    </div>
+    <div class="pt-pr-page">${body}</div>`;
+  document.body.appendChild(overlay);
+  document.body.classList.add('pt-printing');
+  overlay.querySelector('#ptPrClose').addEventListener('click', () => { overlay.remove(); document.body.classList.remove('pt-printing'); });
+  overlay.querySelector('#ptPrGo').addEventListener('click', () => window.print());
+}
+
 function openPointsPrint(matches, blankMode) {
   if (!matches.length) return;
   trackPoints('recite_print');
   const picked = paidAccess ? matches : matches.slice(0, 5);
   const omitted = matches.length - picked.length;
-  const old = document.getElementById('ptPrintOverlay');
-  if (old) old.remove();
   const modeLabel = blankMode ? 'A4 挖空默写纸' : 'A4 考前速记单';
   const rowsHtml = picked.map((item, idx) => `
     <div class="pt-pr-item">
@@ -156,31 +175,38 @@ function openPointsPrint(matches, blankMode) {
       <p><b>自测：</b>${escapeHTML(item.question)} ${blankMode ? '______________________' : `（答：${escapeHTML(item.answer)}）`}</p>
     </div>`).join('');
   const ansHtml = blankMode ? `<div class="pt-pr-ans"><h2>家长核对参考答案</h2>${picked.map((item, idx) => `<p><b>${idx + 1}. ${escapeHTML(item.title)}：</b>${escapeHTML(item.rule)} ｜ 自测答：<b>${escapeHTML(item.answer)}</b></p>`).join('')}</div>` : '';
-  const overlay = document.createElement('div');
-  overlay.id = 'ptPrintOverlay';
-  overlay.className = 'pt-print-overlay';
-  overlay.innerHTML = `
-    <div class="pt-pr-bar no-print">
-      <div><b>${escapeHTML(subjectInfo[subject].name)} · ${modeLabel}（共 ${picked.length} 条）</b></div>
-      <div class="pt-pr-btns">
-        ${!paidAccess && omitted > 0 ? `<a class="btn" href="./?buy=plans&amp;from=${encodeURIComponent(pointSource)}&amp;back=${encodeURIComponent(location.pathname + location.search + location.hash)}&amp;preview=${encodeURIComponent((stages[stageFilter.value] || "") + subjectInfo[subject].name + (topicFilter?.value ? " · " + topicFilter.value : "") + modeLabel)}">开通完整版（打印全部 ${matches.length} 条）</a>` : ''}
-        <button type="button" class="btn primary" id="ptPrGo">立即打印 / 存 PDF</button>
-        <button type="button" class="btn" id="ptPrClose">关闭</button>
-      </div>
-    </div>
-    <div class="pt-pr-page">
+  const purchaseLink = !paidAccess && omitted > 0 ? `<a class="btn" href="./?buy=plans&amp;from=${encodeURIComponent(pointSource)}&amp;back=${encodeURIComponent(location.pathname + location.search + location.hash)}&amp;preview=${encodeURIComponent((stages[stageFilter.value] || "") + subjectInfo[subject].name + (topicFilter?.value ? " · " + topicFilter.value : "") + modeLabel)}">开通完整版（打印全部 ${matches.length} 条）</a>` : '';
+  showPointsPrint(`${escapeHTML(subjectInfo[subject].name)} · ${modeLabel}（共 ${picked.length} 条）`, `
       ${!paidAccess && omitted > 0 ? `<div class="pt-pr-note">本次筛选可免费预览并打印前 5 条。开通完整版后可打印本次全部 ${matches.length} 条及其他默写纸。</div>` : ''}
       <header class="pt-pr-head">
         <h1>爱丽克丝中考题库 · ${escapeHTML(subjectInfo[subject].name)}${mustOnly ? '考前必背' : ''}${modeLabel}</h1>
         <p>人教版 · 姓名：__________　日期：__________　核对得分：______</p>
       </header>
       ${rowsHtml}
-      ${ansHtml}
-    </div>`;
-  document.body.appendChild(overlay);
-  document.body.classList.add('pt-printing');
-  overlay.querySelector('#ptPrClose').addEventListener('click', () => { overlay.remove(); document.body.classList.remove('pt-printing'); });
-  overlay.querySelector('#ptPrGo').addEventListener('click', () => window.print());
+      ${ansHtml}`, purchaseLink);
+}
+
+function renderFinalReviewSheet() {
+  const sections = window.XIAOSIMEN_FINAL_REVIEW_SHEET || [];
+  if (!sections.length) return;
+  const sheet = document.getElementById('final-review-sheet');
+  const subjects = document.getElementById('finalReviewSubjects');
+  const itemList = section => `<ol>${section.items.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ol>`;
+  subjects.innerHTML = sections.map((section, index) => `
+    <details>
+      <summary>${escapeHTML(section.title)}</summary>
+      ${itemList(section)}
+      <button type="button" class="btn" data-final-print="${index}">打印 ${escapeHTML(section.subject)} A4 速记单</button>
+    </details>`).join('');
+  subjects.addEventListener('click', event => {
+    const button = event.target.closest('[data-final-print]');
+    if (!button) return;
+    const section = sections[Number(button.dataset.finalPrint)];
+    const title = escapeHTML(section.title);
+    showPointsPrint(title, `<header class="pt-pr-head"><h1>${title}</h1><p>姓名：__________　日期：__________</p></header>${itemList(section)}`);
+  });
+  sheet.hidden = false;
+  if (location.hash === '#final-review-sheet') sheet.scrollIntoView({ block: 'start' });
 }
 
 function updateURL() {
@@ -347,6 +373,7 @@ updateTopics(params.get('topic'));
 typeFilter.value = Object.hasOwn(types, params.get('type')) ? params.get('type') : '';
 updateSubjectButtons();
 filters.hidden = false;
+renderFinalReviewSheet();
 
 const reciteBtn = document.getElementById('pointReciteBtn');
 const revealAllBtn = document.getElementById('pointRevealAllBtn');

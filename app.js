@@ -357,11 +357,12 @@ function loadScript(src) {
   return loadedScripts.get(src);
 }
 async function ensureBanks(subjectKeys) {
-  await Promise.all(subjectKeys.map(key => loadScript(`./data/${key}.js?v=8`)));
+  const bankURL = key => `./data/${key}.js?v=${key === 'daode' ? 9 : 8}`;
+  await Promise.all(subjectKeys.map(key => loadScript(bankURL(key))));
   const banks = window.XIAOSIMEN_BANKS || {};
   const missing = subjectKeys.filter(key => !banks[key]?.questions?.length);
   if (missing.length) {
-    missing.forEach(key => loadedScripts.delete(`./data/${key}.js?v=8`));
+    missing.forEach(key => loadedScripts.delete(bankURL(key)));
     throw new Error('题库内容不完整');
   }
   return banks;
@@ -398,11 +399,13 @@ function expandSubjective(subject, list, chapters = []) {
     const reviewChapter = (subject === 'dili' || subject === 'shengwu') && entry.c >= 5;
     const stage = reviewChapter ? STAGE_MAP['8-down'] : (STAGES[entry.c - 1] || STAGES[0]);
     const base = {
-      id: `${subject}-${key}-${String(counters[key]).padStart(2, '0')}`,
+      id: entry.id || `${subject}-${key}-${String(counters[key]).padStart(2, '0')}`,
       subject, subjectLabel: SUBJECTS[subject].label,
       chapterId: entry.c, chapter: chapters.find(c => c.id === entry.c)?.title || '',
       number: counters[key], grade: stage.grade, stage: stage.stage,
       explanation: entry.exp || '', source: entry.src || '',
+      ...(entry.reviewTopic ? { reviewTopic: entry.reviewTopic } : {}),
+      ...(entry.url ? { sourceUrl: entry.url } : {}),
     };
     if (blank) {
       const blanks = entry.a.map(alts => alts.split('|'));
@@ -671,7 +674,8 @@ function restoreHomeScroll(y) {
 const MODE_LABEL = {
   all: '按学期练习', random: '随机练习', random20: '今日新题', unfinished: '只做未做题',
   wrong: '错题本', due: '到期复习', favorite: '收藏题', clearWrong: '错题订正',
-  sunday: '周日小测', daily: '每日一题', single: '单题练习',
+  sunday: '周日小测', daily: '每日一题', single: '单题练习', 'current-affairs': '2026 时政与历史专题',
+  'current-affairs-essay': '2026 道法与历史材料题',
   essay: '主观题提分', blank: '填空速记', retry: '本组错题重练', national: '全国真题练习',
   weekly: '本周一卷', paper: '精编模拟卷', everWrong: '曾错题', earlybird: '早鸟自测', chapter: '按章节练', sync: '同步章节卷', knowledge: '知识点补缺', variant: '防背答案变式验收',
 };
@@ -685,7 +689,7 @@ const STAGE_HINT = {
   '9-down': '道法、历史新课和初中三年总复习。',
 };
 const TYPE_LABEL = { single: '单选题', multiple: '多选题', judge: '判断题', blank: '填空题', essay: '主观题' };
-const SUBJECTIVE_VERSION = 1;
+const SUBJECTIVE_VERSION = 2;
 const ESSAY_PASS = 0.6; // 自评得分率 ≥60% 算过关，否则进错题本
 // 各类主观题的通用答题方法（题目没有专属提示时显示）
 const METHOD_TIPS = {
@@ -1667,7 +1671,7 @@ function subjectProgressHTML(progress) {
   if (!banks) {
     return `
     <section class="card subject-card" aria-labelledby="subjectTitle">
-      <div class="section-heading"><h2 id="subjectTitle">按科直接刷 · 进度</h2><span class="muted">道法 · 历史 · 地理 · 生物 2,453 道</span></div>
+      <div class="section-heading"><h2 id="subjectTitle">按科直接刷 · 进度</h2><span class="muted">道法 · 历史 · 地理 · 生物${bankQuestions.length ? ` ${fmt.format(bankQuestions.length)} 道客观题` : ''}</span></div>
       <p class="muted" style="padding:10px 0 4px">题库后台就绪中，点击上方任意按钮可直接开练…</p>
     </section>`;
   }
@@ -1702,6 +1706,11 @@ function dailyCardHTML(progress) {
         <button class="btn" id="dailyBtn">${hasAnswered(qProgress(progress, q.id)) ? '重做今日一题' : '做今日一题'} ${icon('arrow-right')}</button>
         <button class="btn text-button" id="dailyShare" type="button">${!hasFullAccess() && !shareTrial.days.includes(todayStr()) && shareTrial.ids.length < SHARE_CAP ? '分享领额外练习题' : '分享这道题'}</button>`
         : '<p class="muted">每日一题暂未加载。</p>'}
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-mode="current-affairs">2026 道法时政 · 12 题</button>
+        <button class="btn" type="button" data-mode="current-affairs-essay">道法与历史材料题 · 6 题</button>
+        <a class="btn text-button" href="./key-points.html#final-review-sheet">期末／中考防踩坑急救单</a>
+      </div>
     </section>`;
 }
 function reviewCardsHTML(progress) {
@@ -1720,6 +1729,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-08', '新增「2026 时政与历史专题」12 道道法单选、6 道道法和历史材料题。考点速记新增数学、物理、化学及道法四科急救单，共 36 条，支持分科 A4 打印。'],
   ['2026-12-07', '八上考前复习补充150张必背卡：语文80、历史35、生物16、地理9、物理7、英语3。新增内容均归入⭐考前必背，支持按学科、八上册次与专题筛选、自测、背诵遮罩和A4挖空默写。配套空白与答案合并、重复资料去重，并修正已核对的字词、诗句答案配对及历史时间表述；全科速记共510条，其中243条考前必背。'],
   ['2026-12-06', '第三、四批内容重磅上线：① 全国真题库再增 12 套高清可打印卷（补齐 2025 福建语文/数学/物理/化学/历史/道法，正式集齐「2025 福建全 9 科」组成福建近两年中考全科汇编；同步扩容 2025 上海/云南/河北/陕西地理与广东/云南生物，全库地理达 11 套、生物达 8 套），并为 2025 福建中考英语接入「🎧 本卷真题听力音频」（支持边听边做与倍速播放）；② 全科考点速记与 A4 默写纸扩容至 360 条（+25 条），新增七年级上册历史（全 20 课精编 10 条）、地理（第 1–3 章 7 条）、生物（第 1–2 单元 8 条）全套「⭐ 考前必背」带口诀考点卡，顶部直达条 1 秒直达。'],
   ['2026-12-06', '全国中考真题库重磅扩容 ＋ 全年级开放免费 A4 打印！一次性新增 28 套高清可打印真题卷（含独立参考答案）：补齐地理 6 套（2026 山西、2025 福建/湖南/江西/苏州/成都，全库达 7 套）与生物 6 套（2026 山西、2025 福建/湖南/江西/成都/重庆，实现生物破零）；同步新增 2026 天津全 7 科官方卷、2026 山西全 6 科补齐（山西 2026 全 9 科集齐）、2026 苏州英语（苏州 2026 全 7 科集齐）及 2026 云南物理/化学原卷。全国真题卷现已取消“仅初三可见”限制，首页首屏、同步真题页与小四门专区均支持全年级 1 秒直达免费看原卷与 A4 打印。'],
@@ -1998,14 +2008,14 @@ function contentStatsHTML() {
   const sync = c.filter(p => p.sync).length;
   const claude = c.filter(p => p.claude).length;
   const real = c.filter(p => !p.claude && !p.earlybird && !p.sync).length;
-  const x4mCount = bankQuestions ? (bankQuestions.length + (subjectiveQuestions ? subjectiveQuestions.length : 0)) : 2453;
+  const x4mCount = bankQuestions.length + subjectiveQuestions.length;
   const items = [
     eb && `早鸟卷 ${eb} 套（限免）`,
     xsc && `小升初 ${xsc} 套（限免）`,
     sync && `同步卷 ${sync} 套`,
     claude && `精编卷 ${claude} 套`,
     real && `真题 ${real} 套`,
-    `小四门 ${x4mCount} 题`,
+    x4mCount && `小四门 ${x4mCount} 题`,
     '语英/小四门 243 关工坊',
     '510 条口诀默写',
   ].filter(Boolean);
@@ -2610,7 +2620,7 @@ function x4mGroupHTML(queue, progress) {
   const x4mOriginals = (nationalCatalog || []).filter(p => SUBJECT_ORDER.includes(p.subject) || p.subject === 'daode' || p.subject === 'lishi');
   const open = state.x4mOpen ?? Object.keys(progress.banks || {}).some(id => !isNationalId(id));
   const curLabel = state.x4mSubject === 'all' ? '全部四科' : SUBJECTS[state.x4mSubject]?.short || '本学科';
-  const countText = banks ? `${fmt.format(queue.length)} 道` : '2,453 道';
+  const countText = banks ? `${fmt.format(queue.length)} 道` : '正在加载题库';
   const subjectChips = [
     `<button type="button" class="drill-chip ${state.x4mSubject === 'all' ? 'active' : ''}" data-x4m-subject="all" aria-pressed="${state.x4mSubject === 'all'}">全部${banks ? `（${fmt.format(allStageQueue.length)}）` : ''}</button>`,
     ...activeSubs.map(k => {
@@ -2887,7 +2897,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 510 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
-      ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷 2,453 道小四门真题 ›</button>' : ''}
+      ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
     </div>
   </section>`;
 }
@@ -3406,6 +3416,18 @@ async function startPractice(mode) {
     return;
   }
   let queue;
+  if (mode === 'current-affairs' || mode === 'current-affairs-essay') {
+    const type = mode === 'current-affairs' ? 'single' : 'essay';
+    const topic = library.filter(q => q.reviewTopic === '2026-current-affairs' && q.type === type);
+    if (!topic.length) { toast('专题暂未加载，请稍后重试。'); return; }
+    const available = fullAccess ? topic : topic.filter(isTrialQuestion);
+    if (!available.length) {
+      openUnlock('2026 时政与历史专题含 12 道单选和 6 道材料题，完整版 ¥99.9 一次买断。');
+      return;
+    }
+    beginPractice(available, mode);
+    return;
+  }
   if (mode === 'essay' || mode === 'blank') {
     queue = subjectiveQueue(mode, progress);
     if (!queue.length) { toast('当前学期还没有这类题，换个科目或年级学期试试。'); return; }
@@ -3798,7 +3820,8 @@ function wireShell(q) {
   };
 }
 function sourceHTML(q) {
-  return `${q.source ? `<details class="source-details"><summary>题目来源</summary><p>${esc(q.source)}</p></details>` : ''}
+  const reference = /^https:\/\//.test(q.sourceUrl || '') ? ` <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看资料原文</a>` : '';
+  return `${q.source ? `<details class="source-details"><summary>题目来源</summary><p>${esc(q.source)}${reference}</p></details>` : ''}
     ${q.verify === 'unverified-answer-page' ? '<p class="result-note">此题答案按教材核对，原卷答案页待核。</p>' : ''}`;
 }
 // 作答后的公共记账：积分提示、订正队列、本组小结。

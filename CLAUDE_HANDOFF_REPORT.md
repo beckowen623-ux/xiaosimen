@@ -1,5 +1,15 @@
 # 2025-2026 全国中考真题库与系统优化项目交接报告 (Claude Code / AI 交接专用)
 
+## 2026-12-08 · 2026 时政与历史补缺
+
+- `data/daode.js` 追加 12 道时政题并同步对应章节题数。道法与历史主观题文件追加 6 道材料题，继续使用原有采分点结构，新增记录保留补丁里的题目 ID。原有题目 ID 和每日一题轮换保持原样。
+- `app.js` 的每日一题区域分别直达时政单选与材料题。专题沿用现有体验与完整版过滤。首页 `UPDATE_LOG` 继续使用 `[date, text]`。
+- `data/final-review-sheet.js` 是四科急救单数据，通过 `key-points.html#final-review-sheet` 查看。分科打印和原考点默写纸共用 A4 预览组件。
+- 航展题按已展出的火箭模型表述，采样题按国家航天局公告，相关材料附原文入口。[中国航展报道](https://www.ncsti.gov.cn/kjdt/xwjj/202612/t20261208_268095.html) · [天问二号采样公告](https://www.cnsa.gov.cn/n6758823/n6758838/c10820602/content.html) · [十四届全国人大四次会议闭幕](https://www.mee.gov.cn/ywdt/szyw/202603/t20260312_1146449.shtml)
+- 验证入口为 `tests/validate.mjs`、`tests/smoke.mjs` 和购买、支付回归。Pages 打包自动更新 HTML 静态引用版本。
+
+---
+
 ## 2026-12-08 · 极简二选一收银台
 
 - `index.html#unlockDialog` 的两个常规方案分别用 `xiaosimen_full` 和 `xiaosimen_trial`，月卡用户顶部使用 `upgrade` 补 ¥80。闲鱼入口位于弹窗最后一栏，领码、输入兑换码和买前三问位于其上方。

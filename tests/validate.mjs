@@ -77,6 +77,17 @@ for (const s of subjects) {
   console.log(`${s}: ${bank.questions.length} 道 (single ${typeCount.single || 0} / multiple ${typeCount.multiple || 0} / judge ${typeCount.judge || 0})`);
 }
 
+const currentAffairsChoices = banks.daode.questions.filter(q => q.reviewTopic === '2026-current-affairs');
+if (currentAffairsChoices.length !== 12 || !currentAffairsChoices.every(q => q.type === 'single')) {
+  fail('时政专题须有 12 道独立单选题');
+}
+const reviewSheet = loadDataFile('data/final-review-sheet.js').XIAOSIMEN_FINAL_REVIEW_SHEET;
+const reviewSheetCounts = { 数学: 12, 物理: 10, 化学: 8, 道德与法治: 6 };
+if (reviewSheet?.length !== 4 || Object.entries(reviewSheetCounts).some(([subject, count]) => {
+  const section = reviewSheet.find(s => s.subject === subject);
+  return section?.items?.length !== count || section.items.some(item => typeof item !== 'string' || !item.trim());
+})) fail('期末急救单须含 12/10/8/6 条四科内容');
+
 // ---- 配图校验：有 image: true 的题必须在 data/figures/ 有同名 JPEG ----
 const figureDir = path.join(root, 'data/figures');
 const expectedFigures = new Set();
@@ -432,6 +443,7 @@ else {
   else {
     const subjIds = new Set();
     let essayN = 0, blankN = 0, realN = 0;
+    const currentAffairsEssays = {};
     for (const s of subjects) {
       const w = loadDataFile(`data/subjective-${s}.js`);
       const raw = w.XIAOSIMEN_SUBJECTIVE && w.XIAOSIMEN_SUBJECTIVE[s];
@@ -455,6 +467,7 @@ else {
           if (/_{5,}/.test(q.stem) || /_{1,3}(?!_)/.test(q.stem.replace(/____/g, ''))) fail(`${q.id}: 题干里有不是 4 个下划线的空`);
         } else if (q.type === 'essay') {
           essayN++;
+          if (q.reviewTopic === '2026-current-affairs') currentAffairsEssays[s] = (currentAffairsEssays[s] || 0) + 1;
           if (/中考/.test(q.source)) realN++;
           if (!q.source) fail(`${q.id}: 缺 src 出处`);
           if (!q.points.length) fail(`${q.id}: 没有得分点`);
@@ -468,6 +481,9 @@ else {
         } else fail(`${q.id}: 未知主观题类型 ${q.type}`);
       }
       console.log(`主观题 ${s}: 论述/材料 ${list.filter(q => q.type === 'essay').length} 道，填空 ${list.filter(q => q.type === 'blank').length} 道`);
+    }
+    if (currentAffairsEssays.daode !== 4 || currentAffairsEssays.lishi !== 2) {
+      fail('时政与历史材料题须含道法 4 道、历史 2 道');
     }
     console.log(`主观题合计: ${essayN} 道（其中福建中考真题小问 ${realN} 道）+ 填空 ${blankN} 道`);
   }
