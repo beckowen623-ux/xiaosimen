@@ -982,9 +982,37 @@ body { font-variant-numeric: tabular-nums; }
 .purchase-help { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 0; }
 .purchase-help .text-button, .purchase-back { min-height: 40px; }
 .purchase-help [hidden], .purchase-back[hidden] { display: none; }
-#unlockDialog .access-offers { margin-top: 8px; }
-#unlockDialog .direct-pay-hint { font-size: 13px; padding: 6px 8px; }
+#unlockDialog {
+  block-size: min(720px, calc(100dvh - 24px));
+  max-block-size: none;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+#unlockDialog .dialog-head form { flex: none; }
+#unlockDialog .access-offers { margin: 8px 0; }
+#unlockDialog .access-offers .offer-primary { border-color: var(--green); background: var(--green-soft); }
+#unlockDialog .offer-badge { background: var(--gold); color: var(--gold-ink); }
+#directPaySchool { width: 100%; min-height: 44px; }
+#unlockDialog .direct-pay-hint { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
 #unlockDialog .offer-note { margin: 3px 0; }
+#unlockDialog .unlock-rating-bar { margin: 0; padding: 8px 10px; background: var(--gold); border-color: var(--line); }
+#unlockDialog .unlock-rating-bar b,
+#unlockDialog .unlock-rating-bar a { color: var(--gold-ink); }
+#unlockDialog .unlock-rating-bar a { display: block; font-size: 12px; }
+#unlockDialog .rating-thumb-btn img { width: 88px; height: auto; }
+#unlockDialog .purchase-fold {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+#unlockDialog .purchase-fold > summary { padding: 3px 0; color: var(--green-dark); font-size: 13px; font-weight: 600; }
+#unlockDialog .offer-cta-row:not(:has(:not([hidden]))), #xianyuMessage:empty { display: none; }
+#unlockDialog .seller-fallback { margin-bottom: 0; }
+@media (max-width: 640px) {
+  #unlockDialog { padding: 14px; }
+}
 @media (max-width: 640px) {
   .hero-stage-row { align-items: flex-start; overflow: visible; }
   .hero-stage-label { padding-top: 7px; }

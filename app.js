@@ -775,8 +775,11 @@ async function openPurchaseEntry() {
     openPayClaimModal();
     return;
   }
-  const context = new URL(location.href).searchParams.get('preview');
-  openUnlock(context ? '继续使用：' + context.slice(0, 100) + '。请选择开通方案。' : '');
+  const params = new URL(location.href).searchParams;
+  const preview = (params.get('preview') || '').trim().slice(0, 100);
+  openUnlock(params.get('previewKind') === 'video'
+    ? { kind: 'video', title: preview }
+    : preview ? `开通后继续使用「${preview}」。` : '');
   if (entry.action === 'redeem') byId('redeemJump')?.click();
 }
 
@@ -878,10 +881,10 @@ async function loadPurchaseOptions() {
       for (const [key, value] of Object.entries(options.examMinutes)) if (key in X4M_MINUTES_DEFAULT && Number.isInteger(value) && value >= 10 && value <= 300) x4mMinutes[key] = value;
     }
     for (const [elementId, offer] of [['schoolOffer', options.xiaosimen], ['trialOffer', options.trial], ['bundleOffer', options.bundle]]) {
-      const offerElement = byId(elementId);
+      const offerElement = byId(elementId + 'Xianyu');
       if (!offerElement) continue;
       const link = offerElement.querySelector('a');
-      const copy = offerElement.querySelector('.offer-cta-row button:not([data-direct-pay])') || offerElement.querySelector('button:not([data-direct-pay])');
+      const copy = offerElement.querySelector('button');
       link.hidden = true;
       copy.hidden = true;
       if (/^https:\/\//i.test(offer?.link || '')) {
@@ -895,10 +898,9 @@ async function loadPurchaseOptions() {
           try {
             await navigator.clipboard.writeText(offer.text);
             trackVisit('copy_code');
-            redeemMessage.textContent = '✓ 口令已复制！请现在切换到「闲鱼 App」，会自动弹出商品页；下单拿到 10 位码回来填在下方即可秒解锁。';
-            toast('闲鱼口令已复制，去打开闲鱼 App 即可看到商品');
+            byId('xianyuMessage').textContent = '口令已复制。打开闲鱼 App 查看商品，收到 10 位兑换码后回本页开通。';
           } catch {
-            redeemMessage.textContent = '复制失败，请直接打开闲鱼搜索用户「王者荣耀速度飞车」。';
+            byId('xianyuMessage').textContent = '复制失败，请直接打开闲鱼搜索用户「王者荣耀速度飞车」。';
           }
         };
       }
@@ -916,8 +918,9 @@ byId('redeemJump')?.addEventListener('click', () => {
   input?.focus({ preventScroll: true });
 });
 byId('copySeller')?.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText('王者荣耀速度飞车'); trackVisit('copy_code'); redeemMessage.textContent = '已复制，打开闲鱼搜索框粘贴，切换到“用户”就能找到。'; }
-  catch { redeemMessage.textContent = '复制失败，请手动输入用户名搜索。'; }
+  const message = byId('xianyuMessage');
+  try { await navigator.clipboard.writeText('王者荣耀速度飞车'); trackVisit('copy_code'); message.textContent = '已复制，打开闲鱼搜索框粘贴，切换到「用户」即可找到。'; }
+  catch { message.textContent = '复制失败，请手动输入用户名搜索。'; }
 });
 byId('ratingProofBtn')?.addEventListener('click', () => {
   const fig = byId('figureDialog');
@@ -989,12 +992,47 @@ function wirePrintCard() {
   });
 }
 
-function openUnlock(message = '') {
-  byId('unlockReason').textContent = message || '先免费试：3 分钟快测与每点前 3 题免费、各地原卷免费看；每个家庭再送 1 次整卷打印 + 1 套手机整卷。觉得孩子用得上再买。';
+function purchaseCopy(context) {
+  if (context?.kind === 'video') {
+    return {
+      title: context.title ? `《${context.title}》试看结束` : '继续观看考点演播室',
+      reason: '开通后接着看本课完整版，并继续做配套闯关。',
+    };
+  }
+  if (context?.kind === 'selftest') {
+    return {
+      title: `${context.title || '早鸟自测卷'}${context.finished === false ? '作答回顾' : '已交卷'}`,
+      reason: context.count ? `本卷有 ${context.count} 道题需要回看。开通后按薄弱章节做整套同步卷。`
+        : '开通后可继续做整套同步章节卷，巩固这次自测涉及的考点。',
+    };
+  }
+  if (context?.kind === 'wrong' || context?.kind === 'cloud') {
+    const count = Object.values(loadProgress().banks || {}).filter(record => record?.wrong).length;
+    if (context.kind === 'cloud') return {
+      title: '把学习记录同步到其他设备',
+      reason: `${count ? `已记录 ${count} 道错题。` : ''}开通后可备份并恢复错题本与实验室进度。`,
+    };
+    return {
+      title: count ? `继续复习已记录的 ${count} 道错题` : '开启错题自动复习',
+      reason: '开通后可按 1、3、7、14 天复习错题，已有练习记录会保留。',
+    };
+  }
+  return {
+    title: '开通爱丽克丝中考题库',
+    reason: typeof context === 'string' && context ? context : '解锁全科精练、同步章节卷和错题复习。',
+  };
+}
+
+function openUnlock(context = '') {
+  const { title, reason } = purchaseCopy(context);
+  byId('unlockTitle').textContent = title;
+  byId('unlockReason').textContent = reason;
   redeemMessage.textContent = '';
-  if (inviteInput?.value) byId('shareSaveFold')?.setAttribute('open', '');
-  if (!unlockDialog.open) unlockDialog.showModal();
-  unlockDialog.scrollTop = 0;
+  byId('xianyuMessage').textContent = '';
+  if (!unlockDialog.open) {
+    unlockDialog.showModal();
+    unlockDialog.scrollTop = 0;
+  }
   void loadPurchaseOptions();
   void loadDirectPayConfig();
   trackVisit('purchase_view');
@@ -1051,9 +1089,6 @@ function syncDirectPayButtons() {
   if (shareBtn) shareBtn.hidden = !(show && shareCode);
   if (upgradeSec) upgradeSec.hidden = !canUpgrade;
   if (upgradeShareBtn) upgradeShareBtn.hidden = !(canUpgrade && shareCode);
-  if (show) {
-    byId('schoolOffer')?.querySelector('.offer-cta-row a')?.classList.remove('primary');
-  }
 }
 
 async function loadDirectPayConfig() {
@@ -3378,7 +3413,7 @@ async function startPractice(mode) {
   }
   const fullAccess = hasFullAccess();
   if (!fullAccess && FULL_ONLY_MODES.has(mode)) {
-    openUnlock('这项练习属于完整版。');
+    openUnlock(REMEDIATION_MODES.includes(mode) ? { kind: 'wrong' } : '这项练习属于完整版。');
     return;
   }
   const progress = loadProgress();
@@ -3846,7 +3881,7 @@ function renderSavedQuestion(q) {
   byId('savedHome').addEventListener('click', returnFromPractice);
   byId('savedNext')?.addEventListener('click', () => goToQuestion(state.idx + 1));
   byId('savedVariant')?.addEventListener('click', () => { void startVariantCheck(q); });
-  byId('savedAccess').addEventListener('click', () => openUnlock('自动复习与订正错题属于完整版。'));
+  byId('savedAccess').addEventListener('click', () => openUnlock({ kind: 'wrong' }));
   if (q.image) renderFigure(q);
   moveFocus(byId('questionTitle'), true);
   window.AnswerTools?.onQuestion(q);
@@ -3914,7 +3949,7 @@ function renderPractice() {
       (state.mode === 'wrong' || (FULL_ONLY_MODES.has(state.mode) && !retryAllowed) || !isTrialQuestion(q))) {
     if (hasQuestionHistory(loadProgress(), q)) return renderSavedQuestion(q);
     renderHome('homeTitle');
-    openUnlock('这项练习属于完整版。');
+    openUnlock(REMEDIATION_MODES.includes(state.mode) ? { kind: 'wrong' } : '这项练习属于完整版。');
     return;
   }
   if (q.type === 'essay') renderEssay(q);
@@ -4577,9 +4612,10 @@ function renderSummary() {
         ${rx.length ? `<div class="eb-rx"><p class="earlybird-next">下一步：错题集中在下面几章，先做这几章的<b>同步章节卷</b>，一章一章补，比整卷反复刷更快见效。</p>
           ${rx.map(x => `<div class="eb-rx-row"><span>${esc(x.unit.replace(/^[^·]+·/, ''))}<small>错 ${x.n} 题</small></span><div>${x.papers.map(p => `<button class="btn" type="button" data-rx-paper="${p.id}">做「${esc(p.label || p.title)}」→</button>`).join('')}</div></div>`).join('')}
           <button class="btn ghost" type="button" id="toSyncBtn">看全部同步章节卷</button>
-          ${!hasFullAccess() ? `<div class="eb-rx-upsell"><span class="muted">每章前 5 题可免费试做；完整版（单买 ¥99.9，3 人团低至 ¥59.9/人）解锁全套同步卷 + 自动错题复习（3 台设备共用）。</span><button class="btn primary" type="button" id="ebUpsellBtn">看看完整版</button></div>` : ''}</div>`
+          </div>`
         : paper && paper.stage !== 'xsc' && syncPapers(paper.stage).some(p => p.subject === paper.subject) ? `<p class="earlybird-next">下一步：看看错题集中在哪几章，用<b>同步章节卷</b>一章一章补，比整卷反复刷更快见效。</p>
         <button class="btn" type="button" id="toSyncBtn">去同步章节卷补弱项 →</button>` : ''}
+        ${(finished || rx.length) && !hasFullAccess() ? `<div class="eb-rx-upsell"><button class="btn" type="button" id="ebUpsellBtn">开通同步章节精练</button></div>` : ''}
       </section>
     </div>`;
     byId('retryBtn')?.addEventListener('click', () => beginPractice(wrongQs, 'retry'));
@@ -4592,7 +4628,7 @@ function renderSummary() {
       verdict: head,
       focusLine: rx.length ? `本次诊断薄弱章：${rx.map(x => x.unit.replace(/^[^·]+·/, '')).join('、')}` : '错题已自动进错题本，按 1/3/7/14 天提醒复习。',
     }));
-    byId('ebUpsellBtn')?.addEventListener('click', () => openUnlock('开通完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人），即可做完整套薄弱章节同步卷并开启 1/3/7/14 天错题自动复习。'));
+    byId('ebUpsellBtn')?.addEventListener('click', () => openUnlock({ kind: 'selftest', title: paper?.title, count: wrongQs.length, finished: Boolean(finished) }));
     byId('homeBtn').addEventListener('click', () => { const xsc = paper?.stage === 'xsc'; if (xsc) { state.xscOpen = true; state.xscSubject = paper.subject; } renderHome('homeTitle'); byId(xsc ? 'xsc' : 'earlybird')?.scrollIntoView(); });
     state.keys = null;
     moveFocus(byId('summaryTitle'), true);
@@ -4710,7 +4746,7 @@ async function refreshCloudSyncUI() {
 }
 byId('cloudUnlockBtn')?.addEventListener('click', () => {
   progressDialog.close();
-  openUnlock('云端错题本同步与 3 台设备跨端恢复属于完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人，换手机或清微信缓存也不丢错题与实验室进度）。');
+  openUnlock({ kind: 'cloud' });
 });
 byId('cloudSaveBtn')?.addEventListener('click', async () => {
   const btn = byId('cloudSaveBtn');

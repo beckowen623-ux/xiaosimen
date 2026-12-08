@@ -52,8 +52,8 @@ for (const rel of moduleJs) {
 // 2. 首页与核心转化弹窗 DOM 结构防回归
 const indexHtml = read('index.html');
 check(indexHtml.includes('id="unlockDialog"'), '购买弹窗 #unlockDialog 存在', 'index.html 缺少 #unlockDialog');
-check(indexHtml.includes('aria-label="关闭兑换窗口"'), '购买弹窗关闭按钮存在', 'index.html 购买弹窗缺少关闭按钮');
-check(indexHtml.includes('class="unlock-trust"'), '购买弹窗安心保障条存在', 'index.html 缺少 .unlock-trust 安心保障条');
+check(indexHtml.includes('aria-label="关闭购买窗口"'), '购买弹窗关闭按钮存在', 'index.html 购买弹窗缺少关闭按钮');
+check(indexHtml.includes('id="directPayHint"') && indexHtml.includes('爱发电官方收银台') && indexHtml.includes('id="ratingProofBtn"'), '购买弹窗含收银台说明及真实卖家评价', 'index.html 缺少收银台说明或真实卖家评价');
 check(indexHtml.includes('王者荣耀速度飞车'), '闲鱼保底用户名保留完整', 'index.html 丢失了闲鱼保底用户名');
 check(indexHtml.includes('id="cloudSyncBox"') && indexHtml.includes('id="cloudSaveBtn"') && indexHtml.includes('id="cloudLoadBtn"'),
   '进度管理云端同步模块完整', 'index.html 缺少云端同步模块元素');

@@ -1,5 +1,14 @@
 # 2025-2026 全国中考真题库与系统优化项目交接报告 (Claude Code / AI 交接专用)
 
+## 2026-12-08 · 购买弹窗 P0
+
+- `index.html#unlockDialog` 优先展示永久版与直付，收银台提示在按钮下方，后接闲鱼截图及考证官方成绩单链接。月卡居次，两种辅助入口分别集中在闲鱼和优惠折叠栏。
+- `app.js` 通过 `purchaseCopy` 生成购买标题与描述。视频从 `lab-x4m.js` 带入当前课名，自测从交卷结果带入卷名和需回看的题数，错题与云同步读取本机尚未订正的错题数。
+- 闲鱼入口沿用 `/api/config` 返回的商品链接和口令，直付沿用各按钮原有 SKU。兑换码、爱发电订单号找回、支付返回后回来源页，以及首页 `UPDATE_LOG` 的 `[date, text]` 结构均按现有流程工作。
+- 分支 `codex/p0-x4m`。使用 `tests/validate.mjs`、`tests/smoke.mjs`、`tests/purchase-entry.mjs`、`tests/pay.mjs` 和 Pages 打包验证。浏览器用模拟配置检查交互，支付创建与返站流程由支付测试覆盖。
+
+---
+
 > **当前工程状态**：`Ready for Production`  
 > **本地验证状态**：`PASS (tests/validate.mjs 100% 全部通过)`  
 > **双端完备真题套数**：`35 套` (高清原卷打印 + 官方标准答案 + 手机在线做题判分)  

@@ -473,9 +473,9 @@
            ${state.showLockedHit && !paidAccess && !cur.free ? `
              <div class="lx-video-lock-overlay">
                <h3>已免费试看前 ${previewMin} 分钟</h3>
-               <p>开通爱丽克丝中考题库完整版（单买 ¥99.9，3 人拼团低至 ¥59.9/人），畅看《考点演播室》全季男女双主持视频＋57 关趣味闯关＋395 个数理化知识点与 59 大压轴模型＋语英工坊 186 关。</p>
+               <p>开通后继续观看本课，解锁考点演播室全部课程和配套闯关。</p>
                <div class="lx-actions">
-                 <a class="lx-btn gold" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'studio-preview')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=小四门演播室与实验室">查看开通方案→</a>
+                 <a class="lx-btn gold" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'studio-preview')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;previewKind=video&amp;preview=${encodeURIComponent(cur.title)}">查看开通方案→</a>
                  <button type="button" class="lx-btn" id="lxStudioRewind">重温前 ${previewMin} 分钟</button>
                </div>
              </div>` : ''}
