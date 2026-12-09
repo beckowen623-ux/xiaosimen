@@ -139,18 +139,21 @@ for (const subject of originalPointSubjects) {
 const pointSandbox = { window: { XIAOSIMEN_KEY_POINTS: keyPointData } };
 vm.createContext(pointSandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'data/key-points-supplement-20261207.js'), 'utf8'), pointSandbox);
-const keyPointSubjects = [...originalPointSubjects, 'physics'];
+const grade7Points = 'data/key-points-grade7-main3-v2.js';
+for (let i = 0; i < 2; i++) vm.runInContext(fs.readFileSync(path.join(root, grade7Points), 'utf8'), pointSandbox);
+const keyPointSubjects = [...originalPointSubjects, 'physics', 'math'];
 for (const subject of keyPointSubjects) {
   const data = keyPointData[subject];
   if (!Array.isArray(data?.items) || !data.items.length || !data.sources) {
     fail(`${subject}: 考点或来源缺失`);
     continue;
   }
-  const stages = subject === 'physics' ? ['8-up'] : Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
+  const stages = subject === 'math' ? ['7-up'] : subject === 'physics' ? ['8-up'] : Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
   for (const stage of stages) {
     if (!data.items.some(item => item.stage === stage)) fail(`${subject}: ${STAGE_GRADE[stage]}缺考点`);
   }
   for (const type of ['core', 'trap']) {
+    if (subject === 'math' && type === 'trap') continue;
     if (!data.items.some(item => item.type === type)) fail(`${subject}: 缺少 ${type} 类型`);
   }
   for (const [ref, source] of Object.entries(data.sources)) {
@@ -175,6 +178,10 @@ for (const subject of keyPointSubjects) {
     }
   }
   console.log(`考点速记 ${subject}: ${data.items.length} 条`);
+}
+for (const subject of ['yuwen', 'yingyu', 'math']) {
+  const items = keyPointData[subject].items.filter(item => item.refs.includes('grade7-main3-v2'));
+  if (items.length !== 3 || items.some(item => item.stage !== '7-up' || item.must !== true)) fail(`${subject}: 应有 3 条七上期末必背卡`);
 }
 console.log(`考点速记合计: ${pointIds.size} 条`);
 
@@ -500,11 +507,10 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
 // 否则手机做题页 renderBlank 会因为缺答案而报错（2026-11-21 线上 382 道填空题曾因此打不开）。
 {
   const dir = path.join(root, 'data', 'national');
-  const nctx = { window: {} };
-  vm.createContext(nctx);
-  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), nctx);
+  const nationalPapers = Object.assign({}, ...fs.readdirSync(dir).filter(f => f.endsWith('.js'))
+    .map(file => loadDataFile(`data/national/${file}`).NATIONAL_PAPERS));
   let nBlank = 0;
-  for (const [pid, qs] of Object.entries(nctx.window.NATIONAL_PAPERS || {})) {
+  for (const [pid, qs] of Object.entries(nationalPapers)) {
     for (const q of qs) {
       if (q.type !== 'blank') continue;
       nBlank++;
@@ -513,6 +519,25 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     }
   }
   console.log(`试卷填空题: ${nBlank} 道，空格数与答案数一致`);
+  const { papers } = loadDataFile('data/national-catalog.js').NATIONAL_CATALOG;
+  for (const [subject, count, totalScore, materialCount] of [
+    ['math', 14, 100, 0], ['chinese', 10, 60, 3], ['english', 14, 80, 4],
+  ]) {
+    const id = `final-7up-${subject}-v2-2026`;
+    const matches = papers.filter(paper => paper.id === id);
+    const qs = nationalPapers[id] || [];
+    if (matches.length !== 1 || !matches[0].finalSprint || matches[0].stage !== '7-up' ||
+        matches[0].questionCount !== count || qs.length !== count ||
+        qs.reduce((sum, q) => sum + q.paperScore, 0) !== totalScore) fail(`${id}: 目录、题量或总分错误`);
+    const materials = qs.filter(q => q.material).map(q => q.material);
+    if (materials.length !== materialCount || new Set(materials).size !== Math.sign(materialCount)) fail(`${id}: 共享材料缺失或不一致`);
+    for (const [i, q] of qs.entries()) {
+      if (q.number !== i + 1 || q.paperId !== id || q.stage !== '7-up' || !q.finalSprint ||
+          q.id !== `national-${id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 七上卷题号、册次或分值错误`);
+      if (q.type === 'essay' && (!q.sample || q.points.reduce((sum, p) => sum + p.score, 0) !== q.paperScore)) fail(`${q.id}: 参考答案或采分点错误`);
+    }
+    console.log(`${id}: ${qs.length} 题，${totalScore} 分`);
+  }
 }
 
 if (errors.length) {

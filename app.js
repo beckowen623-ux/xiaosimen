@@ -1729,6 +1729,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '七上期末新增数语英 3 套 A4 冲刺卷，共 38 题。数学 30 分钟，语文和英语各 25 分钟，配独立答案与评分解析。全科默写纸同步新增数语英各 3 张七上考前必背卡。'],
   ['2026-12-08', '新增「2026 时政与历史专题」12 道道法单选、6 道道法和历史材料题。考点速记新增数学、物理、化学及道法四科急救单，共 36 条，支持分科 A4 打印。'],
   ['2026-12-07', '八上考前复习补充150张必背卡：语文80、历史35、生物16、地理9、物理7、英语3。新增内容均归入⭐考前必背，支持按学科、八上册次与专题筛选、自测、背诵遮罩和A4挖空默写。配套空白与答案合并、重复资料去重，并修正已核对的字词、诗句答案配对及历史时间表述；全科速记共510条，其中243条考前必背。'],
   ['2026-12-06', '第三、四批内容重磅上线：① 全国真题库再增 12 套高清可打印卷（补齐 2025 福建语文/数学/物理/化学/历史/道法，正式集齐「2025 福建全 9 科」组成福建近两年中考全科汇编；同步扩容 2025 上海/云南/河北/陕西地理与广东/云南生物，全库地理达 11 套、生物达 8 套），并为 2025 福建中考英语接入「🎧 本卷真题听力音频」（支持边听边做与倍速播放）；② 全科考点速记与 A4 默写纸扩容至 360 条（+25 条），新增七年级上册历史（全 20 课精编 10 条）、地理（第 1–3 章 7 条）、生物（第 1–2 单元 8 条）全套「⭐ 考前必背」带口诀考点卡，顶部直达条 1 秒直达。'],
@@ -1984,7 +1985,7 @@ async function buildWeekly(subject) {
     if (!banks) await startBanksBackgroundLoad();
     pool = buildQueue(state.stage, banks, loadProgress(), true).filter(q => (q.type === 'single' || q.type === 'multiple') && !q.image);
   } else {
-    const all = await window.NationalExams.loadSubject(subject);
+    const all = await window.NationalExams.loadSubject(subject, paper => !paper.finalSprint);
     pool = all.filter(q => (q.type === 'single' && !q.groupId) || (subject === 'chinese' && q.type === 'blank'));
   }
   const list = seededShuffle(pool, `${week}|${subject}|${state.stage}`).slice(0, WEEKLY_SIZE[subject]);
@@ -2007,7 +2008,7 @@ function contentStatsHTML() {
   const xsc = c.filter(p => p.earlybird && p.stage === 'xsc').length;
   const sync = c.filter(p => p.sync).length;
   const claude = c.filter(p => p.claude).length;
-  const real = c.filter(p => !p.claude && !p.earlybird && !p.sync).length;
+  const real = c.filter(p => !p.claude && !p.earlybird && !p.sync && !p.finalSprint).length;
   const x4mCount = bankQuestions.length + subjectiveQuestions.length;
   const items = [
     eb && `早鸟卷 ${eb} 套（限免）`,
@@ -2017,7 +2018,7 @@ function contentStatsHTML() {
     real && `真题 ${real} 套`,
     x4mCount && `小四门 ${x4mCount} 题`,
     '语英/小四门 243 关工坊',
-    '510 条口诀默写',
+    '519 条口诀默写',
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
@@ -2038,7 +2039,7 @@ function homeIntroHTML() {
           <span>高清 A4 原卷，参考答案可分开打印。符合条件的同步卷，每个家庭可免费试印 1 套整卷。</span>
         </button>
         <a class="home-print-card" href="./key-points.html">
-          <strong>全科 510 条 A4 默写纸</strong>
+          <strong>全科 519 条 A4 默写纸</strong>
           <span>含考前必背。挖空默写配独立答案页，期末每天练 10 分钟。</span>
         </a>
         <button type="button" class="home-print-card" data-home-tab="kp" data-home-target="knowledgeHome">
@@ -2084,6 +2085,11 @@ function paperFromQuestions(title, questions, note = '') {
       const head = (q.materialHtml.match(/<p class="reading-title">([\s\S]*?)<\/p>/)?.[1] || '').split(' · ').pop().trim().replace(/（[^（）]*）$/, '');
       if (printedBodies.has(body)) passage = `（阅读材料见前文${printedBodies.get(body) ? `《${printedBodies.get(body)}》` : ''}）`;
       else { passage = htmlToText(q.materialHtml); printedBodies.set(body, htmlToText(head)); }
+    } else if (q.finalSprint && q.material) {
+      if (!printedBodies.has(q.material)) {
+        passage = q.material;
+        printedBodies.set(q.material, '');
+      }
     } else if (q.material && q.type !== 'essay') passage = q.material;
     lastMaterial = q.materialHtml || lastMaterial;
     const tag = q.claude || q.sync ? '变式题' : (q.source || '').match(/20\d\d/) ? (q.source || '').slice(0, 24) : '';
@@ -2092,10 +2098,16 @@ function paperFromQuestions(title, questions, note = '') {
       item = { type: 'choice', multi: q.type === 'multiple', tag, stem: q.stem, options: q.options.map(o => ({ key: o.key, text: o.text })), answer: q.answer.join(''), explanation: q.explanation || '', source: q.source || '' };
     } else if (q.type === 'blank') {
       // 打印时题号由卷面自动编，去掉题干里重复的“第 n 题：”（“第 n 空”对应短文里的空号，保留）
-      item = { type: 'blank', stem: String(q.stem || '').replace(/^第 \d+ 题：/, ''), answer: q.answer, explanation: q.explanation || '' };
+      item = { type: 'blank', stem: String(q.stem || '').replace(/^第 \d+ 题：/, ''), answer: q.finalSprint ? q.blanks.map(alts => alts.join(' / ')) : q.answer, explanation: q.explanation || '' };
     } else {
       const kind = q.earlybird ? q.section : (q.meta || q.section);
       item = { type: 'essay', kind, tag, material: q.material || '', stem: q.stem || '', score: q.score ?? (q.paperScore ?? null), points: (q.points || []).map(p => ({ text: p?.text || '', score: p?.score ?? null })), sample: q.sample || '', explanation: q.explanation || '', source: q.source || '' };
+    }
+    if (q.finalSprint) {
+      if (item.type === 'essay') {
+        item.material = '';
+        item.printDetails = item.explanation;
+      } else item.score = q.paperScore;
     }
     if (passage) item.passage = passage;
     if (q.image) item.image = typeof q.image === 'string' ? q.image : `./data/figures/${encodeURIComponent(q.id)}.jpg`;
@@ -2111,12 +2123,12 @@ function paperFromQuestions(title, questions, note = '') {
     const each = objective.length === qs.length && new Set(objective.map(q => q.paperScore)).size === 1 ? objective[0].paperScore : 0;
     return each ? `每题 ${each} 分，共 ${total} 分` : `共 ${total} 分`;
   };
-  return { id: `print-${title}`, title, sections: sections.map((s, i) => ({ title: `${nums[i] || i + 1}、${s.name}`, note: scoreNote(s.qs), items: s.items })), count: questions.length };
+  return { id: `print-${title}`, title, sections: sections.map((s, i) => ({ title: s.qs[0]?.finalSprint ? s.name : `${nums[i] || i + 1}、${s.name}`, note: scoreNote(s.qs), items: s.items })), count: questions.length };
 }
 function printQuestions(title, questions, printLink = '') {
   if (!questions.length) { toast('暂时没有可打印的题。'); return; }
   if (!window.QuizReferrals?.showPapers) { toast('打印功能加载中，请稍后再试。'); return; }
-  window.QuizReferrals.showPapers([paperFromQuestions(title, questions)], { print: true, printLink });
+  window.QuizReferrals.showPapers([paperFromQuestions(title, questions)], { print: true, printLink, showAnswers: questions[0].finalSprint === true });
 }
 async function runWeekly(action) {
   const subject = weeklySubjectNow();
@@ -2558,8 +2570,20 @@ function earlybirdScore(results) {
   }, 0) * 10) / 10;
 }
 
+function grade7SprintCardHTML() {
+  return `<section class="card national-showcase" aria-labelledby="grade7SprintTitle">
+    <h2 id="grade7SprintTitle">🔥 七上期末数语英母题精练</h2>
+    <p class="muted">25–30 分钟反题海 A4 卷 · 配独立答案与评分解析</p>
+    <div class="national-subj-chips" role="group" aria-label="选择七上 A4 冲刺卷">
+      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-math-v2-2026"><b>打印数学</b><small>30 分钟 · 100 分</small></button>
+      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-chinese-v2-2026"><b>打印语文</b><small>25 分钟 · 60 分</small></button>
+      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-english-v2-2026"><b>打印英语</b><small>25 分钟 · 80 分</small></button>
+    </div>
+    <a class="btn text-button" href="./key-points.html?book=7-up&amp;must=1&amp;topic=${encodeURIComponent('七上期末必背')}">看七上考前 10 分钟必背卡 ›</a>
+  </section>`;
+}
 function nationalShowcaseCardHTML() {
-  const allReal = (nationalCatalog || []).filter(p => !p.claude && !p.earlybird && !p.sync);
+  const allReal = (nationalCatalog || []).filter(p => !p.claude && !p.earlybird && !p.sync && !p.finalSprint);
   if (!allReal.length) return `<section class="card national-showcase">
     <h2 id="nationalShowcaseTitle" tabindex="-1">全国真题免费 A4 打印</h2>
     <button type="button" class="btn primary" data-national-open="all" data-national-mode="paper">选择原卷打印</button>
@@ -2587,7 +2611,7 @@ function subjectSectionsHTML() {
     <div class="section-heading"><h2 id="subjectsTitle">全 9 科中考真题与精编模拟卷</h2><span class="muted">${subHint}</span></div>
     ${ALL_EXAM_SUBJECTS.map(({ key, label, icon: emoji }) => {
       const claude = claudePapers(key);
-      const real = nationalCatalog.filter(p => p.subject === key && !p.claude && !p.earlybird && !p.sync);
+      const real = nationalCatalog.filter(p => p.subject === key && !p.claude && !p.earlybird && !p.sync && !p.finalSprint);
       const practicable = real.filter(p => p.data);
       const count = practicable.reduce((s, p) => s + (p.questionCount || 0), 0);
       const meta = [real.length ? `真题 ${real.length} 套（可打印）` : '', claude.length ? `精编模拟卷 ${claude.length} 套` : '', count ? `${count} 道可在线刷` : ''].filter(Boolean).join(' · ');
@@ -2638,7 +2662,7 @@ function x4mGroupHTML(queue, progress) {
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
-        <a class="btn" href="./key-points.html">${icon('book-open')} 510 条口诀默写</a>
+        <a class="btn" href="./key-points.html">${icon('book-open')} 519 条口诀默写</a>
         ${x4mOriginals.length ? `<button class="btn" type="button" data-national-open="${x4mOriginals[0].subject}" data-national-mode="paper">中考原卷</button>` : ''}
       </div>
     </div>
@@ -2785,7 +2809,8 @@ function printCardHTML() {
 }
 async function claudePaperAction(id, action) {
   try {
-    const paper = (nationalCatalog || []).find(p => p.id === id);
+    const paper = (nationalCatalog || await window.NationalExams.catalog()).find(p => p.id === id);
+    if (!paper) { toast('这份试卷暂时无法加载。'); return; }
     const all = [...await window.NationalExams.loadPaper(id)].sort((a, b) => a.number - b.number);
     const claim = await claimFree(action === 'phone' ? 'phone' : 'print', id, paper.title);
     if (claim === 'cancel') return;
@@ -2892,7 +2917,7 @@ function x4mShowcaseCardHTML(compact = true) {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
-      <a class="btn" href="./key-points.html">📝 510 条带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html">📝 519 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
     </div>
@@ -3043,6 +3068,7 @@ function renderHome(focus = '') {
       </section>
     </div>
     <div class="home-tab-panel" data-tab-panel="papers" ${homeTab !== 'papers' ? 'hidden' : ''}>
+      ${grade7SprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${contentStatsHTML()}
@@ -3129,6 +3155,9 @@ function rerenderHomeInPlace(anchorId) {
 }
 // 首屏几张卡（学期、早鸟卷、小升初、同步卷）的事件：完整首页和轻首页共用
 function wireTopCards() {
+  view.querySelectorAll('[data-grade7-print]').forEach(btn => btn.addEventListener('click', () => {
+    void claudePaperAction(btn.dataset.grade7Print, 'print');
+  }));
   view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
     rememberHomePosition();
     void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
@@ -3239,6 +3268,7 @@ function renderLiteHome() {
   view.innerHTML = `
     ${homeIntroHTML()}
     <div class="home-tab-panel" data-tab-panel="papers" ${state.homeTab !== 'papers' ? 'hidden' : ''}>
+      ${grade7SprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${state.stage === '7-up' ? xscCardHTML() : ''}
@@ -3983,7 +4013,7 @@ function renderChoice(q) {
   let finished = false;
   view.innerHTML = practiceShellHTML(q, progress, {
     title: `<h1 id="questionTitle" tabindex="-1"${q.national ? ' class="national-stem"' : ''}>${q.national && q.originalHtml ? '原题练习 · 第 ' + q.number + ' 题' : esc(q.stem)}</h1>`,
-    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : ''}${q.originalHtml ? `<div class="national-source">${q.originalHtml}</div>` : ''}
+    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : q.finalSprint && q.material ? `<div class="national-reading">${materialHTML(q.material)}</div>` : ''}${q.originalHtml ? `<div class="national-source">${q.originalHtml}</div>` : ''}
       ${q.type === 'multiple' ? `<p class="muted selection-hint">请选择 ${required}–${maximum} 项后提交。</p>` : ''}
       <div class="options" role="group" aria-label="${type}选项">
         ${choices.map((o, i) => `<div class="opt-row"><button class="opt" type="button" data-choice="${i}" aria-pressed="false">
@@ -4159,7 +4189,7 @@ function renderEssay(q) {
   let finished = false;
   view.innerHTML = practiceShellHTML(q, progress, {
     title: `<h1 id="questionTitle" tabindex="-1"${q.national ? ' class="national-stem"' : ''}>${esc(q.stem)}</h1>`,
-    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : ''}<div class="essay-box">
+    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : q.finalSprint && q.material ? `<div class="national-reading">${materialHTML(q.material)}</div>` : ''}<div class="essay-box">
         <details class="method-tip"><summary>${icon('lightbulb')} 答题思路</summary><p>${esc(tip)}</p></details>
         <label class="essay-label" for="essayInput">${icon('pen-line')} 我的答案</label>
         <textarea id="essayInput" rows="7" placeholder="分点作答，例如：&#10;① ……&#10;② ……&#10;也可以先写在本子上，写完直接点「对照得分点」。">${esc(draft)}</textarea>

@@ -1,6 +1,66 @@
 window.NATIONAL_CATALOG = {
   "papers": [
     {
+      "id": "final-7up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "严守 2024 新人教版七上 6 章（零超纲），14 道期末高频母题涵盖符号坑、非负性、整体代入、与x无关、阶梯电价、双中点分类讨论与数轴动点，背面附三段式家长可讲解析",
+      "description": "14 道精挑母题（满分 100 分，限时 30 分钟，适合家长打印 A4 卷＋背面独立解析核对）",
+      "questionCount": 14,
+      "data": "./data/national/final-7up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（每题 4 分，共 24 分）": 6,
+        "二、秒杀母题填空（每题 4 分，共 12 分）": 3,
+        "三、期末压轴母题解答（共 64 分）": 5
+      }
+    },
+    {
+      "id": "final-7up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "严守 2024 新人教版七上 Units 1–7，覆盖高频语法单选 8 题＋语篇语法填空 10 空＋短篇阅读理解 4 题＋期末书面表达范文与家长评分表",
+      "description": "4 大期末真实拉分题型一卷练透（满分 80 分，限时 25 分钟，适合 A4 打印＋独立背面答案核对）",
+      "questionCount": 14,
+      "data": "./data/national/final-7up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法踩坑精练（每题 3 分，共 24 分）": 8,
+        "二、期末真题型·语篇语法填空（10 空，共 20 分）": 1,
+        "三、短篇阅读理解（每题 4 分，共 16 分）": 4,
+        "四、期末压轴书面表达（20 分）": 1
+      }
+    },
+    {
+      "id": "final-7up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "覆盖七上基础 4 题＋必背古诗文易错字默写＋《诫子书》《狼》完整对比精读＋《春》赏析炼字模板＋期末作文提纲特训",
+      "description": "10 大核心题块成套精练（满分 60 分，限时 25 分钟，带三段式家长可讲解析与默写雷区字标注）",
+      "questionCount": 10,
+      "data": "./data/national/final-7up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防丢分（每题 3 分，共 12 分）": 4,
+        "二、古诗文易错字默写（每空 1 分，共 8 分）": 1,
+        "三、完整课内文言文对比精读（共 16 分）": 3,
+        "四、现代文精读与满分模板（共 12 分）": 1,
+        "五、期末作文高分骨架（12 分）": 1
+      }
+    },
+    {
       "id": "earlybird-7down-english",
       "subject": "english",
       "subjectLabel": "英语",

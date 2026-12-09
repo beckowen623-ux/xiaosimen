@@ -8,7 +8,7 @@
 .tone-yuwen { --accent: #7a3e48; --wash: #f6eaec; }
 .tone-yingyu { --accent: #3d4f8a; --wash: #eaeef8; }
 .point-filters { margin-top: 16px; padding: 15px 18px; }
-.point-subjects { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.point-subjects { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
 .point-subject {
   display: inline-flex; justify-content: center; align-items: center; gap: 7px;
   min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 9px;

@@ -3,6 +3,7 @@
 const subjectInfo = {
   yuwen: { name: '语文', icon: 'book-open' },
   yingyu: { name: '英语', icon: 'notebook-pen' },
+  math: { name: '数学', icon: 'target' },
   daode: { name: '道法', icon: 'scale' },
   lishi: { name: '历史', icon: 'landmark' },
   dili: { name: '地理', icon: 'compass' },

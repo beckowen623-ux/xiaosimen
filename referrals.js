@@ -547,12 +547,13 @@
     const body = paper.sections.map(section => {
       const items = section.items.map(item => {
         n += 1;
+        const scoreLabel = item.score != null ? `（${item.score}分）` : '';
         const tag = item.tag ? `<span class="sprint-tag${/变式/.test(item.tag) ? " hot" : ""}">${esc(item.tag)}</span>` : "";
         const lead = (item.passage ? `<blockquote class="sprint-passage">${esc(item.passage).replace(/\n/g, "<br>")}</blockquote>` : "") +
           (item.image ? `<img class="sprint-fig" src="${esc(item.image)}" alt="题目配图">` : "");
         if (item.type === "choice") {
           answers.push(`<li><b>${n}. ${esc(item.answer)}</b> ${esc(item.explanation)}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</li>`);
-          return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)} ${item.multi ? '<span class="sprint-tag">多选</span>' : ""}${tag}</p><ol class="sprint-options">${item.options.map(o => `<li>${esc(o.key)}. ${esc(o.text)}</li>`).join("")}</ol></li>`;
+          return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)} ${item.multi ? '<span class="sprint-tag">多选</span>' : ""}${tag}${scoreLabel}</p><ol class="sprint-options">${item.options.map(o => `<li>${esc(o.key)}. ${esc(o.text)}</li>`).join("")}</ol></li>`;
         }
         if (item.type === "judge") {
           answers.push(`<li><b>${n}. ${esc(item.answer)}</b> ${esc(item.explanation)}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</li>`);
@@ -560,11 +561,10 @@
         }
         if (item.type === "blank") {
           answers.push(`<li><b>${n}. ${esc(item.answer.join("；"))}</b> ${esc(item.explanation)}</li>`);
-          return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)}</p></li>`;
+          return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)}${scoreLabel}</p></li>`;
         }
         const points = (item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；");
-        answers.push(`<li><b>${n}. 得分点：</b>${points}${item.sample ? `<br>参考答案：${esc(item.sample)}` : ""}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</li>`);
-        const scoreLabel = item.score != null ? `（${item.score}分）` : '';
+        answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</li>`);
         return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.kind || "主观题")}${scoreLabel}${tag}</p>${item.material ? `<blockquote>${esc(item.material)}</blockquote>` : ""}<p>${esc(item.stem)}</p><div class="sprint-lines"></div></li>`;
       }).join("");
       return `<section><h3>${esc(section.title)}</h3>${section.note ? `<p class="sprint-note">${esc(section.note)}</p>` : ""}<ol class="sprint-list">${items}</ol></section>`;
@@ -664,7 +664,7 @@
     const printHelp = node("div");
     printHelp.innerHTML = window.X4MPrintHelp?.html() || "";
     printHelp.hidden = practice;
-    let showAnswers = false;
+    let showAnswers = mode.showAnswers === true;
     const modeToggle = button("打印版", () => {
       practice = !practice;
       modeToggle.textContent = practice ? "打印版" : "在线做题";
@@ -673,7 +673,7 @@
       printHelp.hidden = practice;
       render();
     });
-    const answerToggle = button("显示答案", () => {
+    const answerToggle = button(showAnswers ? "隐藏答案" : "显示答案", () => {
       showAnswers = !showAnswers;
       answerToggle.textContent = showAnswers ? "隐藏答案" : "显示答案";
       render();

@@ -12,7 +12,7 @@
   const dataVersion = '__NATIONAL_VERSION__';
   let catalog;
   // “全国中考真题”页只放真题：早鸟卷、同步章节卷、精编模拟卷在首页有自己的入口（本周一卷等仍会用到它们的题）
-  const isExamPaper = paper => !paper.earlybird && !paper.sync && !paper.claude;
+  const isExamPaper = paper => !paper.earlybird && !paper.sync && !paper.claude && !paper.finalSprint;
   let app;
   let revision = 0;
   let opened = false;
@@ -57,7 +57,7 @@
       if (!Array.isArray(questions) || questions.length !== paper.questionCount) throw new Error('这份真题暂时无法加载。');
       // 免费试做：英语每种题型只开放目录中首套含该题型卷子的第一组；作文不开放。其他科第一组或前 5 题。
       const previewIds = new Set();
-      if (paper.claude || paper.sync) {
+      if (paper.claude || paper.sync || paper.finalSprint) {
         // 精编模拟卷：免费看前 5 题（手机做、打印体验卷都只含这 5 题）。
         [...questions].sort((a, b) => a.number - b.number).slice(0, 5).forEach(q => previewIds.add(q.id));
       } else if (paper.subject === 'english') {

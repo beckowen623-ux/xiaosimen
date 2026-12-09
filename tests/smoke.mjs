@@ -67,6 +67,9 @@ const kpHtml = read('key-points.html');
 check(!kpHtml.includes('小四门 + 英语'), '考点速记页副标题与实际 4 科一致', 'key-points.html 仍包含未上线的「小四门 + 英语」');
 check(kpHtml.includes('id="pointTopic"'), '考点速记页包含专题筛选下拉框 #pointTopic', 'key-points.html 缺少 #pointTopic');
 check(kpHtml.includes('id="pointMustBar"') && kpHtml.includes('id="pointMustBtn"'), '考点速记页包含考前必背直达条与筛选开关', 'key-points.html 缺少 #pointMustBar 或 #pointMustBtn');
+check(kpHtml.includes('./data/key-points-grade7-main3-v2.js') &&
+  ['math', 'chinese', 'english'].every(subject => read('app.js').includes(`data-grade7-print="final-7up-${subject}-v2-2026"`)),
+  '七上数语英冲刺卷与必背卡均有页面入口', '缺少七上冲刺卷按钮或必背卡数据脚本');
 {
   const scanFiles = ['index.html', 'app.js', 'key-points.html', 'key-points.js', 'lab-yy.html', 'lab-yy.js', 'data/key-points-yuwen.js', 'data/key-points-yingyu.js', 'data/key-points-lishi.js', 'data/key-points-dili.js', 'data/key-points-shengwu.js', 'data/key-points-supplement-20261207.js', 'data/yy-lab-data.js'];
   const badHits = [];
