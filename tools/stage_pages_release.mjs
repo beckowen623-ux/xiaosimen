@@ -78,7 +78,7 @@ const versionedCatalog = baseNationalCatalog.replace(/\.\/data\/national\/(final
   return `./data/national/${name}`;
 });
 writeFileSync(join(publicData, catalogName), versionedCatalog);
-const catalogReference = "national-catalog.js?v=__NATIONAL_VERSION__";
+const catalogReference = /national-catalog\.js(?=\?v=[\w-]+)/;
 const nationalSource = readFileSync(nationalScript, "utf8").replace(catalogReference, catalogName);
 const nationalScriptHash = createHash("sha256").update(nationalSource).digest("hex").slice(0, 10);
 const nationalScriptName = `national-exams-${nationalScriptHash}.js`;

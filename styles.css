@@ -825,6 +825,7 @@ body { font-variant-numeric: tabular-nums; }
 }
 .final-sprint-tiers [data-sprint-tier="L3"][aria-pressed="true"] .sprint-video-badge { background: #fffbf2; color: #923525; }
 .final-sprint-card .national-subj-chips { margin-top: 6px; }
+.final-sprint-card .national-subj-chip:has(.sprint-video-badge) { flex-wrap: wrap; }
 .final-sprint-footer { margin-top: 5px; font-size: 12px; }
 .final-sprint-links .btn { min-height: 32px; padding: 3px 0; font-size: 12px; }
 @media (max-width: 420px) {

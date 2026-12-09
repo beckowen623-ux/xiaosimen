@@ -9,9 +9,10 @@
   const state = { subject: 'all', region: '', year: '', mode: 'paper', paper: null, showAnswers: false };
   const pending = new Map();
   const papers = new Map();
-  const catalogUrl = './data/national-catalog.js?v=__NATIONAL_VERSION__';
-  const dataVersion = (catalogUrl.match(/national-catalog-([a-f0-9]+)\.js$/) || [null, 'dev'])[1];
+  const catalogUrl = './data/national-catalog.js?v=20261209b';
+  const dataVersion = (catalogUrl.match(/national-catalog-([a-f0-9]+)\.js(?:\?|$)/) || [null, '20261209b'])[1];
   let catalog;
+  let retiredPapers = [];
   // “全国中考真题”页只放真题：早鸟卷、同步章节卷、精编模拟卷在首页有自己的入口（本周一卷等仍会用到它们的题）
   const isExamPaper = paper => !paper.earlybird && !paper.sync && !paper.claude && !paper.finalSprint;
   let app;
@@ -47,6 +48,7 @@
       await loadScript(catalogUrl);
       if (!window.NATIONAL_CATALOG?.papers) throw new Error('真题目录暂时不可用。');
       catalog = window.NATIONAL_CATALOG.papers;
+      retiredPapers = window.NATIONAL_CATALOG.retiredPapers || [];
     }
     return catalog;
   }
@@ -478,9 +480,12 @@
     else if (opened) { opened = false; revision++; app?.home(); }
   });
   // ---- 给首页、打印、错题本、搜索用的接口 ----
-  async function loadPaper(id) {
+  async function findPaper(id) {
     const list = await getCatalog();
-    const paper = list.find(item => item.id === id || item.legacyPaperId === id);
+    return list.find(item => item.id === id || item.legacyPaperId === id) || retiredPapers.find(item => item.id === id);
+  }
+  async function loadPaper(id) {
+    const paper = await findPaper(id);
     if (!paper?.data) return [];
     return getQuestions(paper);
   }
@@ -492,7 +497,7 @@
     const wanted = [...new Set(ids)].filter(id => String(id).startsWith('national-'));
     if (!wanted.length) return [];
     const list = await getCatalog();
-    const needed = list.filter(paper => paper.data && wanted.some(id =>
+    const needed = [...list, ...retiredPapers].filter(paper => paper.data && wanted.some(id =>
       id.startsWith(`national-${paper.id}-q`) || (paper.legacyPaperId && id.startsWith(`national-${paper.legacyPaperId}-q`))));
     const loaded = (await Promise.all(needed.map(paper => getQuestions(paper).catch(() => [])))).flat();
     const set = new Set(wanted);
@@ -501,5 +506,5 @@
   function refresh() {
     if (opened && catalog && !state.paper) render();
   }
-  window.NationalExams = { attach: options => { app = options; }, open, leave, refresh, catalog: getCatalog, loadPaper, loadSubject, resolve, labels };
+  window.NationalExams = { attach: options => { app = options; }, open, leave, refresh, catalog: getCatalog, findPaper, loadPaper, loadSubject, resolve, labels };
 })();

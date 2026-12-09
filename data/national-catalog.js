@@ -1,6 +1,453 @@
 window.NATIONAL_CATALOG = {
   "papers": [
     {
+      "id": "final-7up-chinese-l1-2026",
+      "title": "七上语文 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-7up-chinese-v2-2026",
+      "source": "七上语文 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-chinese-l1-2026.js",
+      "sections": {
+        "一、基础防丢分": 4,
+        "二、古诗文易错字默写": 1,
+        "三、完整课内文言文对比精读": 3,
+        "四、现代文精读与满分模板": 1,
+        "五、期末作文高分骨架": 1,
+        "六、基础拓展": 6
+      }
+    },
+    {
+      "id": "final-7up-chinese-l2-2026",
+      "title": "七上语文 · L2 中上游提分压轴扩容卷（8题精读赏析与写作）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "七上语文 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-chinese-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-7up-chinese-l3-2026",
+      "title": "七上语文 · L3 学霸超难变式扩容卷（6题群文思辨与作文升格）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "七上语文 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-chinese-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
+      "id": "final-8up-chinese-l1-2026",
+      "title": "八上语文 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-8up-chinese-v2-2026",
+      "source": "八上语文 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-chinese-l1-2026.js",
+      "sections": {
+        "一、基础防坑选择": 4,
+        "二、必背古诗文易错字默写": 1,
+        "三、课内文言文对比精读": 3,
+        "四、说明文阅读模板实战": 1,
+        "五、期末作文高分骨架": 1,
+        "六、基础拓展": 6
+      }
+    },
+    {
+      "id": "final-8up-chinese-l2-2026",
+      "title": "八上语文 · L2 中上游提分压轴扩容卷（8题精读说明与文言）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "八上语文 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-chinese-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-8up-chinese-l3-2026",
+      "title": "八上语文 · L3 学霸超难变式扩容卷（6题群文思辨与立意升格）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "八上语文 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-chinese-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
+      "id": "final-9up-chinese-l1-2026",
+      "title": "九上语文 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-9up-chinese-v2-2026",
+      "source": "九上语文 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-chinese-l1-2026.js",
+      "sections": {
+        "一、基础防坑选择": 4,
+        "二、必背古诗文易错字默写": 1,
+        "三、课内文言文对比精读": 3,
+        "四、议论文阅读模板实战": 1,
+        "五、期末作文高分骨架": 1,
+        "六、基础拓展": 6
+      }
+    },
+    {
+      "id": "final-9up-chinese-l2-2026",
+      "title": "九上语文 · L2 中上游提分压轴扩容卷（8题议论小说与名篇）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "九上语文 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-chinese-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-9up-chinese-l3-2026",
+      "title": "九上语文 · L3 学霸超难变式扩容卷（6题群文纵深与思辨作文）",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "九上语文 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-chinese-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
+      "id": "final-7up-english-l1-2026",
+      "title": "七上英语 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-7up-english-v2-2026",
+      "source": "七上英语 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-english-l1-2026.js",
+      "sections": {
+        "一、高频语法踩坑精练": 8,
+        "二、期末真题型·语篇语法填空": 1,
+        "三、短篇阅读理解": 4,
+        "四、期末压轴书面表达": 1,
+        "五、基础拓展": 2
+      }
+    },
+    {
+      "id": "final-7up-english-l2-2026",
+      "title": "七上英语 · L2 中上游提分压轴扩容卷（8题语法语篇与写作）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "七上英语 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-english-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-7up-english-l3-2026",
+      "title": "七上英语 · L3 学霸超难变式扩容卷（6题高阶语法与语篇推断）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "七上",
+      "stage": "7-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "七上英语 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-7up-english-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
+      "id": "final-8up-english-l1-2026",
+      "title": "八上英语 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-8up-english-v2-2026",
+      "source": "八上英语 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-english-l1-2026.js",
+      "sections": {
+        "一、高频语法单项选择": 8,
+        "二、语篇语法填空": 1,
+        "三、阅读理解": 4,
+        "四、期末高频书面表达": 1,
+        "五、基础拓展": 2
+      }
+    },
+    {
+      "id": "final-8up-english-l2-2026",
+      "title": "八上英语 · L2 中上游提分压轴扩容卷（8题语法语篇与写作）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "八上英语 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-english-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-8up-english-l3-2026",
+      "title": "八上英语 · L3 学霸超难变式扩容卷（6题高阶语法与语篇推理）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "八上英语 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-english-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
+      "id": "final-9up-english-l1-2026",
+      "title": "九上英语 · L1 基础保分母题扩容卷（16题覆盖全册基础）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 16,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L1",
+      "tierLabel": "L1 · 基础保分母题",
+      "difficulty": "基础",
+      "badge": "★ 期末热点母题",
+      "hasVideo": false,
+      "replacesPaperId": "final-9up-english-v2-2026",
+      "source": "九上英语 · 2026 期末基础保分母题",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-english-l1-2026.js",
+      "sections": {
+        "一、高频语法单项选择": 8,
+        "二、语篇语法填空": 1,
+        "三、阅读理解": 4,
+        "四、期末高频书面表达": 1,
+        "五、基础拓展": 2
+      }
+    },
+    {
+      "id": "final-9up-english-l2-2026",
+      "title": "九上英语 · L2 中上游提分压轴扩容卷（8题核心语法与写作）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 8,
+      "totalScore": 80,
+      "finalSprint": true,
+      "sprintTier": "L2",
+      "tierLabel": "L2 · 中上游提分压轴",
+      "difficulty": "中难",
+      "badge": "★ L2 中上游提分压轴",
+      "hasVideo": false,
+      "source": "九上英语 · 2026 期末中上游提分压轴",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-english-l2-2026.js",
+      "sections": {
+        "一、中上游提分压轴": 8
+      }
+    },
+    {
+      "id": "final-9up-english-l3-2026",
+      "title": "九上英语 · L3 学霸超难变式扩容卷（6题中考级语法与语篇）",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 6,
+      "totalScore": 90,
+      "finalSprint": true,
+      "sprintTier": "L3",
+      "tierLabel": "L3 · 学霸超难变式",
+      "difficulty": "压轴",
+      "badge": "★ L3 学霸超难变式",
+      "hasVideo": false,
+      "source": "九上英语 · 2026 期末学霸超难变式",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-english-l3-2026.js",
+      "sections": {
+        "一、学霸超难变式": 6
+      }
+    },
+    {
       "id": "final-7up-math-l1-2026",
       "title": "七上数学 · L1 基础保分母题扩容卷（18题覆盖1-4章）",
       "subject": "math",
@@ -21,7 +468,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-7up-math-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-7up-math-v2-2026"
     },
     {
       "id": "final-8up-math-l1-2026",
@@ -44,7 +492,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-8up-math-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-8up-math-v2-2026"
     },
     {
       "id": "final-9up-math-l1-2026",
@@ -67,7 +516,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-9up-math-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-9up-math-v2-2026"
     },
     {
       "id": "final-8up-physics-l1-2026",
@@ -90,7 +540,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-8up-physics-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-8up-physics-v2-2026"
     },
     {
       "id": "final-9up-physics-l1-2026",
@@ -113,7 +564,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-9up-physics-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-9up-physics-v2-2026"
     },
     {
       "id": "final-9up-chemistry-l1-2026",
@@ -136,7 +588,8 @@ window.NATIONAL_CATALOG = {
       "data": "./data/national/final-9up-chemistry-l1-2026.js",
       "sections": {
         "一、L1 基础保分母题（共 18 题，90 分）": 18
-      }
+      },
+      "replacesPaperId": "final-9up-chemistry-v2-2026"
     },
     {
       "id": "final-7up-math-l2-2026",
@@ -515,28 +968,6 @@ window.NATIONAL_CATALOG = {
       }
     },
     {
-      "id": "final-8up-physics-v2-2026",
-      "title": "八上物理 · 25分钟热点母题卷（期末冲刺 V2）",
-      "subject": "physics",
-      "subjectLabel": "物理",
-      "grade": "八上",
-      "stage": "8-up",
-      "year": 2026,
-      "questionCount": 12,
-      "totalScore": 80,
-      "recommendedMinutes": 25,
-      "finalSprint": true,
-      "badge": "★ 期末热点母题",
-      "source": "八上物理期末母题精练 V2（统编/人教版）",
-      "region": "全国通用",
-      "data": "./data/national/final-8up-physics-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
-        "二、核心概念填空（共 3 题，每题 6 分，共 18 分）": 3,
-        "三、期末必考实验与计算压轴（共 3 题，共 38 分）": 3
-      }
-    },
-    {
       "id": "final-8up-daode-v2-2026",
       "title": "八上道德与法治 · 15分钟热点母题卷（期末冲刺 V2）",
       "subject": "daode",
@@ -625,50 +1056,6 @@ window.NATIONAL_CATALOG = {
       }
     },
     {
-      "id": "final-9up-physics-v2-2026",
-      "title": "九上物理 · 25分钟热点母题卷（期末冲刺 V2）",
-      "subject": "physics",
-      "subjectLabel": "物理",
-      "grade": "九上",
-      "stage": "9-up",
-      "year": 2026,
-      "questionCount": 12,
-      "totalScore": 80,
-      "recommendedMinutes": 25,
-      "finalSprint": true,
-      "badge": "★ 期末热点母题",
-      "source": "九上物理期末母题精练 V2（统编/人教版）",
-      "region": "全国通用",
-      "data": "./data/national/final-9up-physics-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
-        "二、核心规律填空（共 3 题，每题 6 分，共 18 分）": 3,
-        "三、实验探究与综合计算（共 3 题，共 38 分）": 3
-      }
-    },
-    {
-      "id": "final-9up-chemistry-v2-2026",
-      "title": "九上化学 · 20分钟热点母题卷（期末冲刺 V2）",
-      "subject": "chemistry",
-      "subjectLabel": "化学",
-      "grade": "九上",
-      "stage": "9-up",
-      "year": 2026,
-      "questionCount": 11,
-      "totalScore": 60,
-      "recommendedMinutes": 20,
-      "finalSprint": true,
-      "badge": "★ 期末热点母题",
-      "source": "九上化学期末母题精练 V2（统编/人教版）",
-      "region": "全国通用",
-      "data": "./data/national/final-9up-chemistry-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（共 6 题，每题 3 分，共 18 分）": 6,
-        "二、化学用语与方程式填空（共 2 题，每题 6 分，共 12 分）": 2,
-        "三、实验探究与规范计算（共 3 题，每题 10 分，共 30 分）": 3
-      }
-    },
-    {
       "id": "final-9up-daode-v2-2026",
       "title": "九上道德与法治 · 15分钟热点母题卷（期末冲刺 V2）",
       "subject": "daode",
@@ -710,186 +1097,6 @@ window.NATIONAL_CATALOG = {
         "一、高频避坑选择（共 6 题，每题 3 分，共 18 分）": 6,
         "二、核心观点填空（共 2 题，每题 4 分，共 8 分）": 2,
         "三、材料分析与综合探究（共 2 题，每题 12 分，共 24 分）": 2
-      }
-    },
-    {
-      "id": "final-8up-math-v2-2026",
-      "subject": "math",
-      "subjectLabel": "数学",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "8-up",
-      "title": "八上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
-      "source": "八上期末冲刺 V2 精品母题包",
-      "description": "不刷题海！30分钟吃透八上五大期末必考母题（等腰三边/全等/轴对称/因式分解/分式化简与方程应用），家长A4打印卷与3段式解析分离。",
-      "questionCount": 14,
-      "data": "./data/national/final-8up-math-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
-        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
-        "三、期末必考解答母题（共 5 题，共 64 分）": 5
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-8up-english-v2-2026",
-      "subject": "english",
-      "subjectLabel": "英语",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "8-up",
-      "title": "八上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
-      "source": "八上期末冲刺 V2 精品母题包",
-      "description": "紧扣人教版八上核心语法（不定代词/比较级最高级/There will be/if主将从现/感叹句）+语篇填空+共享材料阅读+满分范文与采分点。",
-      "questionCount": 14,
-      "data": "./data/national/final-8up-english-v2-2026.js",
-      "sections": {
-        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
-        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
-        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
-        "四、期末高频书面表达（共 1 题，共 20 分）": 1
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-8up-chinese-v2-2026",
-      "subject": "chinese",
-      "subjectLabel": "语文",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "8-up",
-      "title": "八上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
-      "source": "八上期末冲刺 V2 精品母题包",
-      "description": "紧扣统编版八上期末必考：字音字形成语+《昆虫记》+8空易错默写+《三峡》《记承天寺夜游》对比精读+《中国石拱桥》说明文模板+白描提纲。",
-      "questionCount": 10,
-      "data": "./data/national/final-8up-chinese-v2-2026.js",
-      "sections": {
-        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
-        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
-        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
-        "四、说明文阅读模板实战（共 1 题，共 12 分）": 1,
-        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-9up-math-v2-2026",
-      "subject": "math",
-      "subjectLabel": "数学",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "9-up",
-      "title": "九上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
-      "source": "九上期末冲刺 V2 精品母题包",
-      "description": "不刷题海！30分钟吃透九上五大期末必考母题（一元二次方程/概率列表/二次函数利润最值/圆切线证明/铅垂高最大面积压轴），A4打印与解析分离。",
-      "questionCount": 14,
-      "data": "./data/national/final-9up-math-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
-        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
-        "三、期末必考解答母题（共 5 题，共 64 分）": 5
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-9up-english-v2-2026",
-      "subject": "english",
-      "subjectLabel": "英语",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "9-up",
-      "title": "九上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
-      "source": "九上期末冲刺 V2 精品母题包",
-      "description": "紧扣人教版九上核心语法（by doing/宾语从句/used to/被动语态/推测/定语从句）+传统剪纸语篇填空+科技环保阅读+成长对比满分范文。",
-      "questionCount": 14,
-      "data": "./data/national/final-9up-english-v2-2026.js",
-      "sections": {
-        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
-        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
-        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
-        "四、期末高频书面表达（共 1 题，共 20 分）": 1
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-9up-chinese-v2-2026",
-      "subject": "chinese",
-      "subjectLabel": "语文",
-      "region": "全国通用（人教/统编版）",
-      "year": 2026,
-      "stage": "9-up",
-      "title": "九上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
-      "source": "九上期末冲刺 V2 精品母题包",
-      "description": "紧扣统编版九上期末必考：字音字形成语+《水浒传》+8空易错默写+《岳阳楼记》《醉翁亭记》忧乐对比+议论文四步模板+思辨升华骨架。",
-      "questionCount": 10,
-      "data": "./data/national/final-9up-chinese-v2-2026.js",
-      "sections": {
-        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
-        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
-        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
-        "四、议论文阅读模板实战（共 1 题，共 12 分）": 1,
-        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
-      },
-      "finalSprint": true
-    },
-    {
-      "id": "final-7up-math-v2-2026",
-      "subject": "math",
-      "subjectLabel": "数学",
-      "region": "期末冲刺",
-      "year": 2027,
-      "finalSprint": true,
-      "stage": "7-up",
-      "title": "七上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
-      "source": "严守 2024 新人教版七上 6 章（零超纲），14 道期末高频母题涵盖符号坑、非负性、整体代入、与x无关、阶梯电价、双中点分类讨论与数轴动点，背面附三段式家长可讲解析",
-      "description": "14 道精挑母题（满分 100 分，限时 30 分钟，适合家长打印 A4 卷＋背面独立解析核对）",
-      "questionCount": 14,
-      "data": "./data/national/final-7up-math-v2-2026.js",
-      "sections": {
-        "一、高频避坑选择（每题 4 分，共 24 分）": 6,
-        "二、秒杀母题填空（每题 4 分，共 12 分）": 3,
-        "三、期末压轴母题解答（共 64 分）": 5
-      }
-    },
-    {
-      "id": "final-7up-english-v2-2026",
-      "subject": "english",
-      "subjectLabel": "英语",
-      "region": "期末冲刺",
-      "year": 2027,
-      "finalSprint": true,
-      "stage": "7-up",
-      "title": "七上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
-      "source": "严守 2024 新人教版七上 Units 1–7，覆盖高频语法单选 8 题＋语篇语法填空 10 空＋短篇阅读理解 4 题＋期末书面表达范文与家长评分表",
-      "description": "4 大期末真实拉分题型一卷练透（满分 80 分，限时 25 分钟，适合 A4 打印＋独立背面答案核对）",
-      "questionCount": 14,
-      "data": "./data/national/final-7up-english-v2-2026.js",
-      "sections": {
-        "一、高频语法踩坑精练（每题 3 分，共 24 分）": 8,
-        "二、期末真题型·语篇语法填空（10 空，共 20 分）": 1,
-        "三、短篇阅读理解（每题 4 分，共 16 分）": 4,
-        "四、期末压轴书面表达（20 分）": 1
-      }
-    },
-    {
-      "id": "final-7up-chinese-v2-2026",
-      "subject": "chinese",
-      "subjectLabel": "语文",
-      "region": "期末冲刺",
-      "year": 2027,
-      "finalSprint": true,
-      "stage": "7-up",
-      "title": "七上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
-      "source": "覆盖七上基础 4 题＋必背古诗文易错字默写＋《诫子书》《狼》完整对比精读＋《春》赏析炼字模板＋期末作文提纲特训",
-      "description": "10 大核心题块成套精练（满分 60 分，限时 25 分钟，带三段式家长可讲解析与默写雷区字标注）",
-      "questionCount": 10,
-      "data": "./data/national/final-7up-chinese-v2-2026.js",
-      "sections": {
-        "一、基础防丢分（每题 3 分，共 12 分）": 4,
-        "二、古诗文易错字默写（每空 1 分，共 8 分）": 1,
-        "三、完整课内文言文对比精读（共 16 分）": 3,
-        "四、现代文精读与满分模板（共 12 分）": 1,
-        "五、期末作文高分骨架（12 分）": 1
       }
     },
     {
@@ -6486,6 +6693,254 @@ window.NATIONAL_CATALOG = {
       ],
       "source": "2025年云南省中考生物真题原卷完整清晰版.pdf",
       "description": "省级统考高清原卷（可打印）"
+    }
+  ],
+  "retiredPapers": [
+    {
+      "id": "final-8up-physics-v2-2026",
+      "title": "八上物理 · 25分钟热点母题卷（期末冲刺 V2）",
+      "subject": "physics",
+      "subjectLabel": "物理",
+      "grade": "八上",
+      "stage": "8-up",
+      "year": 2026,
+      "questionCount": 12,
+      "totalScore": 80,
+      "recommendedMinutes": 25,
+      "finalSprint": true,
+      "badge": "★ 期末热点母题",
+      "source": "八上物理期末母题精练 V2（统编/人教版）",
+      "region": "全国通用",
+      "data": "./data/national/final-8up-physics-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、核心概念填空（共 3 题，每题 6 分，共 18 分）": 3,
+        "三、期末必考实验与计算压轴（共 3 题，共 38 分）": 3
+      }
+    },
+    {
+      "id": "final-9up-physics-v2-2026",
+      "title": "九上物理 · 25分钟热点母题卷（期末冲刺 V2）",
+      "subject": "physics",
+      "subjectLabel": "物理",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 12,
+      "totalScore": 80,
+      "recommendedMinutes": 25,
+      "finalSprint": true,
+      "badge": "★ 期末热点母题",
+      "source": "九上物理期末母题精练 V2（统编/人教版）",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-physics-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、核心规律填空（共 3 题，每题 6 分，共 18 分）": 3,
+        "三、实验探究与综合计算（共 3 题，共 38 分）": 3
+      }
+    },
+    {
+      "id": "final-9up-chemistry-v2-2026",
+      "title": "九上化学 · 20分钟热点母题卷（期末冲刺 V2）",
+      "subject": "chemistry",
+      "subjectLabel": "化学",
+      "grade": "九上",
+      "stage": "9-up",
+      "year": 2026,
+      "questionCount": 11,
+      "totalScore": 60,
+      "recommendedMinutes": 20,
+      "finalSprint": true,
+      "badge": "★ 期末热点母题",
+      "source": "九上化学期末母题精练 V2（统编/人教版）",
+      "region": "全国通用",
+      "data": "./data/national/final-9up-chemistry-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 3 分，共 18 分）": 6,
+        "二、化学用语与方程式填空（共 2 题，每题 6 分，共 12 分）": 2,
+        "三、实验探究与规范计算（共 3 题，每题 10 分，共 30 分）": 3
+      }
+    },
+    {
+      "id": "final-8up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "不刷题海！30分钟吃透八上五大期末必考母题（等腰三边/全等/轴对称/因式分解/分式化简与方程应用），家长A4打印卷与3段式解析分离。",
+      "questionCount": 14,
+      "data": "./data/national/final-8up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
+        "三、期末必考解答母题（共 5 题，共 64 分）": 5
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-8up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "紧扣人教版八上核心语法（不定代词/比较级最高级/There will be/if主将从现/感叹句）+语篇填空+共享材料阅读+满分范文与采分点。",
+      "questionCount": 14,
+      "data": "./data/national/final-8up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
+        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
+        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
+        "四、期末高频书面表达（共 1 题，共 20 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-8up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "紧扣统编版八上期末必考：字音字形成语+《昆虫记》+8空易错默写+《三峡》《记承天寺夜游》对比精读+《中国石拱桥》说明文模板+白描提纲。",
+      "questionCount": 10,
+      "data": "./data/national/final-8up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
+        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
+        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
+        "四、说明文阅读模板实战（共 1 题，共 12 分）": 1,
+        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "不刷题海！30分钟吃透九上五大期末必考母题（一元二次方程/概率列表/二次函数利润最值/圆切线证明/铅垂高最大面积压轴），A4打印与解析分离。",
+      "questionCount": 14,
+      "data": "./data/national/final-9up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
+        "三、期末必考解答母题（共 5 题，共 64 分）": 5
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "紧扣人教版九上核心语法（by doing/宾语从句/used to/被动语态/推测/定语从句）+传统剪纸语篇填空+科技环保阅读+成长对比满分范文。",
+      "questionCount": 14,
+      "data": "./data/national/final-9up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
+        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
+        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
+        "四、期末高频书面表达（共 1 题，共 20 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "紧扣统编版九上期末必考：字音字形成语+《水浒传》+8空易错默写+《岳阳楼记》《醉翁亭记》忧乐对比+议论文四步模板+思辨升华骨架。",
+      "questionCount": 10,
+      "data": "./data/national/final-9up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
+        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
+        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
+        "四、议论文阅读模板实战（共 1 题，共 12 分）": 1,
+        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-7up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "严守 2024 新人教版七上 6 章（零超纲），14 道期末高频母题涵盖符号坑、非负性、整体代入、与x无关、阶梯电价、双中点分类讨论与数轴动点，背面附三段式家长可讲解析",
+      "description": "14 道精挑母题（满分 100 分，限时 30 分钟，适合家长打印 A4 卷＋背面独立解析核对）",
+      "questionCount": 14,
+      "data": "./data/national/final-7up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（每题 4 分，共 24 分）": 6,
+        "二、秒杀母题填空（每题 4 分，共 12 分）": 3,
+        "三、期末压轴母题解答（共 64 分）": 5
+      }
+    },
+    {
+      "id": "final-7up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "严守 2024 新人教版七上 Units 1–7，覆盖高频语法单选 8 题＋语篇语法填空 10 空＋短篇阅读理解 4 题＋期末书面表达范文与家长评分表",
+      "description": "4 大期末真实拉分题型一卷练透（满分 80 分，限时 25 分钟，适合 A4 打印＋独立背面答案核对）",
+      "questionCount": 14,
+      "data": "./data/national/final-7up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法踩坑精练（每题 3 分，共 24 分）": 8,
+        "二、期末真题型·语篇语法填空（10 空，共 20 分）": 1,
+        "三、短篇阅读理解（每题 4 分，共 16 分）": 4,
+        "四、期末压轴书面表达（20 分）": 1
+      }
+    },
+    {
+      "id": "final-7up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "期末冲刺",
+      "year": 2027,
+      "finalSprint": true,
+      "stage": "7-up",
+      "title": "七上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "覆盖七上基础 4 题＋必背古诗文易错字默写＋《诫子书》《狼》完整对比精读＋《春》赏析炼字模板＋期末作文提纲特训",
+      "description": "10 大核心题块成套精练（满分 60 分，限时 25 分钟，带三段式家长可讲解析与默写雷区字标注）",
+      "questionCount": 10,
+      "data": "./data/national/final-7up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防丢分（每题 3 分，共 12 分）": 4,
+        "二、古诗文易错字默写（每空 1 分，共 8 分）": 1,
+        "三、完整课内文言文对比精读（共 16 分）": 3,
+        "四、现代文精读与满分模板（共 12 分）": 1,
+        "五、期末作文高分骨架（12 分）": 1
+      }
     }
   ],
   "subjects": {

@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '七上、八上、九上新增语文和英语 L1／L2／L3 微卷，共 18 套、180 题，覆盖课内基础、阅读理解和写作。首页按年级与难度选卷，可 A4 打印，答案另页。'],
   ['2026-12-09', '期末冲刺扩充七上数学、八上数物、九上数物化的 L1／L2／L3 微卷，共 18 套、216 题。8 张题图随 A4 试卷打印，L3 的 54 道题均配站内视频与文字讲解。'],
   ['2026-12-09', '期末冲刺新增 L2 经典压轴和 L3 学霸变式微卷各 6 套，共 36 题。七上可练数学，八上可练数学与物理，九上可练数理化。L3 的 18 道题配站内视频讲解与可打印文字稿。'],
   ['2026-12-09', '中考题库新开通的 ¥19.9 体验卡为 7 天全科体验，支持 2 台设备。已经购买的体验卡继续按原有效期使用，仍可用原码补差价升级永久版。'],
@@ -2587,8 +2588,8 @@ function earlybirdScore(results) {
 const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
 const SPRINT_TIERS = {
   L1: ['基础保分', '按册次选全科练习卷'],
-  L2: ['经典压轴', '每科 9 道压轴题 · 可分次练'],
-  L3: ['超难变式', '每科 9 道变式题 · 配站内讲解视频'],
+  L2: ['经典压轴', '阅读写作与数理化经典题 · 可分次练'],
+  L3: ['超难变式', '综合难题 · 数理化配站内讲解视频'],
 };
 const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
 const SPRINT_SUBJECTS_BY_STAGE = {
@@ -2597,8 +2598,7 @@ const SPRINT_SUBJECTS_BY_STAGE = {
   '9-up': [...SPRINT_ALL_STAGES, 'physics', 'chemistry', 'daode', 'lishi'],
 };
 const SPRINT_SUBJECT_INFO = {
-  math: ['数学', 30, 100], chinese: ['语文', 25, 60], english: ['英语', 25, 80],
-  physics: ['物理', 25, 80], chemistry: ['化学', 20, 60],
+  math: ['数学'], chinese: ['语文'], english: ['英语'], physics: ['物理'], chemistry: ['化学'],
   daode: ['道德与法治', 15, 50], lishi: ['历史', 15, 50], dili: ['地理', 15, 50], shengwu: ['生物', 15, 50],
 };
 function sprintMustHref(stage) {
@@ -2608,13 +2608,16 @@ function sprintMustHref(stage) {
 function sprintPaperButtonsHTML(stage, tier = 'L1') {
   const advanced = tier !== 'L1';
   const subjects = SPRINT_SUBJECTS_BY_STAGE[stage];
-  const hasTieredPaper = subject => ['math', 'physics', 'chemistry'].includes(subject);
+  const hasTieredPaper = subject => ['math', 'chinese', 'english', 'physics', 'chemistry'].includes(subject);
+  const languageDetails = { L1: '16 题 · 80 分', L2: '8 题 · 80 分', L3: '6 题 · 90 分' };
   return (advanced ? subjects.filter(hasTieredPaper) : subjects).map(subject => {
     const [label, minutes, score] = SPRINT_SUBJECT_INFO[subject];
     const ending = hasTieredPaper(subject) ? `${tier.toLowerCase()}-2026` : 'v2-2026';
     const paperId = `final-${stage.replace('-', '')}-${subject}-${ending}`;
-    const details = advanced ? '9 题 · 135 分' : hasTieredPaper(subject) ? '18 题 · 90 分' : `${minutes} 分钟 · ${score} 分`;
-    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small></button>`;
+    const language = subject === 'chinese' || subject === 'english';
+    const hasVideo = tier === 'L3' && !language;
+    const details = language ? languageDetails[tier] : advanced ? '9 题 · 135 分' : hasTieredPaper(subject) ? '18 题 · 90 分' : `${minutes} 分钟 · ${score} 分`;
+    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}${hasVideo ? '（内含讲解视频）' : ''}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small>${hasVideo ? '<span class="sprint-video-badge">有讲解视频</span>' : ''}</button>`;
   }).join('');
 }
 function finalSprintCardHTML() {
@@ -2632,7 +2635,7 @@ function finalSprintCardHTML() {
     <div class="final-sprint-tiers" role="group" aria-label="选择冲刺难度">
       ${Object.entries(SPRINT_TIERS).map(([tier, [label]]) => `<button class="drill-chip" type="button" data-sprint-tier="${tier}" aria-pressed="${tier === state.sprintTier}">
         <span class="sprint-tier-label">${tier} ${label}</span>
-        ${tier === 'L3' ? '<span class="sprint-video-badge">内含讲解视频</span>' : ''}
+        ${tier === 'L3' ? '<span class="sprint-video-badge">数理化有视频</span>' : ''}
       </button>`).join('')}
     </div>
     <div class="national-subj-chips" data-sprint-papers role="group" aria-label="选择 A4 冲刺卷">
@@ -2870,10 +2873,12 @@ function printCardHTML() {
 }
 async function claudePaperAction(id, action) {
   try {
-    const paper = (nationalCatalog || await window.NationalExams.catalog()).find(p => p.id === id || p.legacyPaperId === id);
+    const paper = await window.NationalExams.findPaper(id);
     if (!paper) { toast('这份试卷暂时无法加载。'); return; }
     const all = [...await window.NationalExams.loadPaper(paper.id)].sort((a, b) => a.number - b.number);
-    const claim = await claimFree(action === 'phone' ? 'phone' : 'print', paper.legacyPaperId || paper.id, paper.title);
+    const kind = action === 'phone' ? 'phone' : 'print';
+    const previousClaim = paper.replacesPaperId && freeUses[kind]?.paperId === paper.replacesPaperId;
+    const claim = await claimFree(kind, previousClaim ? paper.replacesPaperId : paper.legacyPaperId || paper.id, paper.title);
     if (claim === 'cancel') return;
     const list = claim === 'full' ? all : all.filter(q => q.preview);
     if (action === 'phone') beginPractice(list, paper?.sync ? 'sync' : 'paper');
