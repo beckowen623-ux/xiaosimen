@@ -52,12 +52,27 @@
 .sprint-answers.hidden-answers { display: none; }
 .sprint-key li { margin: 6px 0; font-size: 15px; white-space: pre-line; }
 .sprint-key small { color: #6b7774; }
+.sprint-media { margin: 9px 0 5px; font-size: 14px; }
+.sprint-video-box {
+  padding: 7px 10px;
+  border: 1px solid #e2c792;
+  border-radius: 7px;
+  background: #fffbf2;
+  color: #923525;
+}
+.sprint-video-box summary, .sprint-video-script summary { cursor: pointer; font-weight: 700; }
+.sprint-video-box video { display: block; width: 100%; max-width: 680px; aspect-ratio: 16 / 9; margin: 7px 0; background: #1b2422; }
+.sprint-video-script { margin: 6px 0; }
+.sprint-video-script > div { margin-top: 5px; white-space: pre-line; }
+.sprint-video-transcript-print { display: none; }
 @media print {
   body.sprint-printing > :not(.sprint-overlay) { display: none !important; }
   body.sprint-printing .sprint-overlay { position: static; background: #fff; }
   .sprint-bar, .print-help { display: none !important; }
   .sprint-paper { overflow: visible; max-width: none; padding: 0; font-size: 13pt; }
   .sprint-answers { break-before: page; }
+  .sprint-media { display: none !important; }
+  .sprint-video-transcript-print { display: block; margin-top: 7px; white-space: pre-line; }
 }
 .sprint-story { margin: 6px 0; font-size: 14px; line-height: 1.7; color: #3d4a46; }
 .referral-sprint .sprint-story { flex-basis: 100%; }

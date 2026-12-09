@@ -541,6 +541,30 @@
   }
 
   let previewHint = "";
+  function sprintMediaHTML(item, printTranscript = false) {
+    const url = item.videoUrl || "";
+    if (!/^\/api\/media\/videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-3]\.mp4$/.test(url)) return "";
+    const transcript = item.videoScript ? esc(item.videoScript) : "";
+    return `<div class="sprint-media no-print">
+      <details class="sprint-video-box" data-sprint-video="${esc(url)}">
+        <summary>🎬 观看讲题视频</summary>
+        <video controls playsinline preload="metadata" aria-label="讲题视频"></video>
+        <p role="status" hidden>视频暂时无法播放，可以先看下方文字讲解。</p>
+      </details>
+      ${transcript ? `<details class="sprint-video-script"><summary>查看文字讲解</summary><div>${transcript}</div></details>` : ""}
+    </div>${printTranscript && transcript ? `<div class="sprint-video-transcript-print"><b>视频讲解文字稿</b><div>${transcript}</div></div>` : ""}`;
+  }
+
+  document.addEventListener("toggle", event => {
+    const details = event.target;
+    if (!details.matches?.("details[data-sprint-video]")) return;
+    const video = details.querySelector("video");
+    if (!details.open) { video.pause(); return; }
+    if (video.hasAttribute("src")) return;
+    video.addEventListener("error", () => { details.querySelector('[role="status"]').hidden = false; }, { once: true });
+    video.src = details.dataset.sprintVideo;
+  }, true);
+
   function paperHTML(paper, showAnswers) {
     let n = 0;
     const answers = [];
@@ -564,7 +588,7 @@
           return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)}${scoreLabel}</p></li>`;
         }
         const points = (item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；");
-        answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</li>`);
+        answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}${sprintMediaHTML(item, true)}</li>`);
         return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.kind || "主观题")}${scoreLabel}${tag}</p>${item.material ? `<blockquote>${esc(item.material)}</blockquote>` : ""}<p>${esc(item.stem)}</p><div class="sprint-lines"></div></li>`;
       }).join("");
       return `<section><h3>${esc(section.title)}</h3>${section.note ? `<p class="sprint-note">${esc(section.note)}</p>` : ""}<ol class="sprint-list">${items}</ol></section>`;
@@ -589,7 +613,7 @@
         const s = st[n] || {};
         const tag = item.tag ? `<span class="sprint-tag${/变式/.test(item.tag) ? " hot" : ""}">${esc(item.tag)}</span>` : "";
         const reveal = s.done ? `<div class="sp-explain">${item.type === "essay"
-          ? `<b>得分点：</b>${(item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；")}${item.sample ? `<br><b>参考答案：</b>${esc(item.sample)}` : ""}`
+          ? `<b>得分点：</b>${(item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；")}${item.sample ? `<br><b>参考答案：</b>${esc(item.sample)}` : ""}${sprintMediaHTML(item)}`
           : `<b>答案：${esc(Array.isArray(item.answer) ? item.answer.join("；") : item.answer)}</b> ${esc(item.explanation || "")}`}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</div>` : "";
         const mark = s.done && s.correct !== undefined ? `<span class="sp-mark ${s.correct ? "ok" : "bad"}">${s.correct ? "✓ 答对" : "✗ 答错"}</span>` : "";
         let control = "";
@@ -827,5 +851,5 @@
     panel.append(box);
   }
 
-  window.QuizReferrals = { incoming, load, mount, mountTeaser, showPapers: (papers, mode) => showSprint(papers, mode), print: safePrint };
+  window.QuizReferrals = { incoming, load, mount, mountTeaser, showPapers: (papers, mode) => showSprint(papers, mode), print: safePrint, sprintMediaHTML };
 })();

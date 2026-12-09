@@ -807,6 +807,10 @@ body { font-variant-numeric: tabular-nums; }
 .final-sprint-head h2 { margin: 0; color: var(--ink); }
 .final-sprint-stages { display: flex; gap: 4px; }
 .final-sprint-stages .drill-chip { min-height: 32px; padding: 4px 9px; white-space: nowrap; }
+.final-sprint-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+.final-sprint-tiers .drill-chip { min-height: 34px; padding: 3px; font-size: 12px; }
+.final-sprint-tiers [data-sprint-tier="L3"] { border-color: var(--sprint-cinnabar); }
+.final-sprint-tiers [data-sprint-tier="L3"][aria-pressed="true"] { background: var(--sprint-cinnabar); }
 .final-sprint-card .national-subj-chips { margin-top: 6px; }
 .final-sprint-footer { margin-top: 5px; font-size: 12px; }
 .final-sprint-links .btn { min-height: 32px; padding: 3px 0; font-size: 12px; }

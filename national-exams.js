@@ -162,15 +162,15 @@
     const grades = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
     const papers = catalog.filter(paper => paper.finalSprint &&
       (state.subject === 'all' || paper.subject === state.subject))
-      .sort((a, b) => a.stage.localeCompare(b.stage));
+      .sort((a, b) => a.stage.localeCompare(b.stage) || (a.sprintTier || 'L1').localeCompare(b.sprintTier || 'L1'));
     if (!papers.length) return '';
     return `<section class="national-sprint-section" aria-labelledby="nationalSprintTitle">
       <h2 id="nationalSprintTitle">期末冲刺卷</h2>
       <div class="national-sprint-grid" data-grade-short>
         ${papers.map(paper => `<button class="card national-sprint-paper" type="button" data-sprint-list-print="${escape(paper.id)}">
           <span class="sprint-feature-badge">★ 期末热点母题</span>
-          <b>${escape(grades[paper.stage] || paper.stage)} · ${escape(labels[paper.subject] || paper.subjectLabel)}</b>
-          <span class="national-sprint-action">A4 打印 ›</span>
+          <b>${escape(grades[paper.stage] || paper.stage)} · ${escape(labels[paper.subject] || paper.subjectLabel)}${paper.sprintTier && paper.sprintTier !== 'L1' ? ` · ${escape(paper.sprintTier)}` : ''}</b>
+          <span class="national-sprint-action">${paper.hasVideo ? '含视频解析 · ' : ''}A4 打印 ›</span>
         </button>`).join('')}
       </div>
     </section>`;

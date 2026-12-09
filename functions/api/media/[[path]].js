@@ -1,6 +1,6 @@
-// 公开只读流媒体代理：从 R2 桶 MEDIA (x4m-media) 读取 shows/* 视频与封面图，完整支持 HTTP 206 拖拽快进与边缘缓存。
-const ALLOWED_PREFIX = "shows/";
-const SAFE_KEY_RE = /^shows\/[a-z0-9][a-z0-9._/-]{0,120}\.(?:mp4|webm|jpg|jpeg|webp|png|mp3)$/i;
+// 公开只读 R2 代理，支持演播室素材与 L3 讲题视频的分段读取。
+const SHOW_KEY = /^shows\/[a-z0-9][a-z0-9._/-]{0,120}\.(?:mp4|webm|jpg|jpeg|webp|png|mp3)$/i;
+const L3_VIDEO_KEY = /^videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-3]\.mp4$/;
 
 export async function onRequestGet({ request, env, params }) {
   return serveMedia(request, env, params, false);
@@ -16,7 +16,7 @@ async function serveMedia(request, env, params, headOnly) {
   }
   const parts = Array.isArray(params?.path) ? params.path : [params?.path].filter(Boolean);
   const key = parts.join("/");
-  if (!key.startsWith(ALLOWED_PREFIX) || key.includes("..") || !SAFE_KEY_RE.test(key)) {
+  if (key.includes("..") || (!SHOW_KEY.test(key) && !L3_VIDEO_KEY.test(key))) {
     return new Response("Not found", { status: 404 });
   }
 

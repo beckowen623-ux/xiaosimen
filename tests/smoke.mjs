@@ -33,6 +33,7 @@ const moduleJs = [
   'functions/api/track.js',
   'functions/api/_stats.js',
   'functions/api/config.js',
+  'functions/api/media/[[path]].js',
   'functions/_pay.js',
 ];
 for (const rel of moduleJs) {
@@ -245,6 +246,32 @@ await middlewareOnRequest({ request: redeemBad, env: { DB: mockDb, EO_ORIGIN_SEC
 check(redeemFailures.map(r => r.ip).join(',') === '5.5.5.5,8.8.8.8',
   '兑换码限流在暗号正确/错误时分别记录 EO-Connecting-IP 与 CF-Connecting-IP',
   `redeem_failures 实际记录: ${redeemFailures.map(r => r.ip).join(',')}`);
+
+// 演播室路径与 L3 讲解均复用只读 R2 路由，视频分段请求不应下载整段。
+const { onRequestGet: mediaGet, onRequestHead: mediaHead } = await import(new URL('../functions/api/media/%5B%5Bpath%5D%5D.js', import.meta.url));
+const mediaCalls = [];
+const mediaObject = { size: 12, httpEtag: '"test-video"', writeHttpMetadata: h => h.set('Content-Type', 'video/mp4') };
+const mediaEnv = { MEDIA: {
+  head: async key => { mediaCalls.push([key]); return mediaObject; },
+  get: async (key, options) => {
+    mediaCalls.push([key, options?.range]);
+    return { ...mediaObject, body: new Uint8Array(options?.range?.length || mediaObject.size) };
+  },
+} };
+const mediaContext = (key, options) => ({
+  request: new Request('https://x4m.cc.cd/api/media/' + key, options),
+  env: mediaEnv, params: { path: key.split('/') },
+});
+const clipKey = 'videos/l3/final-7up-math-l3-2026-q01.mp4';
+const piece = await mediaGet(mediaContext(clipKey, { headers: { Range: 'bytes=2-5' } }));
+const clipHead = await mediaHead(mediaContext(clipKey, { method: 'HEAD' }));
+const showHead = await mediaHead(mediaContext('shows/show-01.mp4', { method: 'HEAD' }));
+const blockedMedia = await mediaGet(mediaContext('videos/l3/private.mp4'));
+check(piece.status === 206 && piece.headers.get('Content-Range') === 'bytes 2-5/12' &&
+  (await piece.arrayBuffer()).byteLength === 4 && mediaCalls[1]?.[1]?.offset === 2 &&
+  clipHead.headers.get('Content-Type') === 'video/mp4' && clipHead.status === 200 &&
+  showHead.status === 200 && blockedMedia.status === 404 && mediaCalls.length === 4,
+  'R2 讲解视频支持分段播放、兼容演播室并拒绝任意路径', 'L3 或演播室的 R2 媒体路由异常');
 
 console.log(`SMOKE CHECKS: ${ok.length} 通过，${errors.length} 失败`);
 if (errors.length) {

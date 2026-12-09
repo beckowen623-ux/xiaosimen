@@ -534,27 +534,38 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
   };
   const sprintSizes = { math: [14, 100, 30], chinese: [10, 60, 25], english: [14, 80, 25],
     physics: [12, 80, 25], chemistry: [11, 60, 20] };
-  const sprintPapers = sprintStages.flatMap(stage => sprintSubjects[stage].map(subject => ({stage, subject})));
-  if (papers.filter(paper => paper.finalSprint).length !== sprintPapers.length) fail('上学期期末冲刺卷应合计 22 套');
+  const advancedSubjects = {
+    '7-up': ['math'],
+    '8-up': ['math', 'physics'],
+    '9-up': ['math', 'physics', 'chemistry'],
+  };
+  const tiers = { L1: 'v2-2026', L2: 'l2-v2-2026', L3: 'l3-2026' };
+  const sprintPapers = sprintStages.flatMap(stage => Object.keys(tiers).flatMap(tier =>
+    (tier === 'L1' ? sprintSubjects : advancedSubjects)[stage].map(subject => ({stage, subject, tier}))));
+  if (papers.filter(paper => paper.finalSprint).length !== 34 || sprintPapers.length !== 34) fail('上学期期末冲刺卷应为 L1 22 套、L2 6 套、L3 6 套');
   const htmlStart = appSrc.indexOf('const SPRINT_STAGES =');
   const htmlEnd = appSrc.indexOf('function finalSprintCardHTML()', htmlStart);
   const renderSprintButtons = vm.runInNewContext(appSrc.slice(htmlStart, htmlEnd) + '\nsprintPaperButtonsHTML');
   for (const stage of sprintStages) {
-    const ids = [...renderSprintButtons(stage).matchAll(/data-sprint-print="([^"]+)"/g)].map(match => match[1]);
-    const wanted = sprintSubjects[stage].map(subject => `final-${stage.replace('-', '')}-${subject}-v2-2026`);
-    if (String(ids) !== String(wanted)) fail(`${stage}: 首页打印按钮的科目或册次不符`);
+    for (const [tier, suffix] of Object.entries(tiers)) {
+      const ids = [...renderSprintButtons(stage, tier).matchAll(/data-sprint-print="([^"]+)"/g)].map(match => match[1]);
+      const wanted = (tier === 'L1' ? sprintSubjects : advancedSubjects)[stage].map(subject => `final-${stage.replace('-', '')}-${subject}-${suffix}`);
+      if (String(ids) !== String(wanted)) fail(`${stage} ${tier}: 首页打印按钮的科目或册次不符`);
+    }
   }
-  for (const {stage, subject} of sprintPapers) {
-    const [count, totalScore, minutes] = sprintSizes[subject] || [10, 50, 15];
-    const materialGroups = subject === 'chinese' ? (stage === '7-up' ? [3] : [3, 1]) : subject === 'english' ? [4] : [];
-    const id = `final-${stage.replace('-', '')}-${subject}-v2-2026`;
+  const videoUrls = new Set();
+  for (const {stage, subject, tier} of sprintPapers) {
+    const [count, totalScore, minutes] = tier === 'L1' ? (sprintSizes[subject] || [10, 50, 15]) : [3, 45, 25];
+    const materialGroups = tier !== 'L1' ? [] : subject === 'chinese' ? (stage === '7-up' ? [3] : [3, 1]) : subject === 'english' ? [4] : [];
+    const id = `final-${stage.replace('-', '')}-${subject}-${tiers[tier]}`;
     const matches = papers.filter(paper => paper.id === id);
     const paper = matches[0];
     const qs = nationalPapers[id] || [];
     if (matches.length !== 1 || !paper.finalSprint || paper.stage !== stage || paper.subject !== subject ||
+        (paper.sprintTier || 'L1') !== tier || Boolean(paper.hasVideo) !== (tier === 'L3') ||
         paper.data !== `./data/national/${id}.js` || paper.questionCount !== count || qs.length !== count ||
         qs.reduce((sum, q) => sum + q.paperScore, 0) !== totalScore) fail(`${id}: 目录、题量或总分错误`);
-    if (!baseSprintSubjects.includes(subject) && (paper?.totalScore !== totalScore || paper?.recommendedMinutes !== minutes)) {
+    if ((tier !== 'L1' || !baseSprintSubjects.includes(subject)) && (paper?.totalScore !== totalScore || paper?.recommendedMinutes !== minutes)) {
       fail(`${id}: 新卷目录的总分或建议时长缺失`);
     }
     const sections = Object.entries(paper?.sections || {});
@@ -573,9 +584,16 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
       if (q.number !== i + 1 || q.paperId !== id || q.stage !== stage || q.subject !== subject || !q.finalSprint ||
           q.id !== `national-${id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 冲刺卷题号、册次或分值错误`);
       if (q.type === 'essay' && (!q.sample || q.points.reduce((sum, p) => sum + p.score, 0) !== q.paperScore)) fail(`${q.id}: 参考答案或采分点错误`);
+      if (tier !== 'L1' && (q.sprintTier !== tier || q.type !== 'essay' || q.paperScore !== 15)) fail(`${q.id}: 进阶等级或题型、分值有误`);
+      if (tier === 'L3') {
+        const expected = `/api/media/videos/l3/${id}-q${String(i + 1).padStart(2, '0')}.mp4`;
+        if (q.videoUrl !== expected || !q.videoScript?.trim() || videoUrls.has(q.videoUrl)) fail(`${q.id}: 缺少对应 R2 视频或讲解稿`);
+        videoUrls.add(q.videoUrl);
+      } else if (q.videoUrl) fail(`${q.id}: 只有 L3 有视频`);
     }
     console.log(`${id}: ${qs.length} 题，${totalScore} 分`);
   }
+  if (videoUrls.size !== 18) fail('L3 必须包含 18 条独立视频');
   const grade7Chinese = nationalPapers['final-7up-chinese-v2-2026'];
   const quotedIdioms = ['喜出望外', '咄咄逼人', '见异思迁', '杞人忧天'];
   if (!grade7Chinese?.[0]?.stem.includes('括号内注音') ||

@@ -643,7 +643,7 @@ const stagePref = progress => Object.hasOwn(STAGE_MAP, progress.stage) ? progres
 const state = {
   stage: stagePref(loadProgress()), mode: 'all', queue: [], idx: 0, streakCorrect: 0,
   keyword: '', searchSubject: '', clearPending: new Set(), clearTotal: 0, navOpen: false,
-  homeTab: 'papers', sprintStage: '7-up', x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
+  homeTab: 'papers', sprintStage: '7-up', sprintTier: 'L1', x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
 };
 const HOME_RETURN_KEY = 'x4m_home_return_v1';
 let savedHomeReturn = null;
@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '期末冲刺新增 L2 经典压轴和 L3 学霸变式微卷各 6 套，共 36 题。七上可练数学，八上可练数学与物理，九上可练数理化。L3 的 18 道题配站内视频讲解与可打印文字稿。'],
   ['2026-12-09', '中考题库新开通的 ¥19.9 体验卡为 7 天全科体验，支持 2 台设备。已经购买的体验卡继续按原有效期使用，仍可用原码补差价升级永久版。'],
   ['2026-12-09', '上线七上、八上、九上 13 套期末热点母题卷，共 135 题，涵盖各册道法、历史、地理、生物、物理和化学。上学期 V2 冲刺卷现有 22 套，可在首页按册次和科目直接打开 A4 试卷，答案与讲题步骤另页。'],
   ['2026-12-09', '八上、九上新增数语英 6 套 V2 期末 A4 精练卷，共 76 题，配独立答案与三段式评分解析。新增 18 张考前必背卡，支持按册次和科目筛选打印。七上语文题干和英语范文词数同步校正。'],
@@ -2113,6 +2114,10 @@ function paperFromQuestions(title, questions, note = '') {
       if (item.type === 'essay') {
         item.material = '';
         item.printDetails = item.explanation;
+        if (q.videoUrl) {
+          item.videoUrl = q.videoUrl;
+          item.videoScript = q.videoScript;
+        }
       } else item.score = q.paperScore;
     }
     if (passage) item.passage = passage;
@@ -2577,6 +2582,11 @@ function earlybirdScore(results) {
 }
 
 const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
+const SPRINT_TIERS = {
+  L1: ['基础保分', '按册次选全科练习卷'],
+  L2: ['经典压轴', '每卷 3 道压轴题 · 25 分钟'],
+  L3: ['超难变式', '每卷 3 道变式题 · 含视频解析'],
+};
 const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
 const SPRINT_SUBJECTS_BY_STAGE = {
   '7-up': [...SPRINT_ALL_STAGES, 'daode', 'lishi', 'dili', 'shengwu'],
@@ -2592,11 +2602,15 @@ function sprintMustHref(stage) {
   const topic = SPRINT_STAGES[stage] + (stage === '7-up' ? '期末必背' : '语文期末必背');
   return './key-points.html?' + new URLSearchParams({book: stage, must: '1', topic});
 }
-function sprintPaperButtonsHTML(stage) {
-  return SPRINT_SUBJECTS_BY_STAGE[stage].map(subject => {
+function sprintPaperButtonsHTML(stage, tier = 'L1') {
+  const advanced = tier !== 'L1';
+  const subjects = SPRINT_SUBJECTS_BY_STAGE[stage];
+  return (advanced ? subjects.filter(subject => ['math', 'physics', 'chemistry'].includes(subject)) : subjects).map(subject => {
     const [label, minutes, score] = SPRINT_SUBJECT_INFO[subject];
-    const paperId = `final-${stage.replace('-', '')}-${subject}-v2-2026`;
-    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${minutes} 分钟 · ${score} 分</small></button>`;
+    const ending = tier === 'L3' ? 'l3-2026' : tier === 'L2' ? 'l2-v2-2026' : 'v2-2026';
+    const paperId = `final-${stage.replace('-', '')}-${subject}-${ending}`;
+    const details = advanced ? '25 分钟 · 45 分' : `${minutes} 分钟 · ${score} 分`;
+    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small></button>`;
   }).join('');
 }
 function finalSprintCardHTML() {
@@ -2611,11 +2625,14 @@ function finalSprintCardHTML() {
         <a class="btn text-button" data-sprint-must href="${esc(sprintMustHref(state.sprintStage))}">考前必背卡 ›</a>
       </div>
     </div>
+    <div class="final-sprint-tiers" role="group" aria-label="选择冲刺难度">
+      ${Object.entries(SPRINT_TIERS).map(([tier, [label]]) => `<button class="drill-chip" type="button" data-sprint-tier="${tier}" aria-pressed="${tier === state.sprintTier}">${tier} ${label}</button>`).join('')}
+    </div>
     <div class="national-subj-chips" data-sprint-papers role="group" aria-label="选择 A4 冲刺卷">
-      ${sprintPaperButtonsHTML(state.sprintStage)}
+      ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier)}
     </div>
     <div class="final-sprint-footer">
-      <span class="muted">不刷题海 · 15–30 分钟做完 · 答案与讲题步骤另页</span>
+      <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 答案与讲题步骤另页</span>
     </div>
   </section>`;
 }
@@ -2853,7 +2870,7 @@ async function claudePaperAction(id, action) {
     if (claim === 'cancel') return;
     const list = claim === 'full' ? all : all.filter(q => q.preview);
     if (action === 'phone') beginPractice(list, paper?.sync ? 'sync' : 'paper');
-    else printQuestions(`${paper.title}${claim === 'full' ? '' : ' · 体验版前 5 题'}`, list);
+    else printQuestions(`${paper.title}${list.length === all.length ? '' : ' · 体验版前 5 题'}`, list);
   } catch (error) { toast(error.message || '加载失败，请重试。'); }
 }
 async function printSelected() {
@@ -3200,8 +3217,17 @@ function wireTopCards() {
     sprintCard.querySelectorAll('[data-sprint-stage]').forEach(option => {
       option.setAttribute('aria-pressed', String(option === btn));
     });
-    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage);
+    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, state.sprintTier);
     sprintCard.querySelector('[data-sprint-must]').href = sprintMustHref(state.sprintStage);
+  }));
+  const sprintTierButtons = sprintCard?.querySelectorAll('[data-sprint-tier]');
+  sprintTierButtons?.forEach(btn => btn.addEventListener('click', () => {
+    const tier = btn.dataset.sprintTier;
+    if (state.sprintTier === tier) return;
+    state.sprintTier = tier;
+    sprintTierButtons.forEach(option => option.setAttribute('aria-pressed', String(option === btn)));
+    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, tier);
+    sprintCard.querySelector('[data-sprint-tier-note]').textContent = SPRINT_TIERS[tier][1] + ' · 答案与讲题步骤另页';
   }));
   sprintPapers?.addEventListener('click', event => {
     const button = event.target.closest('[data-sprint-print]');
@@ -4266,6 +4292,7 @@ function renderEssay(q) {
       </div>
       ${q.sample ? `<details class="ref-sample" open><summary>参考示例</summary>${materialHTML(q.sample)}</details>` : ''}
       ${q.explanation ? `<div class="exp-body">${expParas(q.explanation)}</div>` : ''}
+      ${window.QuizReferrals?.sprintMediaHTML(q) || ''}
       ${sourceHTML(q)}`;
   }
   function showResult(score, checked) {
