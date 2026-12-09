@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '《🎬 考点演播室》重磅上架历史初二上第 6 课《戊戌变法》完整版（16 分 10 秒男女双主持，10 张高频考点自动弹横幅，涵盖公车上书、《时务报》《天演论》、百日维新四大措施、唯一保留成果京师大学堂、戊戌六君子与洋务vs戊戌对比大题，第 1–6 课全部前 10 分钟免费试看）。'],
   ['2026-12-09', '七上、八上、九上新增语文和英语 L1／L2／L3 微卷，共 18 套、180 题，覆盖课内基础、阅读理解和写作。首页按年级与难度选卷，可 A4 打印，答案另页。'],
   ['2026-12-09', '期末冲刺扩充七上数学、八上数物、九上数物化的 L1／L2／L3 微卷，共 18 套、216 题。8 张题图随 A4 试卷打印，L3 的 54 道题均配站内视频与文字讲解。'],
   ['2026-12-09', '期末冲刺新增 L2 经典压轴和 L3 学霸变式微卷各 6 套，共 36 题。七上可练数学，八上可练数学与物理，九上可练数理化。L3 的 18 道题配站内视频讲解与可打印文字稿。'],
@@ -2982,7 +2983,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <a class="x4m-ml-tile is-audio" href="./lab-x4m.html?tab=audio"><b>🎧 故事磨耳朵</b><small>6 期专属女声 · 前 4 期免费</small></a>
     </div>
     <div class="x4m-ml-foot">
-      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
+      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–6 课已上线）· 每集前 10 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 537 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
