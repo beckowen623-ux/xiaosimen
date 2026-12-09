@@ -1168,7 +1168,7 @@ function showPayPaid(st) {
   void refreshReferralProfile();
 
   const deviceTip = st.isTrial
-    ? '当前为 30 天体验月卡，可用 2 台设备；满意随时补差价原码升永久。'
+    ? '当前为全科体验卡，可用 2 台设备。满意可用原码补差价升级永久版。'
     : `当前为永久完整版，可用 ${Number(st.maxDevices || 3)} 台设备，刷题与错题记录全保留。`;
   setStatus(
     st.upgraded ? '补差价升级成功，已恢复永久完整版！' : '付款成功，已自动解锁！',
@@ -1361,7 +1361,7 @@ redeemForm.addEventListener('submit', async event => {
     const data = await response.json();
     if (!response.ok || !data.ok) {
       const messages = {
-        TRIAL_EXPIRED: '这个 30 天体验月卡已到期（全部刷题与错题记录已保留），到闲鱼联系作者补差价即可原码一键升级永久版，不用换码。',
+        TRIAL_EXPIRED: '这张体验卡已到期，刷题与错题记录已保留。可联系作者用原码补差价升级永久版。',
         DEVICE_LIMIT: '这个兑换码在本题库已激活设备名额已满（换设备超出名额可到闲鱼联系我免费重置）。',
         INVALID_CODE: '兑换码无效，或不适用于爱丽克丝中考题库。',
         INVALID_REFERRAL: '邀请码有误，请核对或留空后继续。',
@@ -1385,7 +1385,7 @@ redeemForm.addEventListener('submit', async event => {
     renderHome('homeTitle');
     void refreshReferralProfile();
     toast(data.isTrial
-      ? `30 天体验月卡已激活！全部功能已开放，满意随时补差价原码升永久。`
+      ? '全科体验卡已激活。满意可用原码补差价升级永久版。'
       : '已解锁永久完整版！可在「进度管理」一键云端备份错题本与两座实验室通关进度。');
   } catch {
     redeemMessage.textContent = '兑换服务暂时不可用，请稍后再试。';
@@ -1399,8 +1399,8 @@ function accessNoticeHTML(days) {
     if (trialMeta.isTrial && trialMeta.expiresAt) {
       const rem = Math.max(0, Math.ceil((Date.parse(trialMeta.expiresAt) - Date.now()) / 86400_000));
       return `<section class="card mini-card access-notice slim-notice">
-        <div><p><b>⏳ 30 天 ¥19.9 体验月卡中 · 剩余 ${rem} 天</b></p>
-        <p class="muted access-value-line">30 天全科体验。满意后可用原码补差价 ¥80 升永久，错题与进度保留。</p></div>
+        <div><p><b>⏳ ¥19.9 全科体验中 · 剩余 ${rem} 天</b></p>
+        <p class="muted access-value-line">满意后可用原码补差价 ¥80 升永久，错题与进度保留。</p></div>
         <button class="btn" type="button" id="openUnlock">查看补差价升永久</button>
       </section><section id="referralPanel" class="quiz-referral" hidden></section>`;
     }
@@ -1413,12 +1413,12 @@ function accessNoticeHTML(days) {
     </section>`;
   }
   const expired = trialMeta.expired
-    ? '<p class="muted"><b>🔒 你的 30 天 ¥19.9 体验月卡已到期，刷题与错题记录已保留。</b>用原码补差价 ¥80 即可升级永久版。</p>'
+    ? '<p class="muted"><b>🔒 你的 ¥19.9 体验卡已到期，刷题与错题记录已保留。</b>用原码补差价 ¥80 即可升级永久版。</p>'
     : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
     <div>${expired}<p><b>免费送：</b>每个家庭 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）+ 1 次整卷打印（${freeUses.print ? '已用' : '未用'}），任选一套；其他卷子前 5 题免费，各地原卷免费看。</p>
-    <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 30 天。</p></div>
-    <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 用 30 天）'}</button>
+    <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 7 天。</p></div>
+    <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 体验 7 天）'}</button>
   </section>`;
 }
 
@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '中考题库新开通的 ¥19.9 体验卡为 7 天全科体验，支持 2 台设备。已经购买的体验卡继续按原有效期使用，仍可用原码补差价升级永久版。'],
   ['2026-12-09', '上线七上、八上、九上 13 套期末热点母题卷，共 135 题，涵盖各册道法、历史、地理、生物、物理和化学。上学期 V2 冲刺卷现有 22 套，可在首页按册次和科目直接打开 A4 试卷，答案与讲题步骤另页。'],
   ['2026-12-09', '八上、九上新增数语英 6 套 V2 期末 A4 精练卷，共 76 题，配独立答案与三段式评分解析。新增 18 张考前必背卡，支持按册次和科目筛选打印。七上语文题干和英语范文词数同步校正。'],
   ['2026-12-09', '七上期末新增数语英 3 套 A4 冲刺卷，共 38 题。数学 30 分钟，语文和英语各 25 分钟，配独立答案与评分解析。全科默写纸同步新增数语英各 3 张七上考前必背卡。'],

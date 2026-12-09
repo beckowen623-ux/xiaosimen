@@ -20,11 +20,12 @@ for (const back of ['//other.example/', '/\\%', 'https://other.example/key-point
 const html = read('index.html');
 const dialog = html.match(/<dialog[^>]*id="unlockDialog"[\s\S]*?<\/dialog>/)?.[0];
 assert.ok(dialog);
-assert.ok(dialog.indexOf('id="upgradeOffer"') < dialog.indexOf('id="schoolOffer"'), '月卡升级应在顶部');
+assert.ok(dialog.indexOf('id="upgradeOffer"') < dialog.indexOf('id="schoolOffer"'), '体验卡升级应在顶部');
 assert.ok(dialog.indexOf('id="schoolOffer"') < dialog.indexOf('id="ratingProofBtn"'), '方案必须排在好评之前');
 assert.ok(dialog.indexOf('id="ratingProofBtn"') < dialog.indexOf('id="trialOffer"'), '好评应紧贴永久版');
 assert.match(dialog, /data-direct-pay="xiaosimen_full" hidden>微信 \/ 支付宝立即开通 ¥99\.9<\/button>\s*<p[^>]+id="directPayHint"[^>]*>支持微信\/支付宝[^<]*3 台设备共用＋云端备份/);
-assert.match(dialog, /data-direct-pay="xiaosimen_trial" hidden>微信 \/ 支付宝开通月卡 ¥19\.9<\/button>/);
+assert.match(dialog, /data-direct-pay="xiaosimen_trial" hidden>微信 \/ 支付宝开通 7 天体验 ¥19\.9<\/button>/);
+assert.match(dialog, /7 天体验卡 ¥19\.9/);
 assert.match(dialog, /原码补差价 ¥80 升永久/);
 assert.deepEqual(Array.from(dialog.matchAll(/data-direct-pay="([^"]+)"/g), match => match[1]), ['upgrade', 'xiaosimen_full', 'xiaosimen_trial']);
 assert.match(dialog, /id="payClaimOpen"[^>]*>已付款，查订单 \/ 领码/);

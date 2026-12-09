@@ -826,7 +826,7 @@
         <div class="yy-ap-sub">${esc(cur.subtitle)} · ${esc(cur.duration)}</div>
         ${locked ? `
           <div style="padding:12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:13.5px">
-            本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 先用 30 天，或永久完整版（¥99.9 一次买断）解锁全 10 期中英音频＋小四门 6 期故事！
+            本讲为完整版专属（前 5 期中英音频免费听）。支持 ¥19.9 体验 7 天，或永久完整版（¥99.9 一次买断）解锁全 10 期中英音频＋小四门 6 期故事！
             <div style="margin-top:8px"><a class="yy-btn gold sm" href="./?buy=plans&amp;from=${encodeURIComponent(new URLSearchParams(location.search).get('from') || 'lab-yy-audio')}&amp;back=${encodeURIComponent(purchaseReturn())}&amp;preview=语英提分工坊">查看开通方案 →</a></div>
           </div>
         ` : `

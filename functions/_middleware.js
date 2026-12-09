@@ -162,7 +162,7 @@ async function redeem({ request, env }) {
     return json({ ok: false, reason: "INVALID_CODE", message: "Access code could not be redeemed." }, 403);
   }
   if (codeRow.expires_at && Date.parse(codeRow.expires_at) <= Date.now()) {
-    return json({ ok: false, reason: "TRIAL_EXPIRED", expiresAt: codeRow.expires_at, message: "30 天体验月卡已到期，联系作者补差价即可原码升级永久版。" }, 403);
+    return json({ ok: false, reason: "TRIAL_EXPIRED", expiresAt: codeRow.expires_at, message: "体验卡已到期，可联系作者用原码补差价升级永久版。" }, 403);
   }
 
   // Re-entering the same code in an unlocked browser keeps its device slot.

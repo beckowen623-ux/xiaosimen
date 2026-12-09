@@ -30,12 +30,12 @@ export async function onRequestGet({ env }) {
   try {
     const { results } = await env.DB.prepare(
       "SELECT key, value FROM site_config WHERE key IN (?, ?, ?, ?, ?, ?, ?)"
-    ).bind("xiaosimen_purchase_link", "xiaosimen_purchase_text", "xiaosimen_trial_purchase_link", "xiaosimen_trial_purchase_text", "bundle_purchase_link", "bundle_purchase_text", "exam_minutes").all();
+    ).bind("xiaosimen_purchase_link", "xiaosimen_purchase_text", "xiaosimen_trial_7d_purchase_link", "xiaosimen_trial_7d_purchase_text", "bundle_purchase_link", "bundle_purchase_text", "exam_minutes").all();
     const config = new Map(results.map(({ key, value }) => [key, value]));
     return json({
       ok: true,
       xiaosimen: { link: config.get("xiaosimen_purchase_link") || "", text: config.get("xiaosimen_purchase_text") || "" },
-      trial: { link: config.get("xiaosimen_trial_purchase_link") || "", text: config.get("xiaosimen_trial_purchase_text") || "" },
+      trial: { link: config.get("xiaosimen_trial_7d_purchase_link") || "", text: config.get("xiaosimen_trial_7d_purchase_text") || "" },
       bundle: { link: config.get("bundle_purchase_link") || "", text: config.get("bundle_purchase_text") || "" },
       examMinutes: parseExamMinutes(config.get("exam_minutes")).x4m,
     });

@@ -1,5 +1,13 @@
 # 2025-2026 全国中考真题库与系统优化项目交接报告 (Claude Code / AI 交接专用)
 
+## 2026-12-09 · 中考 ¥19.9 七天体验
+
+- 公开请求仍使用 `xiaosimen_trial`。中考站新建订单内部保存为 `xiaosimen_trial_7d`，由 x4m 的爱发电 Webhook、订单状态与找回路由发放 7 天码。D1 中原有的 `xiaosimen_trial` 订单继续发 30 天码，已发码按原有 `duration_days` 和 `expires_at` 读取。
+- 未带本站订单号的爱发电主页老方案仍可按原期限领码。两站共享的爱发电方案价格、考证站月卡和中考补差价金额均沿用原配置。
+- `/api/config` 的中考试用闲鱼入口只读取 `xiaosimen_trial_7d_purchase_link` 与 `xiaosimen_trial_7d_purchase_text`。启用前应在闲鱼上准备实际发 7 天码的商品。旧 30 天闲鱼商品的外部页面独立管理。
+
+---
+
 ## 2026-12-09 · 七上至九上新增 13 套期末热点母题卷
 
 - `data/national/final-*-v2-2026.js` 新增 13 套，共 135 题。目录保留总分、建议时长与分节题数，字段 `data`、`region`、`sections` 按现有运行时结构注册。题目使用 `national-` ID 前缀，填空补齐 `blanks`，主观题保留参考答案、解析与采分点。

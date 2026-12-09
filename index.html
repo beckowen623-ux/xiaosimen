@@ -38,7 +38,7 @@
   <!-- 真题目录（早鸟卷、同步卷、小升初都靠它）和页面脚本同时下载，不用等脚本跑起来再下；版本号发布时自动填 -->
   <link rel="preload" as="script" href="data/national-catalog.js?v=__NATIONAL_VERSION__">
   <script src="./answer-tools.js?v=1" defer></script>
-<script src="./app.js?v=61" defer></script>
+<script src="./app.js?v=62" defer></script>
   <!-- 第二次打开不用等网络：脚本、题库存在本机（sw.js），网页 3 秒没回来就用上次的版本 -->
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {}); });</script>
 </head>
@@ -113,8 +113,8 @@
     <p class="muted" id="unlockReason"></p>
     <div class="access-offers">
       <section id="upgradeOffer" class="offer-primary" hidden>
-        <h3>⬆️ 30 天月卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
-        <p class="muted offer-note">无需换码，付款后原月卡直接升级为永久完整版（3 台设备共用，刷题与错题记录全部保留）。</p>
+        <h3>⬆️ 体验卡补差价升永久 <span class="offer-badge">原码升级 · 记录 100% 保留</span></h3>
+        <p class="muted offer-note">付款后原兑换码直接升级为永久完整版（3 台设备共用，刷题与错题记录全部保留）。</p>
         <div class="offer-cta-row">
           <button class="btn primary" type="button" id="directPayUpgrade" data-direct-pay="upgrade">微信/支付宝补差价升永久 ¥80</button>
         </div>
@@ -135,9 +135,9 @@
         </div>
       </div>
       <section id="trialOffer">
-        <h3>30 天体验月卡 ¥19.9</h3>
-        <p class="muted offer-note">30 天全科体验，满意随时原码补差价 ¥80 升永久。</p>
-        <button class="btn" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>微信 / 支付宝开通月卡 ¥19.9</button>
+        <h3>7 天体验卡 ¥19.9</h3>
+        <p class="muted offer-note">开通后可体验全科 7 天，支持 2 台设备，可用原码补差价 ¥80 升永久。</p>
+        <button class="btn" type="button" id="directPayTrial" data-direct-pay="xiaosimen_trial" hidden>微信 / 支付宝开通 7 天体验 ¥19.9</button>
       </section>
       <div class="direct-pay-box" id="directPayBox" hidden role="status"></div>
     </div>
@@ -162,7 +162,7 @@
         <dt>教材版本不同，可以用吗？</dt>
         <dd>可以。数理化知识点和题型模型可按考点名查找。</dd>
         <dt>换设备会丢错题吗？</dt>
-        <dd>可用兑换码云端备份和恢复错题及实验室进度。永久版支持 3 台设备，月卡支持 2 台。</dd>
+        <dd>可用兑换码云端备份和恢复错题及实验室进度。永久版支持 3 台设备，体验卡支持 2 台。</dd>
         <dt>付款后怎么开通？</dt>
         <dd>优先微信/支付宝直付秒开，也支持闲鱼担保下单。收到闲鱼发来的 10 位兑换码后，在本页输入即可开通。</dd>
       </dl>
@@ -174,8 +174,8 @@
         <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买永久版</a>
       </div>
       <div class="offer-cta-row" id="trialOfferXianyu">
-        <button class="btn" type="button" hidden>复制 ¥19.9 月卡口令</button>
-        <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买月卡</a>
+        <button class="btn" type="button" hidden>复制 ¥19.9 体验卡口令</button>
+        <a class="btn" target="_blank" rel="noopener noreferrer" hidden>去闲鱼购买 7 天体验卡</a>
       </div>
       <p class="seller-fallback">打开闲鱼 App，搜索用户 <b>王者荣耀速度飞车</b> <button class="btn text-button" type="button" id="copySeller">复制用户名</button></p>
       <p id="xianyuMessage" class="muted" role="status"></p>

@@ -1,4 +1,4 @@
-// 网页直付统一模块（爱发电 Webhook + query-order 主动反查与漏单兜底，两站逐字节一致）。
+// 网页直付模块（爱发电 Webhook + query-order 主动反查与漏单兜底）。
 // 未在 Cloudflare Pages 环境变量配置 PAY_PROVIDER=afdian + AFDIAN_USER_ID + AFDIAN_TOKEN + AFDIAN_PLANS 时，
 // 前端自动隐藏直付入口，不影响现有闲鱼购买流程。配置说明见 docs/WEB_PAY_SETUP.md。
 import { canEarnReferralReward, newReferralCode } from "./_referrals.js";
@@ -11,6 +11,8 @@ const OWNER_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const QUERY_FALLBACK_INTERVAL_MS = 15_000;
 const AFDIAN_QUERY_URL = "https://afdian.com/api/open/query-order";
 const AFDIAN_CREATE_URL = "https://afdian.com/order/create";
+// 请求 SKU 保持兼容。内部订单档位区分改版前已创建的 30 天订单与新订单。
+const X4M_TRIAL_ORDER_SKU = "xiaosimen_trial_7d";
 
 export const SKU_CONFIG = {
   // 考证题库（tinawin.cc.cd）
@@ -37,8 +39,8 @@ export const SKU_CONFIG = {
 
   // 中考题库（x4m.cc.cd）
   xiaosimen_trial: {
-    site: "xiaosimen", scope: "xiaosimen", amountCents: 1990, durationDays: 30, maxDevices: 2,
-    kind: "new", title: "爱丽克丝中考题库 · 30天体验月卡",
+    site: "xiaosimen", scope: "xiaosimen", amountCents: 1990, durationDays: 7, maxDevices: 2,
+    kind: "new", title: "爱丽克丝中考题库 · 7 天体验卡",
   },
   xiaosimen_full: {
     site: "xiaosimen", scope: "xiaosimen", amountCents: 9990, durationDays: null, maxDevices: null,
@@ -50,11 +52,11 @@ export const SKU_CONFIG = {
   },
   xiaosimen_upgrade: {
     site: "xiaosimen", scope: "xiaosimen", amountCents: 8000, durationDays: null, maxDevices: null,
-    kind: "upgrade", title: "爱丽克丝中考题库 · 月卡补差价升永久（原价）",
+    kind: "upgrade", title: "爱丽克丝中考题库 · 体验卡补差价升永久（原价）",
   },
   xiaosimen_upgrade_share: {
     site: "xiaosimen", scope: "xiaosimen", amountCents: 6000, durationDays: null, maxDevices: null,
-    kind: "upgrade", requiresShare: true, title: "爱丽克丝中考题库 · 月卡补差价升永久（分享价）",
+    kind: "upgrade", requiresShare: true, title: "爱丽克丝中考题库 · 体验卡补差价升永久（分享价）",
   },
 
   // 双题库套餐（两站均可购买）
@@ -238,6 +240,7 @@ function payConfig(env, helpers) {
     enabled: Boolean(provider),
     provider: provider || null,
     prices: SITE_PRICES[site],
+    trialDays: SKU_CONFIG[`${site}_trial`].durationDays,
     availableAmounts: provider ? Object.keys(plans).map(Number) : [],
   });
 }
@@ -258,7 +261,7 @@ async function resolveUpgradeSku(context, helpers, requestedSku, shareCode) {
     ? await helpers.getCurrentSession(context)
     : null;
   if (!sessionCode) {
-    return { ok: false, status: 401, reason: "TRIAL_SESSION_REQUIRED", message: "请先在本浏览器登录你的 30 天体验月卡，再发起补差价升永久。" };
+    return { ok: false, status: 401, reason: "TRIAL_SESSION_REQUIRED", message: "请先在本浏览器使用试用兑换码开通，再发起补差价升永久。" };
   }
   const isTrial = Boolean(sessionCode.expires_at || Number(sessionCode.duration_days) > 0);
   if (!isTrial) {
@@ -268,7 +271,7 @@ async function resolveUpgradeSku(context, helpers, requestedSku, shareCode) {
     "SELECT out_trade_no FROM pay_orders WHERE upgrade_code_id = ? AND status = 'paid' LIMIT 1"
   ).bind(sessionCode.id).first();
   if (alreadyUpgraded) {
-    return { ok: false, status: 409, reason: "ALREADY_UPGRADED", message: "该月卡码已完成升级，刷新页面即可恢复永久版。" };
+    return { ok: false, status: 409, reason: "ALREADY_UPGRADED", message: "该试用兑换码已完成升级，刷新页面即可恢复永久版。" };
   }
 
   const wantsShare = requestedSku === "upgrade_share" || requestedSku.endsWith("_upgrade_share") || Boolean(shareCode);
@@ -361,7 +364,7 @@ async function payCreate(context, helpers) {
     "INSERT INTO pay_orders (out_trade_no, site, sku, provider, amount_cents, status, share_code, referral_code, " +
     "source, upgrade_code_id, owner_token_hash, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, ?, ?, ?, ?)"
   ).bind(
-    outTradeNo, helpers.site, skuKey, provider, sku.amountCents,
+    outTradeNo, helpers.site, skuKey === "xiaosimen_trial" ? X4M_TRIAL_ORDER_SKU : skuKey, provider, sku.amountCents,
     validatedShareCode, source, upgradeCodeId, ownerTokenHash, now
   ).run();
 
@@ -424,11 +427,12 @@ export async function fulfillOrder(env, outTradeNo, paidCents, providerOrderId =
   }
 
   const now = new Date().toISOString();
-  const sku = SKU_CONFIG[order.sku];
+  const sku = SKU_CONFIG[order.sku === X4M_TRIAL_ORDER_SKU ? "xiaosimen_trial" : order.sku];
   if (!sku) {
     await env.DB.prepare("UPDATE pay_orders SET status = 'pending' WHERE out_trade_no = ? AND status = 'fulfilling'").bind(outTradeNo).run();
     return { ok: false, reason: "INVALID_SKU" };
   }
+  const durationDays = order.sku === "xiaosimen_trial" ? 30 : sku.durationDays;
 
   let plainCode = "";
   let codeId = null;
@@ -459,9 +463,9 @@ export async function fulfillOrder(env, outTradeNo, paidCents, providerOrderId =
     codeId = target.id;
   } else {
     // 新购发码：与后台 admin/generate 规则完全同类（10 位数字码、sha256: 哈希、scope/duration_days/max_devices/referral_code/code_plain）。
-    const note = `pay ${now} ${sku.scope}${sku.durationDays ? ` trial-${sku.durationDays}d` : ""} ${outTradeNo}`;
+    const note = `pay ${now} ${sku.scope}${durationDays ? ` trial-${durationDays}d` : ""} ${outTradeNo}`;
     const issuedNote = `网页直付 ${outTradeNo}`;
-    const referralCode = !sku.durationDays && canEarnReferralReward(sku.scope) ? newReferralCode() : null;
+    const referralCode = !durationDays && canEarnReferralReward(sku.scope) ? newReferralCode() : null;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const candidate = randomNumericCode(10);
       const codeHash = await hashAccessCode(candidate);
@@ -470,7 +474,7 @@ export async function fulfillOrder(env, outTradeNo, paidCents, providerOrderId =
         "(code_hash, note, created_at, access_scope, code_plain, issued_at, issued_note, referral_code, friend_price, duration_days, max_devices) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)"
       ).bind(
-        codeHash, note, now, sku.scope, candidate, now, issuedNote, referralCode, sku.durationDays, sku.maxDevices
+        codeHash, note, now, sku.scope, candidate, now, issuedNote, referralCode, durationDays, sku.maxDevices
       ).run();
       if (ins?.meta?.changes === 1) {
         const row = await env.DB.prepare("SELECT id FROM access_codes WHERE code_hash = ? LIMIT 1").bind(codeHash).first();
@@ -629,6 +633,13 @@ async function payClaim(context, helpers) {
 
   const byProvider = () => env.DB.prepare("SELECT * FROM pay_orders WHERE provider_order_id = ? LIMIT 1").bind(afdianNo).first();
   let order = await byProvider();
+  if (order?.site === helpers.site && order.sku === X4M_TRIAL_ORDER_SKU && order.status === "pending") {
+    const verified = await verifyAfdianOrder(env, afdianNo);
+    if (verified.ok && verified.customOrderId === order.out_trade_no) {
+      await fulfillOrder(env, order.out_trade_no, verified.amountCents, afdianNo);
+      order = await byProvider();
+    }
+  }
   if (!order) {
     const verified = await verifyAfdianOrder(env, afdianNo);
     if (!verified.ok) {
@@ -641,6 +652,7 @@ async function payClaim(context, helpers) {
       order = await env.DB.prepare("SELECT * FROM pay_orders WHERE out_trade_no = ? LIMIT 1").bind(verified.customOrderId).first();
     } else {
       // 买家直接在爱发电主页下单：按实付金额匹配本站可自助领取的档位（不含分享价、补差价）。
+      // 两站共用的早期 ¥19.9 爱发电主页方案没有本站订单号，仍按该方案原有期限领取。
       const skuKey = Object.keys(SKU_CONFIG).find((key) => {
         const s = SKU_CONFIG[key];
         return s.kind === "new" && !s.requiresShare && (s.site === helpers.site || s.site === "any") &&
@@ -667,7 +679,7 @@ async function payClaim(context, helpers) {
     return json({ ok: false, reason: "WRONG_SITE", message: `这是另一个题库的订单，请打开 ${host} 用同一个订单号领取。` }, 409);
   }
   if (order.status === "already_upgraded") {
-    return json({ ok: false, reason: "ALREADY_UPGRADED", message: "这笔补差价对应的月卡之前已经升级过了，" + CLAIM_CONTACT }, 409);
+    return json({ ok: false, reason: "ALREADY_UPGRADED", message: "这笔补差价对应的试用兑换码已经升级过了，" + CLAIM_CONTACT }, 409);
   }
   if (order.status === "amount_mismatch") {
     return json({ ok: false, reason: "AMOUNT_MISMATCH", message: "这笔订单实付金额不足，" + CLAIM_CONTACT }, 409);

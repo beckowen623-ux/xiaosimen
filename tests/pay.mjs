@@ -1,4 +1,4 @@
-// 中考题库（x4m.cc.cd）爱发电直付测试：覆盖 19.9 月卡、99.9 永久、79.9 分享价、139.8 套餐、80/60 补差价原码升永久、防 xiaosimen_friend 回归。
+// 中考题库（x4m.cc.cd）爱发电直付测试：验证 7 天体验、历史 30 天订单、永久版和原码升级。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const middleware = await import(pathToFileURL(path.join(root, "functions/_middleware.js")).href);
 const pay = await import(pathToFileURL(path.join(root, "functions/_pay.js")).href);
+const config = await import(pathToFileURL(path.join(root, "functions/api/config.js")).href);
 
 function assert(cond, msg) {
   if (!cond) throw new Error("ASSERTION FAILED: " + msg);
@@ -81,6 +82,7 @@ sqlite.exec(`
     PRIMARY KEY (day, source, event)
   );
   CREATE TABLE redeem_failures (ip TEXT NOT NULL, failed_at TEXT NOT NULL);
+  CREATE TABLE site_config (key TEXT PRIMARY KEY, value TEXT);
 `);
 
 function statement(sql, params = []) {
@@ -134,6 +136,27 @@ async function reqApi(pathname, { method = "GET", body, cookie = "", env = ENV }
   return { status: response.status, data: await response.json(), setCookie: response.headers.get("Set-Cookie") || "" };
 }
 const cookiePair = (s) => String(s || "").split(";")[0];
+function assertTrialDuration(accessCode, expectedDays) {
+  const row = sqlite.prepare("SELECT duration_days, used_at, expires_at FROM access_codes WHERE code_plain = ?").get(accessCode);
+  assert(row?.duration_days === expectedDays, `expected ${expectedDays} days on the issued code`);
+  if (row.used_at) {
+    const ms = Date.parse(row.expires_at) - Date.parse(row.used_at);
+    assert(Math.abs(ms - expectedDays * 86400_000) < 1000, `activation must last ${expectedDays} days`);
+  }
+}
+
+// 闲鱼新旧档分开配置，旧 30 天商品不会出现在 7 天体验入口。
+{
+  const add = sqlite.prepare("INSERT INTO site_config (key, value) VALUES (?, ?)");
+  add.run("xiaosimen_trial_purchase_link", "https://example.com/legacy");
+  add.run("xiaosimen_trial_purchase_text", "30 天");
+  let result = await (await config.onRequestGet({env: ENV})).json();
+  assert(result.ok && result.trial.link === "" && result.trial.text === "", "legacy Xianyu offer must not be shown");
+  add.run("xiaosimen_trial_7d_purchase_link", "https://example.com/current");
+  add.run("xiaosimen_trial_7d_purchase_text", "7 天");
+  result = await (await config.onRequestGet({env: ENV})).json();
+  assert(result.ok && result.trial.link === "https://example.com/current" && result.trial.text === "7 天", "7-day Xianyu config should be exposed");
+}
 
 // 4. xiaosimen_friend 已被删除 -> 400 INVALID_SKU
 {
@@ -154,16 +177,22 @@ const cookiePair = (s) => String(s || "").split(";")[0];
   assert(codeRow.access_scope === "xiaosimen" && codeRow.duration_days === null && codeRow.max_devices === null, "xiaosimen_full DB fields mismatch");
 }
 
-// 6. 中考 19.9 月卡 + 分享价 60 元补差价原码升永久
+// 6. 中考 19.9 体验卡 + 分享价 60 元补差价原码升永久
 {
+  const configResult = await reqApi("/api/pay/config");
+  assert(configResult.data.trialDays === 7 && configResult.data.prices.trial === 19.9, "checkout must advertise ¥19.9 / 7d");
+  assert(pay.SKU_CONFIG.accounting_trial.durationDays === 30, "accounting keeps its 30-day plan");
   const trial = await reqApi("/api/pay/create", { method: "POST", body: { sku: "xiaosimen_trial" } });
-  assert(trial.status === 200 && trial.data.amount === 19.9, "xiaosimen_trial should be ¥19.9");
+  assert(trial.status === 200 && trial.data.amount === 19.9 && trial.data.sku === "xiaosimen_trial", "xiaosimen_trial keeps its public SKU and price");
   const owner = cookiePair(trial.setCookie);
   mockOrders.set("AF_X4M_TRIAL", { out_trade_no: "AF_X4M_TRIAL", custom_order_id: trial.data.orderId, total_amount: "19.90", status: 2 });
   await reqApi("/api/pay/webhook", { method: "POST", body: { ec: 200, data: { type: "order", order: { out_trade_no: "AF_X4M_TRIAL", custom_order_id: trial.data.orderId } } } });
   const st = await reqApi(`/api/pay/status?orderId=${trial.data.orderId}`, { cookie: owner });
-  assert(st.status === 200 && st.data.isTrial === true && st.data.maxDevices === 2, "xiaosimen_trial must be 30d / 2 devices");
+  assert(st.status === 200 && st.data.isTrial === true && st.data.maxDevices === 2 && st.data.remainingDays === 7, "xiaosimen_trial must be 7d / 2 devices");
+  assertTrialDuration(st.data.accessCode, 7);
   const access = cookiePair(st.setCookie);
+  const redeemed = await reqApi("/api/access/redeem", { method: "POST", body: { code: st.data.accessCode } });
+  assert(redeemed.data.isTrial && redeemed.data.expiresAt === st.data.expiresAt, "redeeming on another device must preserve the first expiry");
 
   // 写入已解锁分享码 -> 分享价补差价 ¥60
   const now = new Date().toISOString();
@@ -175,6 +204,30 @@ const cookiePair = (s) => String(s || "").split(";")[0];
   await reqApi("/api/pay/webhook", { method: "POST", body: { ec: 200, data: { type: "order", order: { out_trade_no: "AF_X4M_UPG", custom_order_id: upg.data.orderId } } } });
   const upgSt = await reqApi(`/api/pay/status?orderId=${upg.data.orderId}`, { cookie: `${owner}; ${access}` });
   assert(upgSt.status === 200 && upgSt.data.status === "paid" && upgSt.data.upgraded === true && upgSt.data.isTrial === false && upgSt.data.accessCode === st.data.accessCode, "xiaosimen share upgrade activation mismatch");
+}
+
+// 7. 正式切换前创建的订单，以及爱发电主页原方案，保留 30 天。
+{
+  sqlite.prepare("INSERT INTO pay_orders (out_trade_no, site, sku, provider, amount_cents, status, created_at) VALUES (?, 'xiaosimen','xiaosimen_trial','afdian',1990,'pending',?)")
+    .run("X4M_LEGACY_PENDING", "2026-12-08T00:00:00.000Z");
+  mockOrders.set("AF_X4M_LEGACY", { out_trade_no: "AF_X4M_LEGACY", custom_order_id: "X4M_LEGACY_PENDING", total_amount: "19.90", status: 2 });
+  mockOrders.set("AF_X4M_STANDALONE", { out_trade_no: "AF_X4M_STANDALONE", total_amount: "19.90", status: 2 });
+  for (const afdianOrderNo of ["AF_X4M_LEGACY", "AF_X4M_STANDALONE"]) {
+    const claim = await reqApi("/api/pay/claim", { method: "POST", body: { afdianOrderNo } });
+    assert(claim.status === 200 && claim.data.remainingDays === 30, "legacy orders keep the 30-day entitlement");
+    assertTrialDuration(claim.data.accessCode, 30);
+  }
+}
+
+// 8. 已关联支付单号但仍待发码时，换浏览器查单也按新期限发放。
+{
+  const trial = await reqApi("/api/pay/create", { method: "POST", body: { sku: "xiaosimen_trial" } });
+  const afdianOrderNo = "AF_X4M_TRIAL_CLAIM";
+  sqlite.prepare("UPDATE pay_orders SET provider_order_id = ? WHERE out_trade_no = ?").run(afdianOrderNo, trial.data.orderId);
+  mockOrders.set(afdianOrderNo, { out_trade_no: afdianOrderNo, custom_order_id: trial.data.orderId, total_amount: "19.90", status: 2 });
+  const result = await reqApi("/api/pay/claim", { method: "POST", body: { afdianOrderNo } });
+  assert(result.status === 200 && result.data.remainingDays === 7, "recovering a new order must issue 7-day access");
+  assertTrialDuration(result.data.accessCode, 7);
 }
 
 console.log("PASS: xiaosimen tests/pay.mjs");
