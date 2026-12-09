@@ -12,6 +12,24 @@
 .national-selects select { min-height: 42px; padding: 5px 10px; border: 1px solid var(--line); background: var(--paper); border-radius: 7px; font: inherit; color: var(--ink); }
 .national-status { margin: 13px 0; font-size: 13px; line-height: 1.65; }
 .national-paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.national-sprint-section { margin: 14px 0; }
+.national-sprint-section h2 { margin: 0 0 6px; font-size: 17px; }
+.national-sprint-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.national-sprint-paper {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  padding: 8px 10px;
+  border-color: #e2c792;
+  background: #fffbf2;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.national-sprint-paper .sprint-feature-badge { margin: 0; }
+.national-sprint-paper b { font-size: 14px; }
+.national-sprint-action { color: var(--green-dark); font-size: 12px; }
 .national-paper-card { padding: 18px; }
 .national-paper-card h2 { font-size: 19px; margin: 9px 0; line-height: 1.45; }
 .national-paper-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--green); font-size: 12.5px; }
@@ -47,6 +65,7 @@
   .national-entry { align-items: flex-start; flex-direction: column; }
   .national-entry .btn { width: 100%; }
   .national-paper-grid { grid-template-columns: 1fr; }
+  .national-sprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .national-selects { gap: 9px; }
   .national-selects label { flex: 1; grid-template-columns: auto minmax(0, 1fr); }
   .national-selects select { width: 100%; min-width: 0; }

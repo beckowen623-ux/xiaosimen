@@ -157,6 +157,25 @@
     </article>`;
   }
 
+  function sprintPaperListHTML() {
+    if (state.mode !== 'paper' || state.region || state.year) return '';
+    const grades = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
+    const papers = catalog.filter(paper => paper.finalSprint && paper.id.includes('v2-2026') &&
+      (state.subject === 'all' || paper.subject === state.subject))
+      .sort((a, b) => a.stage.localeCompare(b.stage));
+    if (!papers.length) return '';
+    return `<section class="national-sprint-section" aria-labelledby="nationalSprintTitle">
+      <h2 id="nationalSprintTitle">期末冲刺卷</h2>
+      <div class="national-sprint-grid" data-grade-short>
+        ${papers.map(paper => `<button class="card national-sprint-paper" type="button" data-sprint-list-print="${escape(paper.id)}">
+          <span class="sprint-feature-badge">★ 期末热点母题</span>
+          <b>${escape(grades[paper.stage] || paper.stage)} · ${escape(labels[paper.subject] || paper.subjectLabel)}</b>
+          <span class="national-sprint-action">A4 打印 ›</span>
+        </button>`).join('')}
+      </div>
+    </section>`;
+  }
+
   // 英语按中考题型练：单选一次 10 道；完形、阅读、七选五、短文填空一次一篇；情景交际 5 组；作文 1 篇。
   const ENGLISH_TYPES = [
     ['单项选择', '语法、词汇、交际', 10], ['语法选择', '按篇逐空练习语法', 0], ['完形填空', '按篇逐空练习', 0],
@@ -237,11 +256,15 @@
       return;
     }
     shell(`${drawFilters(allExams)}
+      ${sprintPaperListHTML()}
       <p class="national-status muted" role="status">${app.hasAccess() ? '已解锁完整版：全 9 科高清原卷随时免费看与 A4 打印，在线真题也能随便刷。' : app?.freePhonePaper?.() ? `全 9 科高清原卷免费看、免费打印（打印默认不含答案）。您已领取的免费整卷为《${escape(app.freePhonePaper().title || '')}》，其他真题每种题型可先免费试做一组。` : '全 9 科高清原卷免费看、免费 A4 打印（默认印空白原卷，点「显示答案」可看参考答案）。手机在线刷整卷每人可免费试 1 套，完整版解锁全部在线刷题与解析。'}</p>
       <div class="national-paper-grid">${practice.length ? practice.map(paperCard).join('') :
         `<section class="card national-empty"><h2>${filtered.length ? '这科目前提供高清原卷与参考答案' : '当前筛选下暂无试卷'}</h2><p class="muted">${filtered.length ? '切换「🖨️ 按原卷看 / 打印」即可直接查看和 A4 打印。' : '可以切换科目、地区或年份再看看。'}</p>${filtered.length ? '<button type="button" class="btn primary" id="switchToPapers">查看并打印原卷</button>' : ''}</section>`}</div>`);
     wireFilters();
     document.getElementById('switchToPapers')?.addEventListener('click', () => { state.mode = 'paper'; render(); });
+    app.view.querySelectorAll('[data-sprint-list-print]').forEach(button => button.addEventListener('click', () => {
+      void app.printSprintPaper?.(button.dataset.sprintListPrint);
+    }));
     app.view.querySelectorAll('[data-start]').forEach(button => button.addEventListener('click', () => { void start(button); }));
     app.view.querySelectorAll('[data-read]').forEach(button => button.addEventListener('click', () => { void readPaper(button.dataset.read); }));
   }

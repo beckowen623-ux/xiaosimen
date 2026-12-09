@@ -548,6 +548,16 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     }
     console.log(`${id}: ${qs.length} 题，${totalScore} 分`);
   }
+  const grade7Chinese = nationalPapers['final-7up-chinese-v2-2026'];
+  const quotedIdioms = ['喜出望外', '咄咄逼人', '见异思迁', '杞人忧天'];
+  if (!grade7Chinese?.[0]?.stem.includes('括号内注音') ||
+      !grade7Chinese?.[5]?.stem.includes('括号内对词语的解释') ||
+      !grade7Chinese?.[2]?.stem.includes('带引号的成语') ||
+      !quotedIdioms.every((idiom, index) => grade7Chinese[2].options[index]?.text.includes(`“${idiom}”`))) {
+    fail('七上语文第 1、3、6 题的括号或成语引号提示缺失');
+  }
+  const grade7English = nationalPapers['final-7up-english-v2-2026'];
+  if (!grade7English?.[13]?.sample?.startsWith('【高分范文（65 词）】')) fail('七上英语第 14 题范文应标为 65 词');
 }
 
 if (errors.length) {

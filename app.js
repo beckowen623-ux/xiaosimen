@@ -44,7 +44,7 @@ const STAGE_MAP = Object.fromEntries(STAGES.map(s => [s.stage, s]));
 const GRADE_CN = { 七: '一', 八: '二', 九: '三' };
 function gradeText(text) { return String(text).replace(/([七八九])([上下])(?![册午面])/g, (m, g, h) => `初${GRADE_CN[g]}${h}学期`); }
 function prettifyGradeLabel(text) {
-  if (/[七八九][上下]/.test(text.data) && !text.parentElement?.closest('[data-sprint-stage]')) text.data = gradeText(text.data);
+  if (/[七八九][上下]/.test(text.data) && !text.parentElement?.closest('[data-grade-short]')) text.data = gradeText(text.data);
 }
 function prettifyGrades(node) {
   if (node.nodeType === 3) { prettifyGradeLabel(node); return; }
@@ -2589,18 +2589,21 @@ function sprintPaperId(stage, subject) {
 }
 function finalSprintCardHTML() {
   return `<section class="card national-showcase final-sprint-card" aria-labelledby="finalSprintTitle">
+    <span class="sprint-feature-badge">★★★★★ 期末冲刺 · 必印热点母题</span>
     <div class="final-sprint-head">
-      <h2 id="finalSprintTitle">🖨️ 期末数语英母题精练</h2>
-      <div class="final-sprint-stages" role="group" aria-label="选择期末冲刺册次">
-        ${Object.entries(SPRINT_STAGES).map(([stage, label]) => `<button class="drill-chip" type="button" data-sprint-stage="${stage}" aria-pressed="${stage === state.sprintStage}">${label}</button>`).join('')}
+      <h2 id="finalSprintTitle">期末冲刺 · 热点母题精练卷</h2>
+      <div class="final-sprint-links">
+        <div class="final-sprint-stages" data-grade-short role="group" aria-label="选择期末冲刺册次">
+          ${Object.entries(SPRINT_STAGES).map(([stage, label]) => `<button class="drill-chip" type="button" data-sprint-stage="${stage}" aria-pressed="${stage === state.sprintStage}">${label}</button>`).join('')}
+        </div>
+        <a class="btn text-button" data-sprint-must href="${esc(sprintMustHref(state.sprintStage))}">考前必背卡 ›</a>
       </div>
     </div>
     <div class="national-subj-chips" role="group" aria-label="选择 A4 冲刺卷">
       ${SPRINT_SUBJECTS.map(([subject, label, details]) => `<button class="national-subj-chip" type="button" data-sprint-print="${subject}"><b>打印${label}</b><small>${details}</small></button>`).join('')}
     </div>
     <div class="final-sprint-footer">
-      <span class="muted">A4 · 25–30 分钟 · 答案另页</span>
-      <a class="btn text-button" data-sprint-must href="${esc(sprintMustHref(state.sprintStage))}">考前必背卡 ›</a>
+      <span class="muted">不刷题海 · 25–30 分钟做完 · 答案与讲题步骤另页</span>
     </div>
   </section>`;
 }
@@ -5064,6 +5067,7 @@ async function init() {
       progress: loadProgress,
       hasAccess: hasFullAccess,
       claimPaper: paper => claimFree('phone', paper.id, paper.title),
+      printSprintPaper: id => claudePaperAction(id, 'print'),
       paperOpen: paper => freeOpen('phone', paper.id),
       unlock: message => openUnlock(message),
       hideSearch: () => { byId('headerSearch').hidden = true; },
