@@ -1,6 +1,126 @@
 window.NATIONAL_CATALOG = {
   "papers": [
     {
+      "id": "final-8up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "不刷题海！30分钟吃透八上五大期末必考母题（等腰三边/全等/轴对称/因式分解/分式化简与方程应用），家长A4打印卷与3段式解析分离。",
+      "questionCount": 14,
+      "data": "./data/national/final-8up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
+        "三、期末必考解答母题（共 5 题，共 64 分）": 5
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-8up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "紧扣人教版八上核心语法（不定代词/比较级最高级/There will be/if主将从现/感叹句）+语篇填空+共享材料阅读+满分范文与采分点。",
+      "questionCount": 14,
+      "data": "./data/national/final-8up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
+        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
+        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
+        "四、期末高频书面表达（共 1 题，共 20 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-8up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "8-up",
+      "title": "八上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "八上期末冲刺 V2 精品母题包",
+      "description": "紧扣统编版八上期末必考：字音字形成语+《昆虫记》+8空易错默写+《三峡》《记承天寺夜游》对比精读+《中国石拱桥》说明文模板+白描提纲。",
+      "questionCount": 10,
+      "data": "./data/national/final-8up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
+        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
+        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
+        "四、说明文阅读模板实战（共 1 题，共 12 分）": 1,
+        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-math-v2-2026",
+      "subject": "math",
+      "subjectLabel": "数学",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末母题精练 V2 · 数学（满分 100 分 · 30 分钟反题海版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "不刷题海！30分钟吃透九上五大期末必考母题（一元二次方程/概率列表/二次函数利润最值/圆切线证明/铅垂高最大面积压轴），A4打印与解析分离。",
+      "questionCount": 14,
+      "data": "./data/national/final-9up-math-v2-2026.js",
+      "sections": {
+        "一、高频避坑选择（共 6 题，每题 4 分，共 24 分）": 6,
+        "二、高频速杀填空（共 3 题，每题 4 分，共 12 分）": 3,
+        "三、期末必考解答母题（共 5 题，共 64 分）": 5
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-english-v2-2026",
+      "subject": "english",
+      "subjectLabel": "英语",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末语篇提分卷 V2 · 英语（满分 80 分 · 25 分钟实战版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "紧扣人教版九上核心语法（by doing/宾语从句/used to/被动语态/推测/定语从句）+传统剪纸语篇填空+科技环保阅读+成长对比满分范文。",
+      "questionCount": 14,
+      "data": "./data/national/final-9up-english-v2-2026.js",
+      "sections": {
+        "一、高频语法单项选择（共 8 题，每题 3 分，共 24 分）": 8,
+        "二、语篇语法填空（共 1 篇 10 空，每空 2 分，共 20 分）": 1,
+        "三、阅读理解（共 1 篇 4 题，每题 4 分，共 16 分）": 4,
+        "四、期末高频书面表达（共 1 题，共 20 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
+      "id": "final-9up-chinese-v2-2026",
+      "subject": "chinese",
+      "subjectLabel": "语文",
+      "region": "全国通用（人教/统编版）",
+      "year": 2026,
+      "stage": "9-up",
+      "title": "九上期末精读冲刺卷 V2 · 语文（满分 60 分 · 25 分钟反题海版）",
+      "source": "九上期末冲刺 V2 精品母题包",
+      "description": "紧扣统编版九上期末必考：字音字形成语+《水浒传》+8空易错默写+《岳阳楼记》《醉翁亭记》忧乐对比+议论文四步模板+思辨升华骨架。",
+      "questionCount": 10,
+      "data": "./data/national/final-9up-chinese-v2-2026.js",
+      "sections": {
+        "一、基础防坑选择（共 4 题，每题 3 分，共 12 分）": 4,
+        "二、必背古诗文易错字默写（共 1 题 8 空，每空 1 分，共 8 分）": 1,
+        "三、课内文言文对比精读（共 3 题，共 16 分）": 3,
+        "四、议论文阅读模板实战（共 1 题，共 12 分）": 1,
+        "五、期末作文高分骨架（共 1 题，共 12 分）": 1
+      },
+      "finalSprint": true
+    },
+    {
       "id": "final-7up-math-v2-2026",
       "subject": "math",
       "subjectLabel": "数学",

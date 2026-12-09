@@ -582,7 +582,7 @@ window.NATIONAL_PAPERS["final-7up-english-v2-2026"] = [
     "stem": "假如你是李华，请以「My Favourite School Day」为题写一篇 60–80 词的英语短文，包含：① 最喜欢星期几；② 当天的课程、最喜欢的科目及原因；③ 放学后的社团活动与感受。",
     "paperScore": 20,
     "trap": "写完务必让孩子自己查 3 遍：大小写、动词三单、句末标点！",
-    "sample": "【高分范文（67 词）】\nMy name is Li Hua. My favourite school day is Friday. In the morning, I have maths, English and biology. Biology is my favourite subject because it is really interesting and I can learn about plants and animals. After school, I go to the nature club with my friends at 4:30 p.m. We take photos and discover wildlife together. I always have a great time on Friday!",
+    "sample": "【高分范文（65 词）】\nMy name is Li Hua. My favourite school day is Friday. In the morning, I have maths, English and biology. Biology is my favourite subject because it is really interesting and I can learn about plants and animals. After school, I go to the nature club with my friends at 4:30 p.m. We take photos and discover wildlife together. I always have a great time on Friday!",
     "score": 20,
     "points": [
       {

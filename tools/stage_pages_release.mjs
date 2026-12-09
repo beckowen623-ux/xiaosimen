@@ -61,14 +61,23 @@ for (const file of readdirSync(data, { withFileTypes: true })) {
 // 题目配图（157 张 jpg，按题 id 命名）必须一起发布，否则线上显示“配图加载失败”。
 cpSync(join(project, "data", "figures"), join(publicData, "figures"), { recursive: true });
 cpSync(join(project, "data", "national"), join(publicData, "national"), { recursive: true });
-const nationalHash = createHash("sha256").update(readFileSync(join(publicData, "national-catalog.js")));
+const baseNationalCatalog = readFileSync(join(publicData, "national-catalog.js"), "utf8");
+const nationalHash = createHash("sha256").update(baseNationalCatalog);
 for (const name of readdirSync(join(publicData, "national")).sort()) {
   nationalHash.update(readFileSync(join(publicData, "national", name)));
 }
 const nationalScript = join(output, "national-exams.js");
 const nationalVersion = nationalHash.digest("hex").slice(0, 12);
 const catalogName = `national-catalog-${nationalVersion}.js`;
-copyFileSync(join(publicData, "national-catalog.js"), join(publicData, catalogName));
+const versionedCatalog = baseNationalCatalog.replace(/\.\/data\/national\/(final-[789]up-(?:math|chinese|english)-v2-2026)\.js/g, (url, id) => {
+  const dir = join(publicData, "national");
+  const source = readFileSync(join(dir, `${id}.js`));
+  const hash = createHash("sha256").update(source).digest("hex").slice(0, 10);
+  const name = `${id}-${hash}.js`;
+  writeFileSync(join(dir, name), source);
+  return `./data/national/${name}`;
+});
+writeFileSync(join(publicData, catalogName), versionedCatalog);
 const catalogReference = "national-catalog.js?v=__NATIONAL_VERSION__";
 const nationalSource = readFileSync(nationalScript, "utf8").replace(catalogReference, catalogName);
 const nationalScriptHash = createHash("sha256").update(nationalSource).digest("hex").slice(0, 10);

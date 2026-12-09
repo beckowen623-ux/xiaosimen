@@ -139,8 +139,11 @@ for (const subject of originalPointSubjects) {
 const pointSandbox = { window: { XIAOSIMEN_KEY_POINTS: keyPointData } };
 vm.createContext(pointSandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'data/key-points-supplement-20261207.js'), 'utf8'), pointSandbox);
-const grade7Points = 'data/key-points-grade7-main3-v2.js';
-for (let i = 0; i < 2; i++) vm.runInContext(fs.readFileSync(path.join(root, grade7Points), 'utf8'), pointSandbox);
+for (const file of ['key-points-grade7-main3-v2.js', 'key-points-grade8-9-main3-v2.js']) {
+  const source = fs.readFileSync(path.join(root, 'data', file), 'utf8');
+  for (let i = 0; i < 2; i++) vm.runInContext(source, pointSandbox, { filename: file });
+}
+const sprintStages = ['7-up', '8-up', '9-up'];
 const keyPointSubjects = [...originalPointSubjects, 'physics', 'math'];
 for (const subject of keyPointSubjects) {
   const data = keyPointData[subject];
@@ -148,7 +151,7 @@ for (const subject of keyPointSubjects) {
     fail(`${subject}: 考点或来源缺失`);
     continue;
   }
-  const stages = subject === 'math' ? ['7-up'] : subject === 'physics' ? ['8-up'] : Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
+  const stages = subject === 'math' ? sprintStages : subject === 'physics' ? ['8-up'] : Object.keys(STAGE_GRADE).slice(0, ['dili', 'shengwu'].includes(subject) ? 4 : 6);
   for (const stage of stages) {
     if (!data.items.some(item => item.stage === stage)) fail(`${subject}: ${STAGE_GRADE[stage]}缺考点`);
   }
@@ -180,8 +183,11 @@ for (const subject of keyPointSubjects) {
   console.log(`考点速记 ${subject}: ${data.items.length} 条`);
 }
 for (const subject of ['yuwen', 'yingyu', 'math']) {
-  const items = keyPointData[subject].items.filter(item => item.refs.includes('grade7-main3-v2'));
-  if (items.length !== 3 || items.some(item => item.stage !== '7-up' || item.must !== true)) fail(`${subject}: 应有 3 条七上期末必背卡`);
+  for (const stage of sprintStages) {
+    const ref = stage === '7-up' ? 'grade7-main3-v2' : 'grade8-9-main3-v2';
+    const items = keyPointData[subject].items.filter(item => item.stage === stage && item.refs.includes(ref));
+    if (items.length !== 3 || items.some(item => item.must !== true)) fail(`${subject}: ${stage} 应有 3 条期末必背卡`);
+  }
 }
 console.log(`考点速记合计: ${pointIds.size} 条`);
 
@@ -520,20 +526,24 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
   }
   console.log(`试卷填空题: ${nBlank} 道，空格数与答案数一致`);
   const { papers } = loadDataFile('data/national-catalog.js').NATIONAL_CATALOG;
-  for (const [subject, count, totalScore, materialCount] of [
-    ['math', 14, 100, 0], ['chinese', 10, 60, 3], ['english', 14, 80, 4],
-  ]) {
-    const id = `final-7up-${subject}-v2-2026`;
+  const sprintPapers = sprintStages.flatMap(stage => [
+    {stage, subject:'math', count:14, totalScore:100, materialGroups:[]},
+    {stage, subject:'chinese', count:10, totalScore:60, materialGroups:stage === '7-up' ? [3] : [3,1]},
+    {stage, subject:'english', count:14, totalScore:80, materialGroups:[4]},
+  ]);
+  for (const {stage, subject, count, totalScore, materialGroups} of sprintPapers) {
+    const id = `final-${stage.replace('-', '')}-${subject}-v2-2026`;
     const matches = papers.filter(paper => paper.id === id);
     const qs = nationalPapers[id] || [];
-    if (matches.length !== 1 || !matches[0].finalSprint || matches[0].stage !== '7-up' ||
+    if (matches.length !== 1 || !matches[0].finalSprint || matches[0].stage !== stage ||
         matches[0].questionCount !== count || qs.length !== count ||
         qs.reduce((sum, q) => sum + q.paperScore, 0) !== totalScore) fail(`${id}: 目录、题量或总分错误`);
-    const materials = qs.filter(q => q.material).map(q => q.material);
-    if (materials.length !== materialCount || new Set(materials).size !== Math.sign(materialCount)) fail(`${id}: 共享材料缺失或不一致`);
+    const materials = new Map();
+    for (const {material} of qs) if (material) materials.set(material, (materials.get(material) || 0) + 1);
+    if (String([...materials.values()]) !== String(materialGroups)) fail(`${id}: 共享材料缺失或不一致`);
     for (const [i, q] of qs.entries()) {
-      if (q.number !== i + 1 || q.paperId !== id || q.stage !== '7-up' || !q.finalSprint ||
-          q.id !== `national-${id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 七上卷题号、册次或分值错误`);
+      if (q.number !== i + 1 || q.paperId !== id || q.stage !== stage || !q.finalSprint ||
+          q.id !== `national-${id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 冲刺卷题号、册次或分值错误`);
       if (q.type === 'essay' && (!q.sample || q.points.reduce((sum, p) => sum + p.score, 0) !== q.paperScore)) fail(`${q.id}: 参考答案或采分点错误`);
     }
     console.log(`${id}: ${qs.length} 题，${totalScore} 分`);

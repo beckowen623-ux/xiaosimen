@@ -43,11 +43,14 @@ const STAGE_MAP = Object.fromEntries(STAGES.map(s => [s.stage, s]));
 // 页面上统一说“初一上学期”等，不说“七上、八下”：只改显示出来的文字，数据里的章节名（按章节练、做题记录靠它对应）不动
 const GRADE_CN = { 七: '一', 八: '二', 九: '三' };
 function gradeText(text) { return String(text).replace(/([七八九])([上下])(?![册午面])/g, (m, g, h) => `初${GRADE_CN[g]}${h}学期`); }
+function prettifyGradeLabel(text) {
+  if (/[七八九][上下]/.test(text.data) && !text.parentElement?.closest('[data-sprint-stage]')) text.data = gradeText(text.data);
+}
 function prettifyGrades(node) {
-  if (node.nodeType === 3) { if (/[七八九][上下]/.test(node.data)) node.data = gradeText(node.data); return; }
+  if (node.nodeType === 3) { prettifyGradeLabel(node); return; }
   if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(node.nodeName)) return;
   const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-  for (let t = walker.nextNode(); t; t = walker.nextNode()) if (/[七八九][上下]/.test(t.data)) t.data = gradeText(t.data);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) prettifyGradeLabel(t);
 }
 // 福州：地理、生物在初二下学期会考；道法、历史在初三中考。
 const EXAM_STAGE = { dili: '8-down', shengwu: '8-down', daode: '9-down', lishi: '9-down' };
@@ -640,7 +643,7 @@ const stagePref = progress => Object.hasOwn(STAGE_MAP, progress.stage) ? progres
 const state = {
   stage: stagePref(loadProgress()), mode: 'all', queue: [], idx: 0, streakCorrect: 0,
   keyword: '', searchSubject: '', clearPending: new Set(), clearTotal: 0, navOpen: false,
-  homeTab: 'papers', x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
+  homeTab: 'papers', sprintStage: '7-up', x4mSubject: 'all', drillSubject: '', session: new Map(), keys: null,
 };
 const HOME_RETURN_KEY = 'x4m_home_return_v1';
 let savedHomeReturn = null;
@@ -1729,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '八上、九上新增数语英 6 套 V2 期末 A4 精练卷，共 76 题，配独立答案与三段式评分解析。新增 18 张考前必背卡，支持按册次和科目筛选打印。七上语文题干和英语范文词数同步校正。'],
   ['2026-12-09', '七上期末新增数语英 3 套 A4 冲刺卷，共 38 题。数学 30 分钟，语文和英语各 25 分钟，配独立答案与评分解析。全科默写纸同步新增数语英各 3 张七上考前必背卡。'],
   ['2026-12-08', '新增「2026 时政与历史专题」12 道道法单选、6 道道法和历史材料题。考点速记新增数学、物理、化学及道法四科急救单，共 36 条，支持分科 A4 打印。'],
   ['2026-12-07', '八上考前复习补充150张必背卡：语文80、历史35、生物16、地理9、物理7、英语3。新增内容均归入⭐考前必背，支持按学科、八上册次与专题筛选、自测、背诵遮罩和A4挖空默写。配套空白与答案合并、重复资料去重，并修正已核对的字词、诗句答案配对及历史时间表述；全科速记共510条，其中243条考前必背。'],
@@ -2018,7 +2022,7 @@ function contentStatsHTML() {
     real && `真题 ${real} 套`,
     x4mCount && `小四门 ${x4mCount} 题`,
     '语英/小四门 243 关工坊',
-    '519 条口诀默写',
+    '537 条口诀默写',
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
@@ -2039,7 +2043,7 @@ function homeIntroHTML() {
           <span>高清 A4 原卷，参考答案可分开打印。符合条件的同步卷，每个家庭可免费试印 1 套整卷。</span>
         </button>
         <a class="home-print-card" href="./key-points.html">
-          <strong>全科 519 条 A4 默写纸</strong>
+          <strong>全科 537 条 A4 默写纸</strong>
           <span>含考前必背。挖空默写配独立答案页，期末每天练 10 分钟。</span>
         </a>
         <button type="button" class="home-print-card" data-home-tab="kp" data-home-target="knowledgeHome">
@@ -2570,16 +2574,34 @@ function earlybirdScore(results) {
   }, 0) * 10) / 10;
 }
 
-function grade7SprintCardHTML() {
-  return `<section class="card national-showcase" aria-labelledby="grade7SprintTitle">
-    <h2 id="grade7SprintTitle">🔥 七上期末数语英母题精练</h2>
-    <p class="muted">25–30 分钟反题海 A4 卷 · 配独立答案与评分解析</p>
-    <div class="national-subj-chips" role="group" aria-label="选择七上 A4 冲刺卷">
-      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-math-v2-2026"><b>打印数学</b><small>30 分钟 · 100 分</small></button>
-      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-chinese-v2-2026"><b>打印语文</b><small>25 分钟 · 60 分</small></button>
-      <button type="button" class="national-subj-chip" data-grade7-print="final-7up-english-v2-2026"><b>打印英语</b><small>25 分钟 · 80 分</small></button>
+const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
+const SPRINT_SUBJECTS = [
+  ['math', '数学', '30 分钟 · 100 分'],
+  ['chinese', '语文', '25 分钟 · 60 分'],
+  ['english', '英语', '25 分钟 · 80 分'],
+];
+function sprintMustHref(stage) {
+  const topic = SPRINT_STAGES[stage] + (stage === '7-up' ? '期末必背' : '语文期末必背');
+  return './key-points.html?' + new URLSearchParams({book: stage, must: '1', topic});
+}
+function sprintPaperId(stage, subject) {
+  return `final-${stage.replace('-', '')}-${subject}-v2-2026`;
+}
+function finalSprintCardHTML() {
+  return `<section class="card national-showcase final-sprint-card" aria-labelledby="finalSprintTitle">
+    <div class="final-sprint-head">
+      <h2 id="finalSprintTitle">🖨️ 期末数语英母题精练</h2>
+      <div class="final-sprint-stages" role="group" aria-label="选择期末冲刺册次">
+        ${Object.entries(SPRINT_STAGES).map(([stage, label]) => `<button class="drill-chip" type="button" data-sprint-stage="${stage}" aria-pressed="${stage === state.sprintStage}">${label}</button>`).join('')}
+      </div>
     </div>
-    <a class="btn text-button" href="./key-points.html?book=7-up&amp;must=1&amp;topic=${encodeURIComponent('七上期末必背')}">看七上考前 10 分钟必背卡 ›</a>
+    <div class="national-subj-chips" role="group" aria-label="选择 A4 冲刺卷">
+      ${SPRINT_SUBJECTS.map(([subject, label, details]) => `<button class="national-subj-chip" type="button" data-sprint-print="${subject}"><b>打印${label}</b><small>${details}</small></button>`).join('')}
+    </div>
+    <div class="final-sprint-footer">
+      <span class="muted">A4 · 25–30 分钟 · 答案另页</span>
+      <a class="btn text-button" data-sprint-must href="${esc(sprintMustHref(state.sprintStage))}">考前必背卡 ›</a>
+    </div>
   </section>`;
 }
 function nationalShowcaseCardHTML() {
@@ -2662,7 +2684,7 @@ function x4mGroupHTML(queue, progress) {
         <button class="btn" type="button" data-mode="random">${icon('shuffle')} 随机</button>
         <button class="btn" type="button" data-mode="unfinished">只做未做题${banks ? ` · ${fmt.format(applyMode(queue, 'unfinished', progress).length)}` : ''}</button>
         <a class="btn primary" href="./lab-x4m.html">🎮 趣味记忆+故事</a>
-        <a class="btn" href="./key-points.html">${icon('book-open')} 519 条口诀默写</a>
+        <a class="btn" href="./key-points.html">${icon('book-open')} 537 条口诀默写</a>
         ${x4mOriginals.length ? `<button class="btn" type="button" data-national-open="${x4mOriginals[0].subject}" data-national-mode="paper">中考原卷</button>` : ''}
       </div>
     </div>
@@ -2917,7 +2939,7 @@ function x4mShowcaseCardHTML(compact = true) {
     </div>
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–5 课已上线）· 每集前 10 分钟免费 →</a>
-      <a class="btn" href="./key-points.html">📝 519 条带口诀 A4 默写纸</a>
+      <a class="btn" href="./key-points.html">📝 537 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
     </div>
@@ -3068,7 +3090,7 @@ function renderHome(focus = '') {
       </section>
     </div>
     <div class="home-tab-panel" data-tab-panel="papers" ${homeTab !== 'papers' ? 'hidden' : ''}>
-      ${grade7SprintCardHTML()}
+      ${finalSprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${contentStatsHTML()}
@@ -3155,8 +3177,16 @@ function rerenderHomeInPlace(anchorId) {
 }
 // 首屏几张卡（学期、早鸟卷、小升初、同步卷）的事件：完整首页和轻首页共用
 function wireTopCards() {
-  view.querySelectorAll('[data-grade7-print]').forEach(btn => btn.addEventListener('click', () => {
-    void claudePaperAction(btn.dataset.grade7Print, 'print');
+  const sprintCard = byId('finalSprintTitle')?.closest('section');
+  sprintCard?.querySelectorAll('[data-sprint-stage]').forEach(btn => btn.addEventListener('click', () => {
+    state.sprintStage = btn.dataset.sprintStage;
+    sprintCard.querySelectorAll('[data-sprint-stage]').forEach(option => {
+      option.setAttribute('aria-pressed', String(option === btn));
+    });
+    sprintCard.querySelector('[data-sprint-must]').href = sprintMustHref(state.sprintStage);
+  }));
+  sprintCard?.querySelectorAll('[data-sprint-print]').forEach(btn => btn.addEventListener('click', () => {
+    void claudePaperAction(sprintPaperId(state.sprintStage, btn.dataset.sprintPrint), 'print');
   }));
   view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
     rememberHomePosition();
@@ -3268,7 +3298,7 @@ function renderLiteHome() {
   view.innerHTML = `
     ${homeIntroHTML()}
     <div class="home-tab-panel" data-tab-panel="papers" ${state.homeTab !== 'papers' ? 'hidden' : ''}>
-      ${grade7SprintCardHTML()}
+      ${finalSprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${state.stage === '7-up' ? xscCardHTML() : ''}

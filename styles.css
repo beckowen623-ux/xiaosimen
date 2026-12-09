@@ -785,6 +785,18 @@ body { font-variant-numeric: tabular-nums; }
 .national-subj-chip:hover { border-color: #2f7d64; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(20, 92, 71, .08); }
 .national-subj-chip b { font-size: 13.5px; font-weight: 700; }
 .national-subj-chip small { font-size: 11.5px; color: #196b53; background: #e9f5ef; padding: 2px 6px; border-radius: 999px; font-weight: 600; }
+.final-sprint-card { padding-block: 12px; }
+.final-sprint-head, .final-sprint-footer { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.final-sprint-head h2 { margin: 0; }
+.final-sprint-stages { display: flex; gap: 4px; }
+.final-sprint-stages .drill-chip { min-height: 32px; padding: 4px 9px; white-space: nowrap; }
+.final-sprint-card .national-subj-chips { margin-top: 6px; }
+.final-sprint-footer { font-size: 12px; }
+.final-sprint-footer .btn { min-height: 32px; padding: 3px 0 3px 8px; }
+@media (max-width: 420px) {
+  .final-sprint-card .national-subj-chip { min-height: 38px; justify-content: center; }
+  .final-sprint-card .national-subj-chip small { display: none; }
+}
 @media (max-width: 520px) {
   .national-subj-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .national-subj-chip { padding: 7px 8px; flex-direction: column; align-items: flex-start; gap: 3px; }
