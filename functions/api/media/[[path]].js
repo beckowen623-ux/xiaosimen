@@ -1,6 +1,6 @@
 // 公开只读 R2 代理，支持演播室素材与 L3 讲题视频的分段读取。
 const SHOW_KEY = /^shows\/[a-z0-9][a-z0-9._/-]{0,120}\.(?:mp4|webm|jpg|jpeg|webp|png|mp3)$/i;
-const L3_VIDEO_KEY = /^videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-3]\.mp4$/;
+const L3_VIDEO_KEY = /^videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-9]\.mp4$/;
 
 export async function onRequestGet({ request, env, params }) {
   return serveMedia(request, env, params, false);

@@ -262,15 +262,16 @@ const mediaContext = (key, options) => ({
   request: new Request('https://x4m.cc.cd/api/media/' + key, options),
   env: mediaEnv, params: { path: key.split('/') },
 });
-const clipKey = 'videos/l3/final-7up-math-l3-2026-q01.mp4';
+const clipKey = 'videos/l3/final-7up-math-l3-2026-q09.mp4';
 const piece = await mediaGet(mediaContext(clipKey, { headers: { Range: 'bytes=2-5' } }));
 const clipHead = await mediaHead(mediaContext(clipKey, { method: 'HEAD' }));
 const showHead = await mediaHead(mediaContext('shows/show-01.mp4', { method: 'HEAD' }));
 const blockedMedia = await mediaGet(mediaContext('videos/l3/private.mp4'));
+const blockedQuestion = await mediaGet(mediaContext('videos/l3/final-7up-math-l3-2026-q10.mp4'));
 check(piece.status === 206 && piece.headers.get('Content-Range') === 'bytes 2-5/12' &&
   (await piece.arrayBuffer()).byteLength === 4 && mediaCalls[1]?.[1]?.offset === 2 &&
   clipHead.headers.get('Content-Type') === 'video/mp4' && clipHead.status === 200 &&
-  showHead.status === 200 && blockedMedia.status === 404 && mediaCalls.length === 4,
+  showHead.status === 200 && blockedMedia.status === 404 && blockedQuestion.status === 404 && mediaCalls.length === 4,
   'R2 讲解视频支持分段播放、兼容演播室并拒绝任意路径', 'L3 或演播室的 R2 媒体路由异常');
 
 console.log(`SMOKE CHECKS: ${ok.length} 通过，${errors.length} 失败`);

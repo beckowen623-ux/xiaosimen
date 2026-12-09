@@ -543,7 +543,7 @@
   let previewHint = "";
   function sprintMediaHTML(item, printTranscript = false) {
     const url = item.videoUrl || "";
-    if (!/^\/api\/media\/videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-3]\.mp4$/.test(url)) return "";
+    if (!/^\/api\/media\/videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-9]\.mp4$/.test(url)) return "";
     const transcript = item.videoScript ? esc(item.videoScript) : "";
     return `<div class="sprint-media no-print">
       <details class="sprint-video-box" data-sprint-video="${esc(url)}">
@@ -551,6 +551,7 @@
         <video controls playsinline preload="metadata" aria-label="讲题视频"></video>
         <p role="status" hidden>视频暂时无法播放，可以先看下方文字讲解。</p>
       </details>
+      ${item.videoNote ? `<p class="muted">${esc(item.videoNote)}</p>` : ""}
       ${transcript ? `<details class="sprint-video-script"><summary>查看文字讲解</summary><div>${transcript}</div></details>` : ""}
     </div>${printTranscript && transcript ? `<div class="sprint-video-transcript-print"><b>视频讲解文字稿</b><div>${transcript}</div></div>` : ""}`;
   }

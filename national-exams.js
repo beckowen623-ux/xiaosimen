@@ -171,7 +171,7 @@
           <span class="sprint-feature-badge">★ 期末热点母题</span>
           <b>${escape(grades[paper.stage] || paper.stage)} · ${escape(labels[paper.subject] || paper.subjectLabel)}${paper.sprintTier && paper.sprintTier !== 'L1' ? ` · ${escape(paper.sprintTier)}` : ''}</b>
           ${paper.hasVideo ? '<span class="sprint-video-badge">内含讲解视频</span>' : ''}
-          <span class="national-sprint-action">A4 打印 ›</span>
+          <span class="national-sprint-action">${paper.questionCount} 题 · A4 打印 ›</span>
         </button>`).join('')}
       </div>
     </section>`;
@@ -328,8 +328,9 @@
       parts.push(`<div class="national-options" style="margin: 8px 0 12px 16px;">${question.options.map(opt =>
         `<div style="margin: 4px 0;"><b>${escape(opt?.key || '')}.</b> ${escape(opt?.text || '')}</div>`).join('')}</div>`);
     }
-    if (question.image) {
-      parts.push(`<figure><img src="${escape(question.image)}" alt="第 ${question.number || ''} 题配图" loading="lazy"></figure>`);
+    const imageUrl = question.imageUrl || question.image;
+    if (imageUrl) {
+      parts.push(`<figure><img class="sprint-fig" src="${escape(imageUrl)}" alt="第 ${question.number || ''} 题配图" loading="lazy"></figure>`);
     }
     return parts.join('');
   }
@@ -479,7 +480,7 @@
   // ---- 给首页、打印、错题本、搜索用的接口 ----
   async function loadPaper(id) {
     const list = await getCatalog();
-    const paper = list.find(item => item.id === id);
+    const paper = list.find(item => item.id === id || item.legacyPaperId === id);
     if (!paper?.data) return [];
     return getQuestions(paper);
   }
@@ -491,7 +492,8 @@
     const wanted = [...new Set(ids)].filter(id => String(id).startsWith('national-'));
     if (!wanted.length) return [];
     const list = await getCatalog();
-    const needed = list.filter(paper => paper.data && wanted.some(id => id.startsWith(`national-${paper.id}-q`)));
+    const needed = list.filter(paper => paper.data && wanted.some(id =>
+      id.startsWith(`national-${paper.id}-q`) || (paper.legacyPaperId && id.startsWith(`national-${paper.legacyPaperId}-q`))));
     const loaded = (await Promise.all(needed.map(paper => getQuestions(paper).catch(() => [])))).flat();
     const set = new Set(wanted);
     return loaded.filter(q => set.has(q.id));

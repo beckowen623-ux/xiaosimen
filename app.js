@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '期末冲刺扩充七上数学、八上数物、九上数物化的 L1／L2／L3 微卷，共 18 套、216 题。8 张题图随 A4 试卷打印，L3 的 54 道题均配站内视频与文字讲解。'],
   ['2026-12-09', '期末冲刺新增 L2 经典压轴和 L3 学霸变式微卷各 6 套，共 36 题。七上可练数学，八上可练数学与物理，九上可练数理化。L3 的 18 道题配站内视频讲解与可打印文字稿。'],
   ['2026-12-09', '中考题库新开通的 ¥19.9 体验卡为 7 天全科体验，支持 2 台设备。已经购买的体验卡继续按原有效期使用，仍可用原码补差价升级永久版。'],
   ['2026-12-09', '上线七上、八上、九上 13 套期末热点母题卷，共 135 题，涵盖各册道法、历史、地理、生物、物理和化学。上学期 V2 冲刺卷现有 22 套，可在首页按册次和科目直接打开 A4 试卷，答案与讲题步骤另页。'],
@@ -2117,11 +2118,13 @@ function paperFromQuestions(title, questions, note = '') {
         if (q.videoUrl) {
           item.videoUrl = q.videoUrl;
           item.videoScript = q.videoScript;
+          item.videoNote = q.videoNote;
         }
       } else item.score = q.paperScore;
     }
     if (passage) item.passage = passage;
-    if (q.image) item.image = typeof q.image === 'string' ? q.image : `./data/figures/${encodeURIComponent(q.id)}.jpg`;
+    const image = questionImageUrl(q);
+    if (image) item.image = image;
     section.items.push(item);
     section.qs.push(q);
   }
@@ -2584,8 +2587,8 @@ function earlybirdScore(results) {
 const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
 const SPRINT_TIERS = {
   L1: ['基础保分', '按册次选全科练习卷'],
-  L2: ['经典压轴', '每卷 3 道压轴题 · 25 分钟'],
-  L3: ['超难变式', '每卷 3 道变式题'],
+  L2: ['经典压轴', '每科 9 道压轴题 · 可分次练'],
+  L3: ['超难变式', '每科 9 道变式题 · 配站内讲解视频'],
 };
 const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
 const SPRINT_SUBJECTS_BY_STAGE = {
@@ -2605,11 +2608,12 @@ function sprintMustHref(stage) {
 function sprintPaperButtonsHTML(stage, tier = 'L1') {
   const advanced = tier !== 'L1';
   const subjects = SPRINT_SUBJECTS_BY_STAGE[stage];
-  return (advanced ? subjects.filter(subject => ['math', 'physics', 'chemistry'].includes(subject)) : subjects).map(subject => {
+  const hasTieredPaper = subject => ['math', 'physics', 'chemistry'].includes(subject);
+  return (advanced ? subjects.filter(hasTieredPaper) : subjects).map(subject => {
     const [label, minutes, score] = SPRINT_SUBJECT_INFO[subject];
-    const ending = tier === 'L3' ? 'l3-2026' : tier === 'L2' ? 'l2-v2-2026' : 'v2-2026';
+    const ending = hasTieredPaper(subject) ? `${tier.toLowerCase()}-2026` : 'v2-2026';
     const paperId = `final-${stage.replace('-', '')}-${subject}-${ending}`;
-    const details = advanced ? '25 分钟 · 45 分' : `${minutes} 分钟 · ${score} 分`;
+    const details = advanced ? '9 题 · 135 分' : hasTieredPaper(subject) ? '18 题 · 90 分' : `${minutes} 分钟 · ${score} 分`;
     return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small></button>`;
   }).join('');
 }
@@ -2866,10 +2870,10 @@ function printCardHTML() {
 }
 async function claudePaperAction(id, action) {
   try {
-    const paper = (nationalCatalog || await window.NationalExams.catalog()).find(p => p.id === id);
+    const paper = (nationalCatalog || await window.NationalExams.catalog()).find(p => p.id === id || p.legacyPaperId === id);
     if (!paper) { toast('这份试卷暂时无法加载。'); return; }
-    const all = [...await window.NationalExams.loadPaper(id)].sort((a, b) => a.number - b.number);
-    const claim = await claimFree(action === 'phone' ? 'phone' : 'print', id, paper.title);
+    const all = [...await window.NationalExams.loadPaper(paper.id)].sort((a, b) => a.number - b.number);
+    const claim = await claimFree(action === 'phone' ? 'phone' : 'print', paper.legacyPaperId || paper.id, paper.title);
     if (claim === 'cancel') return;
     const list = claim === 'full' ? all : all.filter(q => q.preview);
     if (action === 'phone') beginPractice(list, paper?.sync ? 'sync' : 'paper');
@@ -3610,10 +3614,14 @@ function beginPractice(queue, mode, index = 0) {
   renderPractice();
 }
 
+function questionImageUrl(q) {
+  return q.imageUrl || (typeof q.image === 'string' ? q.image : q.image ? `./data/figures/${encodeURIComponent(q.id)}.jpg` : '');
+}
+
 function renderFigure(q) {
-  if (!q.image) return;
+  const src = questionImageUrl(q);
   const wrap = byId('qfig');
-  const src = typeof q.image === 'string' ? q.image : `./data/figures/${encodeURIComponent(q.id)}.jpg`;
+  if (!src || !wrap) return;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'figure-button';
@@ -4267,7 +4275,7 @@ function renderEssay(q) {
   let finished = false;
   view.innerHTML = practiceShellHTML(q, progress, {
     title: `<h1 id="questionTitle" tabindex="-1"${q.national ? ' class="national-stem"' : ''}>${esc(q.stem)}</h1>`,
-    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : q.finalSprint && q.material ? `<div class="national-reading">${materialHTML(q.material)}</div>` : ''}<div class="essay-box">
+    body: `${q.materialHtml ? `<div class="national-reading">${q.materialHtml}</div>` : q.finalSprint && q.material ? `<div class="national-reading">${materialHTML(q.material)}</div>` : ''}${questionImageUrl(q) ? '<div id="qfig"></div>' : ''}<div class="essay-box">
         <details class="method-tip"><summary>${icon('lightbulb')} 答题思路</summary><p>${esc(tip)}</p></details>
         <label class="essay-label" for="essayInput">${icon('pen-line')} 我的答案</label>
         <textarea id="essayInput" rows="7" placeholder="分点作答，例如：&#10;① ……&#10;② ……&#10;也可以先写在本子上，写完直接点「对照得分点」。">${esc(draft)}</textarea>
@@ -4277,6 +4285,7 @@ function renderEssay(q) {
     submitLabel: `${icon('list-checks')} 对照得分点`, submitDisabled: false, revealLabel: '直接看参考答案',
   });
   const finishUI = wireShell(q);
+  renderFigure(q);
   if (q.national) focusGap(q);
   const input = byId('essayInput');
   const submit = byId('submitBtn');
