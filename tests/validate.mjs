@@ -526,23 +526,51 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
   }
   console.log(`试卷填空题: ${nBlank} 道，空格数与答案数一致`);
   const { papers } = loadDataFile('data/national-catalog.js').NATIONAL_CATALOG;
-  const sprintPapers = sprintStages.flatMap(stage => [
-    {stage, subject:'math', count:14, totalScore:100, materialGroups:[]},
-    {stage, subject:'chinese', count:10, totalScore:60, materialGroups:stage === '7-up' ? [3] : [3,1]},
-    {stage, subject:'english', count:14, totalScore:80, materialGroups:[4]},
-  ]);
-  for (const {stage, subject, count, totalScore, materialGroups} of sprintPapers) {
+  const baseSprintSubjects = ['math', 'chinese', 'english'];
+  const sprintSubjects = {
+    '7-up': [...baseSprintSubjects, 'daode', 'lishi', 'dili', 'shengwu'],
+    '8-up': [...baseSprintSubjects, 'physics', 'daode', 'lishi', 'dili', 'shengwu'],
+    '9-up': [...baseSprintSubjects, 'physics', 'chemistry', 'daode', 'lishi'],
+  };
+  const sprintSizes = { math: [14, 100, 30], chinese: [10, 60, 25], english: [14, 80, 25],
+    physics: [12, 80, 25], chemistry: [11, 60, 20] };
+  const sprintPapers = sprintStages.flatMap(stage => sprintSubjects[stage].map(subject => ({stage, subject})));
+  if (papers.filter(paper => paper.finalSprint).length !== sprintPapers.length) fail('上学期期末冲刺卷应合计 22 套');
+  const htmlStart = appSrc.indexOf('const SPRINT_STAGES =');
+  const htmlEnd = appSrc.indexOf('function finalSprintCardHTML()', htmlStart);
+  const renderSprintButtons = vm.runInNewContext(appSrc.slice(htmlStart, htmlEnd) + '\nsprintPaperButtonsHTML');
+  for (const stage of sprintStages) {
+    const ids = [...renderSprintButtons(stage).matchAll(/data-sprint-print="([^"]+)"/g)].map(match => match[1]);
+    const wanted = sprintSubjects[stage].map(subject => `final-${stage.replace('-', '')}-${subject}-v2-2026`);
+    if (String(ids) !== String(wanted)) fail(`${stage}: 首页打印按钮的科目或册次不符`);
+  }
+  for (const {stage, subject} of sprintPapers) {
+    const [count, totalScore, minutes] = sprintSizes[subject] || [10, 50, 15];
+    const materialGroups = subject === 'chinese' ? (stage === '7-up' ? [3] : [3, 1]) : subject === 'english' ? [4] : [];
     const id = `final-${stage.replace('-', '')}-${subject}-v2-2026`;
     const matches = papers.filter(paper => paper.id === id);
+    const paper = matches[0];
     const qs = nationalPapers[id] || [];
-    if (matches.length !== 1 || !matches[0].finalSprint || matches[0].stage !== stage ||
-        matches[0].questionCount !== count || qs.length !== count ||
+    if (matches.length !== 1 || !paper.finalSprint || paper.stage !== stage || paper.subject !== subject ||
+        paper.data !== `./data/national/${id}.js` || paper.questionCount !== count || qs.length !== count ||
         qs.reduce((sum, q) => sum + q.paperScore, 0) !== totalScore) fail(`${id}: 目录、题量或总分错误`);
+    if (!baseSprintSubjects.includes(subject) && (paper?.totalScore !== totalScore || paper?.recommendedMinutes !== minutes)) {
+      fail(`${id}: 新卷目录的总分或建议时长缺失`);
+    }
+    const sections = Object.entries(paper?.sections || {});
+    if (sections.reduce((sum, [, n]) => sum + n, 0) !== count) fail(`${id}: 大题题数未覆盖整卷`);
+    for (const [name, sectionCount] of sections) {
+      const rows = qs.filter(q => q.section === name);
+      const points = Number(name.match(/共\s*(\d+)\s*分/)?.[1]);
+      if (rows.length !== sectionCount || (points && rows.reduce((sum, q) => sum + q.paperScore, 0) !== points)) {
+        fail(`${id}: ${name} 题数或分值不符`);
+      }
+    }
     const materials = new Map();
     for (const {material} of qs) if (material) materials.set(material, (materials.get(material) || 0) + 1);
     if (String([...materials.values()]) !== String(materialGroups)) fail(`${id}: 共享材料缺失或不一致`);
     for (const [i, q] of qs.entries()) {
-      if (q.number !== i + 1 || q.paperId !== id || q.stage !== stage || !q.finalSprint ||
+      if (q.number !== i + 1 || q.paperId !== id || q.stage !== stage || q.subject !== subject || !q.finalSprint ||
           q.id !== `national-${id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 冲刺卷题号、册次或分值错误`);
       if (q.type === 'essay' && (!q.sample || q.points.reduce((sum, p) => sum + p.score, 0) !== q.paperScore)) fail(`${q.id}: 参考答案或采分点错误`);
     }

@@ -160,7 +160,7 @@
   function sprintPaperListHTML() {
     if (state.mode !== 'paper' || state.region || state.year) return '';
     const grades = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
-    const papers = catalog.filter(paper => paper.finalSprint && paper.id.includes('v2-2026') &&
+    const papers = catalog.filter(paper => paper.finalSprint &&
       (state.subject === 'all' || paper.subject === state.subject))
       .sort((a, b) => a.stage.localeCompare(b.stage));
     if (!papers.length) return '';

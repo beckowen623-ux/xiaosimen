@@ -1732,6 +1732,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-09', '上线七上、八上、九上 13 套期末热点母题卷，共 135 题，涵盖各册道法、历史、地理、生物、物理和化学。上学期 V2 冲刺卷现有 22 套，可在首页按册次和科目直接打开 A4 试卷，答案与讲题步骤另页。'],
   ['2026-12-09', '八上、九上新增数语英 6 套 V2 期末 A4 精练卷，共 76 题，配独立答案与三段式评分解析。新增 18 张考前必背卡，支持按册次和科目筛选打印。七上语文题干和英语范文词数同步校正。'],
   ['2026-12-09', '七上期末新增数语英 3 套 A4 冲刺卷，共 38 题。数学 30 分钟，语文和英语各 25 分钟，配独立答案与评分解析。全科默写纸同步新增数语英各 3 张七上考前必背卡。'],
   ['2026-12-08', '新增「2026 时政与历史专题」12 道道法单选、6 道道法和历史材料题。考点速记新增数学、物理、化学及道法四科急救单，共 36 条，支持分科 A4 打印。'],
@@ -2575,17 +2576,27 @@ function earlybirdScore(results) {
 }
 
 const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
-const SPRINT_SUBJECTS = [
-  ['math', '数学', '30 分钟 · 100 分'],
-  ['chinese', '语文', '25 分钟 · 60 分'],
-  ['english', '英语', '25 分钟 · 80 分'],
-];
+const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
+const SPRINT_SUBJECTS_BY_STAGE = {
+  '7-up': [...SPRINT_ALL_STAGES, 'daode', 'lishi', 'dili', 'shengwu'],
+  '8-up': [...SPRINT_ALL_STAGES, 'physics', 'daode', 'lishi', 'dili', 'shengwu'],
+  '9-up': [...SPRINT_ALL_STAGES, 'physics', 'chemistry', 'daode', 'lishi'],
+};
+const SPRINT_SUBJECT_INFO = {
+  math: ['数学', 30, 100], chinese: ['语文', 25, 60], english: ['英语', 25, 80],
+  physics: ['物理', 25, 80], chemistry: ['化学', 20, 60],
+  daode: ['道德与法治', 15, 50], lishi: ['历史', 15, 50], dili: ['地理', 15, 50], shengwu: ['生物', 15, 50],
+};
 function sprintMustHref(stage) {
   const topic = SPRINT_STAGES[stage] + (stage === '7-up' ? '期末必背' : '语文期末必背');
   return './key-points.html?' + new URLSearchParams({book: stage, must: '1', topic});
 }
-function sprintPaperId(stage, subject) {
-  return `final-${stage.replace('-', '')}-${subject}-v2-2026`;
+function sprintPaperButtonsHTML(stage) {
+  return SPRINT_SUBJECTS_BY_STAGE[stage].map(subject => {
+    const [label, minutes, score] = SPRINT_SUBJECT_INFO[subject];
+    const paperId = `final-${stage.replace('-', '')}-${subject}-v2-2026`;
+    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${minutes} 分钟 · ${score} 分</small></button>`;
+  }).join('');
 }
 function finalSprintCardHTML() {
   return `<section class="card national-showcase final-sprint-card" aria-labelledby="finalSprintTitle">
@@ -2599,11 +2610,11 @@ function finalSprintCardHTML() {
         <a class="btn text-button" data-sprint-must href="${esc(sprintMustHref(state.sprintStage))}">考前必背卡 ›</a>
       </div>
     </div>
-    <div class="national-subj-chips" role="group" aria-label="选择 A4 冲刺卷">
-      ${SPRINT_SUBJECTS.map(([subject, label, details]) => `<button class="national-subj-chip" type="button" data-sprint-print="${subject}"><b>打印${label}</b><small>${details}</small></button>`).join('')}
+    <div class="national-subj-chips" data-sprint-papers role="group" aria-label="选择 A4 冲刺卷">
+      ${sprintPaperButtonsHTML(state.sprintStage)}
     </div>
     <div class="final-sprint-footer">
-      <span class="muted">不刷题海 · 25–30 分钟做完 · 答案与讲题步骤另页</span>
+      <span class="muted">不刷题海 · 15–30 分钟做完 · 答案与讲题步骤另页</span>
     </div>
   </section>`;
 }
@@ -3181,16 +3192,20 @@ function rerenderHomeInPlace(anchorId) {
 // 首屏几张卡（学期、早鸟卷、小升初、同步卷）的事件：完整首页和轻首页共用
 function wireTopCards() {
   const sprintCard = byId('finalSprintTitle')?.closest('section');
+  const sprintPapers = sprintCard?.querySelector('[data-sprint-papers]');
   sprintCard?.querySelectorAll('[data-sprint-stage]').forEach(btn => btn.addEventListener('click', () => {
+    if (state.sprintStage === btn.dataset.sprintStage) return;
     state.sprintStage = btn.dataset.sprintStage;
     sprintCard.querySelectorAll('[data-sprint-stage]').forEach(option => {
       option.setAttribute('aria-pressed', String(option === btn));
     });
+    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage);
     sprintCard.querySelector('[data-sprint-must]').href = sprintMustHref(state.sprintStage);
   }));
-  sprintCard?.querySelectorAll('[data-sprint-print]').forEach(btn => btn.addEventListener('click', () => {
-    void claudePaperAction(sprintPaperId(state.sprintStage, btn.dataset.sprintPrint), 'print');
-  }));
+  sprintPapers?.addEventListener('click', event => {
+    const button = event.target.closest('[data-sprint-print]');
+    if (button) void claudePaperAction(button.dataset.sprintPrint, 'print');
+  });
   view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
     rememberHomePosition();
     void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });

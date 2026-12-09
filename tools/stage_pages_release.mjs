@@ -69,7 +69,7 @@ for (const name of readdirSync(join(publicData, "national")).sort()) {
 const nationalScript = join(output, "national-exams.js");
 const nationalVersion = nationalHash.digest("hex").slice(0, 12);
 const catalogName = `national-catalog-${nationalVersion}.js`;
-const versionedCatalog = baseNationalCatalog.replace(/\.\/data\/national\/(final-[789]up-(?:math|chinese|english)-v2-2026)\.js/g, (url, id) => {
+const versionedCatalog = baseNationalCatalog.replace(/\.\/data\/national\/(final-[789]up-[a-z]+-v2-2026)\.js/g, (url, id) => {
   const dir = join(publicData, "national");
   const source = readFileSync(join(dir, `${id}.js`));
   const hash = createHash("sha256").update(source).digest("hex").slice(0, 10);
