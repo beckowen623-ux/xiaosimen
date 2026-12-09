@@ -67,10 +67,19 @@ for (const name of readdirSync(join(publicData, "national")).sort()) {
 }
 const nationalScript = join(output, "national-exams.js");
 const nationalVersion = nationalHash.digest("hex").slice(0, 12);
-writeFileSync(nationalScript, readFileSync(nationalScript, "utf8").replace("__NATIONAL_VERSION__", nationalVersion));
-// index.html 里预加载真题目录，网址必须和 national-exams.js 里一模一样，才不会下两次
+const catalogName = `national-catalog-${nationalVersion}.js`;
+copyFileSync(join(publicData, "national-catalog.js"), join(publicData, catalogName));
+const catalogReference = "national-catalog.js?v=__NATIONAL_VERSION__";
+const nationalSource = readFileSync(nationalScript, "utf8").replace(catalogReference, catalogName);
+const nationalScriptHash = createHash("sha256").update(nationalSource).digest("hex").slice(0, 10);
+const nationalScriptName = `national-exams-${nationalScriptHash}.js`;
+writeFileSync(nationalScript, nationalSource);
+writeFileSync(join(output, nationalScriptName), nationalSource);
+// 目录与加载脚本使用独立版本路径，旧边缘缓存按路径返回时也不会混用目录。
 const indexOutput = join(output, "index.html");
-writeFileSync(indexOutput, readFileSync(indexOutput, "utf8").replace("__NATIONAL_VERSION__", nationalVersion));
+writeFileSync(indexOutput, readFileSync(indexOutput, "utf8")
+  .replace(catalogReference, catalogName)
+  .replace(/national-exams\.js\?v=[\w-]+/, nationalScriptName));
 
 // 知识点数据（data/knowledge-*.js）按内容生成版本号，填进 knowledge.js
 const knowledgeHash = createHash("sha256");

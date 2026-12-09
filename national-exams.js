@@ -9,7 +9,8 @@
   const state = { subject: 'all', region: '', year: '', mode: 'paper', paper: null, showAnswers: false };
   const pending = new Map();
   const papers = new Map();
-  const dataVersion = '__NATIONAL_VERSION__';
+  const catalogUrl = './data/national-catalog.js?v=__NATIONAL_VERSION__';
+  const dataVersion = (catalogUrl.match(/national-catalog-([a-f0-9]+)\.js$/) || [null, 'dev'])[1];
   let catalog;
   // “全国中考真题”页只放真题：早鸟卷、同步章节卷、精编模拟卷在首页有自己的入口（本周一卷等仍会用到它们的题）
   const isExamPaper = paper => !paper.earlybird && !paper.sync && !paper.claude && !paper.finalSprint;
@@ -43,7 +44,7 @@
 
   async function getCatalog() {
     if (!catalog) {
-      await loadScript('./data/national-catalog.js?v=' + dataVersion);
+      await loadScript(catalogUrl);
       if (!window.NATIONAL_CATALOG?.papers) throw new Error('真题目录暂时不可用。');
       catalog = window.NATIONAL_CATALOG.papers;
     }
