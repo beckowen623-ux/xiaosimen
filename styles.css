@@ -808,9 +808,22 @@ body { font-variant-numeric: tabular-nums; }
 .final-sprint-stages { display: flex; gap: 4px; }
 .final-sprint-stages .drill-chip { min-height: 32px; padding: 4px 9px; white-space: nowrap; }
 .final-sprint-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
-.final-sprint-tiers .drill-chip { min-height: 34px; padding: 3px; font-size: 12px; }
+.final-sprint-tiers .drill-chip { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 44px; padding: 3px; font-size: 12px; }
+.final-sprint-tiers .sprint-tier-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .final-sprint-tiers [data-sprint-tier="L3"] { border-color: var(--sprint-cinnabar); }
 .final-sprint-tiers [data-sprint-tier="L3"][aria-pressed="true"] { background: var(--sprint-cinnabar); }
+.sprint-video-badge, .final-sprint-tiers .sprint-video-badge {
+  display: inline-block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #b83b2a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.final-sprint-tiers [data-sprint-tier="L3"][aria-pressed="true"] .sprint-video-badge { background: #fffbf2; color: #923525; }
 .final-sprint-card .national-subj-chips { margin-top: 6px; }
 .final-sprint-footer { margin-top: 5px; font-size: 12px; }
 .final-sprint-links .btn { min-height: 32px; padding: 3px 0; font-size: 12px; }

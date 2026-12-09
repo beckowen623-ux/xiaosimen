@@ -2585,7 +2585,7 @@ const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
 const SPRINT_TIERS = {
   L1: ['基础保分', '按册次选全科练习卷'],
   L2: ['经典压轴', '每卷 3 道压轴题 · 25 分钟'],
-  L3: ['超难变式', '每卷 3 道变式题 · 含视频解析'],
+  L3: ['超难变式', '每卷 3 道变式题'],
 };
 const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
 const SPRINT_SUBJECTS_BY_STAGE = {
@@ -2626,7 +2626,10 @@ function finalSprintCardHTML() {
       </div>
     </div>
     <div class="final-sprint-tiers" role="group" aria-label="选择冲刺难度">
-      ${Object.entries(SPRINT_TIERS).map(([tier, [label]]) => `<button class="drill-chip" type="button" data-sprint-tier="${tier}" aria-pressed="${tier === state.sprintTier}">${tier} ${label}</button>`).join('')}
+      ${Object.entries(SPRINT_TIERS).map(([tier, [label]]) => `<button class="drill-chip" type="button" data-sprint-tier="${tier}" aria-pressed="${tier === state.sprintTier}">
+        <span class="sprint-tier-label">${tier} ${label}</span>
+        ${tier === 'L3' ? '<span class="sprint-video-badge">内含讲解视频</span>' : ''}
+      </button>`).join('')}
     </div>
     <div class="national-subj-chips" data-sprint-papers role="group" aria-label="选择 A4 冲刺卷">
       ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier)}

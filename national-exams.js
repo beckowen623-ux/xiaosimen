@@ -170,7 +170,8 @@
         ${papers.map(paper => `<button class="card national-sprint-paper" type="button" data-sprint-list-print="${escape(paper.id)}">
           <span class="sprint-feature-badge">★ 期末热点母题</span>
           <b>${escape(grades[paper.stage] || paper.stage)} · ${escape(labels[paper.subject] || paper.subjectLabel)}${paper.sprintTier && paper.sprintTier !== 'L1' ? ` · ${escape(paper.sprintTier)}` : ''}</b>
-          <span class="national-sprint-action">${paper.hasVideo ? '含视频解析 · ' : ''}A4 打印 ›</span>
+          ${paper.hasVideo ? '<span class="sprint-video-badge">内含讲解视频</span>' : ''}
+          <span class="national-sprint-action">A4 打印 ›</span>
         </button>`).join('')}
       </div>
     </section>`;
