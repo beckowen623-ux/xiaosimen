@@ -2032,7 +2032,7 @@ function contentStatsHTML() {
   ].filter(Boolean);
   return items.length ? `<p class="content-stats" aria-label="题库现有内容">${items.join(' · ')}</p>` : '';
 }
-function homeIntroHTML() {
+function homeTopHTML() {
   return `<section class="home-intro editorial-hero print-home">
     <div class="editorial-hero-copy">
       <h1 id="homeTitle" tabindex="-1">孩子不碰手机，家长打印 A4 就能练</h1>
@@ -2058,8 +2058,13 @@ function homeIntroHTML() {
         </button>
       </div>
     </section>
-    ${window.X4MPrintHelp?.html() || ''}
-  </section>`;
+    <a class="home-print-card home-studio-link" href="./lab-x4m.html?tab=studio">
+      <strong>历史考点演播室 ›</strong>
+      <span>双主持讲历史 · 每集前 10 分钟免费试看</span>
+    </a>
+  </section>
+  ${finalSprintCardHTML()}
+  ${window.X4MPrintHelp?.html() || ''}`;
 }
 function weeklyCardHTML(progress) {
   const subject = weeklySubjectNow();
@@ -3103,7 +3108,7 @@ function renderHome(focus = '') {
     ['review', '📕 错题更多'],
   ];
   view.innerHTML = `
-    ${homeIntroHTML()}
+    ${homeTopHTML()}
     <nav class="home-tabs" role="tablist" aria-label="首页功能导航">
       ${homeTabs.map(([k, label]) => `<button type="button" class="home-tab-btn" role="tab" data-home-tab="${k}" aria-selected="${homeTab === k}">${label}</button>`).join('')}
     </nav>
@@ -3135,7 +3140,6 @@ function renderHome(focus = '') {
       </section>
     </div>
     <div class="home-tab-panel" data-tab-panel="papers" ${homeTab !== 'papers' ? 'hidden' : ''}>
-      ${finalSprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${contentStatsHTML()}
@@ -3354,9 +3358,8 @@ function renderLiteHome() {
   if (location.hash === '#national') return;
   document.body.classList.remove('practice');
   view.innerHTML = `
-    ${homeIntroHTML()}
+    ${homeTopHTML()}
     <div class="home-tab-panel" data-tab-panel="papers" ${state.homeTab !== 'papers' ? 'hidden' : ''}>
-      ${finalSprintCardHTML()}
       ${nationalShowcaseCardHTML()}
       ${stageBarHTML()}
       ${state.stage === '7-up' ? xscCardHTML() : ''}

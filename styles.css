@@ -1069,7 +1069,7 @@ body { font-variant-numeric: tabular-nums; }
 }
 .print-home h1 { margin: 0; }
 .print-home-lead { color: var(--muted); font-size: 14px; }
-.home-print-section, .print-home > .print-tip { grid-column: 1 / -1; }
+.home-print-section, .home-studio-link { grid-column: 1 / -1; }
 .home-print-section h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 17px; }
 .home-print-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .home-print-card {
@@ -1084,6 +1084,16 @@ body { font-variant-numeric: tabular-nums; }
   color: var(--ink);
   text-align: left;
   text-decoration: none;
+}
+.home-print-card.home-studio-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  min-height: 44px;
+  border-color: var(--line);
+  background: var(--gold);
 }
 .home-print-card.is-primary { border-color: var(--green); background: var(--green-soft); }
 .home-print-card:hover { border-color: var(--green); }
