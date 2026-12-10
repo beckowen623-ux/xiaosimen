@@ -68,13 +68,16 @@
 .sprint-video-script { margin: 6px 0; }
 .sprint-video-script > div { margin-top: 5px; white-space: pre-line; }
 .sprint-video-transcript-print { display: none; }
+.sprint-review { margin: 7px 0 0; padding: 5px 8px; border: 1px solid #e2c792; border-radius: 6px; background: #fffbf2; color: #5e402d; font-size: 13px; white-space: normal; }
+.sprint-review summary { cursor: pointer; font-weight: 700; }
+.sprint-review p { margin: 4px 0 0; }
 @media print {
   body.sprint-printing > :not(.sprint-overlay) { display: none !important; }
   body.sprint-printing .sprint-overlay { position: static; background: #fff; }
   .sprint-bar, .print-help, .sprint-sample-offer { display: none !important; }
   .sprint-paper { overflow: visible; max-width: none; padding: 0; font-size: 13pt; }
   .sprint-answers { break-before: page; }
-  .sprint-media { display: none !important; }
+  .sprint-media, .sprint-review { display: none !important; }
   .sprint-video-transcript-print { display: block; margin-top: 7px; white-space: pre-line; }
 }
 .sprint-story { margin: 6px 0; font-size: 14px; line-height: 1.7; color: #3d4a46; }

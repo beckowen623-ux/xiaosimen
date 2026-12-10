@@ -534,20 +534,16 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
   };
   const sprintSizes = { math: [14, 100, 30], chinese: [10, 60, 25], english: [14, 80, 25],
     physics: [12, 80, 25], chemistry: [11, 60, 20] };
+  const isStem = subject => ['math', 'physics', 'chemistry'].includes(subject);
   const isLanguage = subject => ['chinese', 'english'].includes(subject);
-  const tieredSubjects = {
-    '7-up': baseSprintSubjects,
-    '8-up': [...baseSprintSubjects, 'physics'],
-    '9-up': [...baseSprintSubjects, 'physics', 'chemistry'],
-  };
-  const languageSizes = {L1: [16, 80], L2: [8, 80], L3: [6, 90]};
+  const nonStemSizes = {L1: [16, 80], L2: [8, 80], L3: [6, 90]};
   const tiers = ['L1', 'L2', 'L3'];
   const sprintId = (stage, subject, suffix) => `final-${stage.replace('-', '')}-${subject}-${suffix}`;
   const sprintPapers = sprintStages.flatMap(stage => [
     ...sprintSubjects[stage].map(subject => ({stage, subject, tier: 'L1', expanded: false})),
-    ...tiers.flatMap(tier => tieredSubjects[stage].map(subject => ({stage, subject, tier, expanded: true}))),
+    ...tiers.flatMap(tier => sprintSubjects[stage].map(subject => ({stage, subject, tier, expanded: true}))),
   ]);
-  if (papers.filter(paper => paper.finalSprint).length !== 46 || retiredPapers.length !== 12) fail('目录应显示 46 套冲刺卷，兼容 12 套归档卷');
+  if (papers.filter(paper => paper.finalSprint).length !== 66 || retiredPapers.length !== 22) fail('目录应显示 66 套冲刺卷，兼容 22 套归档卷');
   const htmlStart = appSrc.indexOf('const SPRINT_STAGES =');
   const htmlEnd = appSrc.indexOf('function finalSprintCardHTML()', htmlStart);
   const renderSprintButtons = vm.runInNewContext(appSrc.slice(htmlStart, htmlEnd) + '\nsprintPaperButtonsHTML');
@@ -555,8 +551,7 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     for (const tier of tiers) {
       const html = renderSprintButtons(stage, tier);
       const ids = [...html.matchAll(/data-sprint-print="([^"]+)"/g)].map(match => match[1]);
-      const wanted = (tier === 'L1' ? sprintSubjects : tieredSubjects)[stage].map(subject =>
-        sprintId(stage, subject, tieredSubjects[stage].includes(subject) ? tier.toLowerCase() + '-2026' : 'v2-2026'));
+      const wanted = sprintSubjects[stage].map(subject => sprintId(stage, subject, tier.toLowerCase() + '-2026'));
       const badges = [...html.matchAll(/data-sprint-print="([^"]+)"[^>]*>[\s\S]*?<\/button>/g)]
         .filter(match => match[0].includes('sprint-video-badge')).map(match => match[1]);
       const videoIds = tier === 'L3' ? wanted.filter(id => /-(?:math|physics|chemistry)-/.test(id)) : [];
@@ -568,11 +563,14 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
   const imageUrls = new Set();
   let stemCount = 0;
   let languageCount = 0;
+  let otherCount = 0;
+  const activeIds = new Set();
   for (const {stage, subject, tier, expanded} of sprintPapers) {
     const language = isLanguage(subject);
-    const hasVideo = expanded && !language && tier === 'L3';
-    const archived = !expanded && tieredSubjects[stage].includes(subject);
-    const [count, totalScore, minutes] = expanded ? (language ? languageSizes[tier] : tier === 'L1' ? [18, 90] : [9, 135]) : (sprintSizes[subject] || [10, 50, 15]);
+    const stem = isStem(subject);
+    const hasVideo = expanded && stem && tier === 'L3';
+    const archived = !expanded;
+    const [count, totalScore, minutes] = expanded ? (stem ? tier === 'L1' ? [18, 90] : [9, 135] : nonStemSizes[tier]) : (sprintSizes[subject] || [10, 50, 15]);
     const materialGroups = tier !== 'L1' ? [] : subject === 'chinese' ? (stage === '7-up' ? [3] : [3, 1]) : subject === 'english' ? [4] : [];
     const id = sprintId(stage, subject, expanded ? tier.toLowerCase() + '-2026' : 'v2-2026');
     const matches = (archived ? retiredPapers : papers).filter(paper => paper.id === id);
@@ -588,11 +586,12 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     }
     const replacesPaperId = expanded && tier === 'L1' ? sprintId(stage, subject, 'v2-2026') : undefined;
     if (paper?.replacesPaperId !== replacesPaperId) fail(`${id}: L1 归档卷兼容路径错误`);
-    const legacyPaperId = tier === 'L2' && !language ? sprintId(stage, subject, 'l2-v2-2026') : undefined;
+    const legacyPaperId = tier === 'L2' && stem ? sprintId(stage, subject, 'l2-v2-2026') : undefined;
     if (paper?.legacyPaperId !== legacyPaperId || (legacyPaperId && papers.some(p => p.id === legacyPaperId))) fail(`${id}: L2 旧卷兼容路径错误`);
     if (hasVideo && paper?.videoCount !== count) fail(`${id}: 视频目录题数不符`);
     if (expanded && language) languageCount += qs.length;
-    if (expanded && !language) stemCount += qs.length;
+    if (expanded && stem) stemCount += qs.length;
+    if (expanded && !stem && !language) otherCount += qs.length;
     const sections = Object.entries(paper?.sections || {});
     if (sections.reduce((sum, [, n]) => sum + n, 0) !== count) fail(`${id}: 大题题数未覆盖整卷`);
     for (const [name, sectionCount] of sections) {
@@ -610,8 +609,12 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
           q.id !== `national-${legacyPaperId && i < 3 ? legacyPaperId : id}-q${String(i + 1).padStart(2, '0')}` || !(q.paperScore > 0)) fail(`${q.id}: 冲刺卷题号、册次或分值错误`);
       if (q.type === 'essay' && (!q.sample || q.points.reduce((sum, p) => sum + p.score, 0) !== q.paperScore)) fail(`${q.id}: 参考答案或采分点错误`);
       if (expanded) {
-        const allowedTypes = language && tier === 'L1' ? ['single', 'blank', 'essay'] : ['essay'];
-        if (q.sprintTier !== tier || !allowedTypes.includes(q.type) || q.paperScore !== totalScore / count || !q.stem || !q.explanation || q.points?.some(p => !p.text || !(p.score > 0))) fail(`${q.id}: 等级、题型、分值或解析有误`);
+        if (activeIds.has(q.id)) fail(`${q.id}: 公开冲刺卷题号重复`);
+        activeIds.add(q.id);
+        const allowedTypes = !stem && tier === 'L1' ? ['single', 'blank', 'essay'] : ['essay'];
+        const exactPoints = stem || language || tier !== 'L1';
+        if (q.sprintTier !== tier || !allowedTypes.includes(q.type) || (exactPoints && q.paperScore !== totalScore / count) || !q.stem || !q.explanation || q.points?.some(p => !p.text || !(p.score > 0))) fail(`${q.id}: 等级、题型、分值或解析有误`);
+        if (!stem && !language && tier === 'L3' && (!q.kp || !q.trap)) fail(`${q.id}: 缺核心考点或易错点`);
         if (q.type === 'single' && (q.options?.length !== 4 || q.answer?.length !== 1 || !q.options.some(o => o.key === q.answer[0]))) fail(`${q.id}: 选择题选项或答案有误`);
         if (q.type === 'blank' && q.blanks.some((alts, i) => !alts.length || !alts.includes(q.answer[i]))) fail(`${q.id}: 填空题答案有误`);
       }
@@ -627,8 +630,8 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     }
     console.log(`${id}: ${qs.length} 题，${totalScore} 分`);
   }
-  if (stemCount !== 216 || languageCount !== 180) fail('扩容卷应为数理化 216 题、语英 180 题');
-  if (imageUrls.size !== 8) fail('扩容卷必须包含 8 张独立题图');
+  if (stemCount !== 216 || languageCount !== 180 || otherCount !== 300) fail('扩容卷应为数理化 216 题、语英 180 题、政史地生 300 题');
+  if (imageUrls.size !== 12) fail('扩容卷必须包含 12 张独立题图');
   if (videoUrls.size !== 54) fail('L3 必须包含 54 条独立视频');
   const grade7Chinese = nationalPapers['final-7up-chinese-l1-2026'];
   const quotedIdioms = ['喜出望外', '咄咄逼人', '见异思迁', '杞人忧天'];

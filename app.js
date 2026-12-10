@@ -1738,6 +1738,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-10', '七至九上新增道法、历史、地理和生物分层卷 30 套、300 题，附 4 张 A4 配图。上册各年级现有 66 套 L1／L2／L3 冲刺卷，L3 解析可展开查看核心考点和易错提醒。'],
   ['2026-12-10', '《🎬 考点演播室》重磅上架历史初二上第 7 课《义和团运动和八国联军侵华》完整版（17 分 18 秒男女双主持，11 张高频考点自动弹横幅，涵盖“扶清灭洋”两点论、八国联军口诀、廊坊大捷与聂士成、《辛丑条约》“洋人的朝廷”与半殖民地化四步走闭环，第 1–7 课均提供前 3 分钟免费试看）。'],
   ['2026-12-10', '中考真题原卷和参考答案可免费查看。每个家庭可从原卷与符合条件的练习卷中选 1 套免费打印，选中的同一套可重复打印。'],
   ['2026-12-10', '期末冲刺每卷开放 1 道样题，可看答案与解析、试做或打印。完整版可打印整卷与独立答案页，并查看 L3 理科视频讲解。历史考点演播室每集开放前 3 分钟试看。'],
@@ -2128,6 +2129,7 @@ function paperFromQuestions(title, questions, note = '') {
       item = { type: 'essay', kind, tag, material: q.material || '', stem: q.stem || '', score: q.score ?? (q.paperScore ?? null), points: (q.points || []).map(p => ({ text: p?.text || '', score: p?.score ?? null })), sample: q.sample || '', explanation: q.explanation || '', source: q.source || '' };
     }
     if (q.finalSprint) {
+      if (q.sprintTier === 'L3') Object.assign(item, { sprintTier: q.sprintTier, kp: q.kp, trap: q.trap });
       if (item.type === 'essay') {
         item.material = '';
         item.printDetails = item.explanation;
@@ -2603,7 +2605,7 @@ function earlybirdScore(results) {
 const SPRINT_STAGES = { '7-up': '七上', '8-up': '八上', '9-up': '九上' };
 const SPRINT_TIERS = {
   L1: ['基础保分', '按册次选全科练习卷'],
-  L2: ['经典压轴', '阅读写作与数理化经典题 · 可分次练'],
+  L2: ['经典压轴', '经典综合题 · 可分次练'],
   L3: ['超难变式', '综合难题 · 数理化配站内讲解视频'],
 };
 const SPRINT_ALL_STAGES = ['math', 'chinese', 'english'];
@@ -2612,26 +2614,22 @@ const SPRINT_SUBJECTS_BY_STAGE = {
   '8-up': [...SPRINT_ALL_STAGES, 'physics', 'daode', 'lishi', 'dili', 'shengwu'],
   '9-up': [...SPRINT_ALL_STAGES, 'physics', 'chemistry', 'daode', 'lishi'],
 };
-const SPRINT_SUBJECT_INFO = {
-  math: ['数学'], chinese: ['语文'], english: ['英语'], physics: ['物理'], chemistry: ['化学'],
-  daode: ['道德与法治', 15, 50], lishi: ['历史', 15, 50], dili: ['地理', 15, 50], shengwu: ['生物', 15, 50],
+const SPRINT_SUBJECT_LABELS = {
+  math: '数学', chinese: '语文', english: '英语', physics: '物理', chemistry: '化学',
+  daode: '道德与法治', lishi: '历史', dili: '地理', shengwu: '生物',
 };
 function sprintMustHref(stage) {
   const topic = SPRINT_STAGES[stage] + (stage === '7-up' ? '期末必背' : '语文期末必背');
   return './key-points.html?' + new URLSearchParams({book: stage, must: '1', topic});
 }
 function sprintPaperButtonsHTML(stage, tier = 'L1') {
-  const advanced = tier !== 'L1';
-  const subjects = SPRINT_SUBJECTS_BY_STAGE[stage];
-  const hasTieredPaper = subject => ['math', 'chinese', 'english', 'physics', 'chemistry'].includes(subject);
-  const languageDetails = { L1: '16 题 · 80 分', L2: '8 题 · 80 分', L3: '6 题 · 90 分' };
-  return (advanced ? subjects.filter(hasTieredPaper) : subjects).map(subject => {
-    const [label, minutes, score] = SPRINT_SUBJECT_INFO[subject];
-    const ending = hasTieredPaper(subject) ? `${tier.toLowerCase()}-2026` : 'v2-2026';
-    const paperId = `final-${stage.replace('-', '')}-${subject}-${ending}`;
-    const language = subject === 'chinese' || subject === 'english';
-    const hasVideo = tier === 'L3' && !language;
-    const details = language ? languageDetails[tier] : advanced ? '9 题 · 135 分' : hasTieredPaper(subject) ? '18 题 · 90 分' : `${minutes} 分钟 · ${score} 分`;
+  const detailsByTier = { L1: '16 题 · 80 分', L2: '8 题 · 80 分', L3: '6 题 · 90 分' };
+  return SPRINT_SUBJECTS_BY_STAGE[stage].map(subject => {
+    const label = SPRINT_SUBJECT_LABELS[subject];
+    const paperId = `final-${stage.replace('-', '')}-${subject}-${tier.toLowerCase()}-2026`;
+    const stem = ['math', 'physics', 'chemistry'].includes(subject);
+    const hasVideo = tier === 'L3' && stem;
+    const details = stem ? (tier === 'L1' ? '18 题 · 90 分' : '9 题 · 135 分') : detailsByTier[tier];
     return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}${hasVideo ? '（内含讲解视频）' : ''}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small>${hasVideo ? '<span class="sprint-video-badge">有讲解视频</span>' : ''}</button>`;
   }).join('');
 }
@@ -2658,6 +2656,7 @@ function finalSprintCardHTML() {
     </div>
     <div class="final-sprint-footer">
       <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 每卷免费试 1 题</span>
+      <button class="btn text-button sprint-flagship" type="button" data-sprint-print="final-8up-physics-l3-2026">八上物理 L3 旗舰体验 ›</button>
     </div>
   </section>`;
 }
@@ -3260,7 +3259,7 @@ function wireTopCards() {
     sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, tier);
     sprintCard.querySelector('[data-sprint-tier-note]').textContent = SPRINT_TIERS[tier][1] + ' · 每卷免费试 1 题';
   }));
-  sprintPapers?.addEventListener('click', event => {
+  sprintCard?.addEventListener('click', event => {
     const button = event.target.closest('[data-sprint-print]');
     if (button) void claudePaperAction(button.dataset.sprintPrint, 'print');
   });
@@ -4328,7 +4327,8 @@ function renderEssay(q) {
       ${q.sample ? `<details class="ref-sample" open><summary>参考示例</summary>${materialHTML(q.sample)}</details>` : ''}
       ${q.explanation ? `<div class="exp-body">${expParas(q.explanation)}</div>` : ''}
       ${window.QuizReferrals?.sprintMediaHTML(q) || ''}
-      ${sourceHTML(q)}`;
+      ${sourceHTML(q)}
+      ${window.QuizReferrals?.sprintReviewHTML(q) || ''}`;
   }
   function showResult(score, checked) {
     finished = true;

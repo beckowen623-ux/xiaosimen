@@ -826,7 +826,8 @@ body { font-variant-numeric: tabular-nums; }
 .final-sprint-tiers [data-sprint-tier="L3"][aria-pressed="true"] .sprint-video-badge { background: #fffbf2; color: #923525; }
 .final-sprint-card .national-subj-chips { margin-top: 6px; }
 .final-sprint-card .national-subj-chip:has(.sprint-video-badge) { flex-wrap: wrap; }
-.final-sprint-footer { margin-top: 5px; font-size: 12px; }
+.final-sprint-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-top: 5px; font-size: 12px; }
+.sprint-flagship.btn { min-height: 32px; padding: 2px 0; color: #923525; font-size: 13px; }
 .final-sprint-links .btn { min-height: 32px; padding: 3px 0; font-size: 12px; }
 @media (max-width: 420px) {
   .final-sprint-card .national-subj-chip { min-height: 38px; justify-content: center; }

@@ -541,6 +541,14 @@
   }
 
   let previewHint = "";
+  function sprintReviewHTML(item) {
+    if (item.sprintTier !== "L3" || !(item.kp || item.trap)) return "";
+    return `<details class="sprint-review"><summary>题眼与避坑自检</summary>
+      ${item.kp ? `<p><b>核心考点 </b>${esc(item.kp)}</p>` : ""}
+      ${item.trap ? `<p><b>易错避坑 </b>${esc(item.trap)}</p>` : ""}
+    </details>`;
+  }
+
   function sprintMediaHTML(item, printTranscript = false) {
     const url = item.videoUrl || "";
     if (!/^\/api\/media\/videos\/l3\/final-[789]up-(?:math|physics|chemistry)-l3-2026-q0[1-9]\.mp4$/.test(url)) return "";
@@ -589,7 +597,7 @@
           return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)}${scoreLabel}</p></li>`;
         }
         const points = (item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；");
-        answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}${sprintMediaHTML(item, true)}</li>`);
+        answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}${sprintMediaHTML(item, true)}${sprintReviewHTML(item)}</li>`);
         return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.kind || "主观题")}${scoreLabel}${tag}</p>${item.material ? `<blockquote>${esc(item.material)}</blockquote>` : ""}<p>${esc(item.stem)}</p><div class="sprint-lines"></div></li>`;
       }).join("");
       return `<section><h3>${esc(section.title)}</h3>${section.note ? `<p class="sprint-note">${esc(section.note)}</p>` : ""}<ol class="sprint-list">${items}</ol></section>`;
@@ -615,7 +623,7 @@
         const tag = item.tag ? `<span class="sprint-tag${/变式/.test(item.tag) ? " hot" : ""}">${esc(item.tag)}</span>` : "";
         const reveal = s.done ? `<div class="sp-explain">${item.type === "essay"
           ? `<b>得分点：</b>${(item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；")}${item.sample ? `<br><b>参考答案：</b>${esc(item.sample)}` : ""}${sprintMediaHTML(item)}`
-          : `<b>答案：${esc(Array.isArray(item.answer) ? item.answer.join("；") : item.answer)}</b> ${esc(item.explanation || "")}`}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}</div>` : "";
+          : `<b>答案：${esc(Array.isArray(item.answer) ? item.answer.join("；") : item.answer)}</b> ${esc(item.explanation || "")}`}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}${sprintReviewHTML(item)}</div>` : "";
         const mark = s.done && s.correct !== undefined ? `<span class="sp-mark ${s.correct ? "ok" : "bad"}">${s.correct ? "✓ 答对" : "✗ 答错"}</span>` : "";
         let control = "";
         if (item.type === "choice") {
@@ -865,5 +873,5 @@
     panel.append(box);
   }
 
-  window.QuizReferrals = { incoming, load, mount, mountTeaser, showPapers: (papers, mode) => showSprint(papers, mode), print: safePrint, sprintMediaHTML };
+  window.QuizReferrals = { incoming, load, mount, mountTeaser, showPapers: (papers, mode) => showSprint(papers, mode), print: safePrint, sprintMediaHTML, sprintReviewHTML };
 })();

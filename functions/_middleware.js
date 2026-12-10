@@ -15,7 +15,7 @@ const FULL_SCOPE = "full";
 const MAX_DEVICES = 3;
 const FINAL_PAPER_ID = /^final-[789]up-[a-z]+-(?:v2|l2-v2|l[123])-2026$/;
 const FINAL_PAPER_ASSET = /^\/data\/national\/final-[789]up-[a-z]+-(?:v2|l2-v2|l[123])-2026(?:-[a-f0-9]{10})?(?:\.js)?$/i;
-const FULL_LESSON = /^\/api\/media\/(?:shows\/(?:show-01|show-ls-0[2-6])\.mp4|videos\/l3\/[^/]+\.mp4)$/i;
+const FULL_LESSON = /^\/api\/media\/(?:shows\/(?:show-01|show-ls-\d{2})\.mp4|videos\/l3\/[^/]+\.mp4)$/i;
 const PUBLIC_API_PATHS = new Set(["/api/access/redeem", "/api/access/status", "/api/access/referral",
   "/api/access/reward-choice", "/api/access/sprint", "/api/access/sprint-preview", "/api/access/cash-qr", "/api/access/cash-proof", "/api/access/friend-offer", "/api/access/upload", "/api/access/my-uploads",
   "/api/access/free-status", "/api/access/free-use", "/api/access/backup"]);

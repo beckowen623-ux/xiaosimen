@@ -306,18 +306,18 @@ check(guestPaper.length === 1 && guestPaper[0].explanation && !guestPaper[0].vid
   expiredPaper.length === 1 && freeFinal.status === 403,
   '冲刺样题有解析，整卷凭有效开通会话访问且不占用旧免费名额', '冲刺卷访问分层异常');
 
+const studioSandbox = { window: {} };
+vm.runInNewContext(read('data/x4m-shows.js'), studioSandbox);
+const historyReady = studioSandbox.window.X4M_SHOWS.filter(s => s.subject === 'lishi' && s.status === 'ready');
 const privatePaths = ['/data/national/' + finalPaperId + '-0123456789.js', '/data/national/' + finalPaperId + '.js',
-  '/api/media/shows/show-ls-06.mp4', '/api/media/videos/l3/final-7up-math-l3-2026-q01.mp4'];
+  ...historyReady.map(show => show.videoUrl), '/api/media/videos/l3/final-7up-math-l3-2026-q01.mp4'];
 const privateSignals = await Promise.all(privatePaths.map(async pathname => {
   const denied = await finalPaperRequest(pathname);
   const allowed = await finalPaperRequest(pathname, { session: true });
   return denied.status === 403 && allowed.ok && allowed.headers.get('Cache-Control') === 'private, no-store';
 }));
 const publicClip = await finalPaperRequest('/api/media/shows/show-ls-06-preview-180s.mp4');
-const studioSandbox = { window: {} };
-vm.runInNewContext(read('data/x4m-shows.js'), studioSandbox);
-const historyReady = studioSandbox.window.X4M_SHOWS.filter(s => s.subject === 'lishi' && s.status === 'ready');
-check(privateSignals.every(Boolean) && publicClip.ok && historyReady.length === 6 &&
+check(privateSignals.every(Boolean) && publicClip.ok && historyReady.length >= 7 &&
   historyReady.every(s => s.freePreviewSec === 180 && s.previewUrl?.endsWith('-preview-180s.mp4')) &&
   JSON.parse(read('_routes.json')).include.includes('/data/national/final-*'),
   '历史试看三分钟，完整媒体和旧试卷路径需登录', '完整试卷或视频路由授权失效');
