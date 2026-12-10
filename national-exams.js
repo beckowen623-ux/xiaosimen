@@ -19,22 +19,29 @@
   let revision = 0;
   let opened = false;
 
-  // 网络偶尔断一下时自动再试两次（隔 1 秒、3 秒），还不行再提示
-  function loadScriptOnce(url) {
+  // 目录响应超时或缓存内容异常时，换请求地址再试。
+  function loadScriptOnce(url, ready, timeoutMs) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = url;
-      script.onload = resolve;
-      script.onerror = () => { script.remove(); reject(new Error('资料加载失败，请检查网络后重试。')); };
+      const finish = ok => {
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if (ok) resolve();
+        else { script.remove(); reject(new Error('资料加载失败，请检查网络后重试。')); }
+      };
+      const timer = setTimeout(() => finish(false), timeoutMs);
+      script.onload = () => finish(!ready || ready());
+      script.onerror = () => finish(false);
       document.head.appendChild(script);
     });
   }
-  function loadScript(url) {
+  function loadScript(url, ready, timeoutMs = 15000) {
     if (pending.has(url)) return pending.get(url);
     const promise = (async () => {
       for (let attempt = 0; ; attempt++) {
         const source = attempt ? url + (url.includes("?") ? "&" : "?") + "retry=" + Date.now() : url;
-        try { return await loadScriptOnce(source); } catch (error) {
+        try { return await loadScriptOnce(source, ready, timeoutMs); } catch (error) {
           if (attempt >= 2) { pending.delete(url); throw error; }
           await new Promise(r => setTimeout(r, attempt ? 3000 : 1000));
         }
@@ -46,8 +53,7 @@
 
   async function getCatalog() {
     if (!catalog) {
-      await loadScript(catalogUrl);
-      if (!window.NATIONAL_CATALOG?.papers) throw new Error('真题目录暂时不可用。');
+      await loadScript(catalogUrl, () => Array.isArray(window.NATIONAL_CATALOG?.papers), 6000);
       catalog = window.NATIONAL_CATALOG.papers;
       retiredPapers = window.NATIONAL_CATALOG.retiredPapers || [];
     }
@@ -63,7 +69,7 @@
       return questions.map((question, i) => ({ ...question, preview: i === 0 }));
     }
     if (!papers.has(paper.id)) {
-      await loadScript(paper.data + '?v=' + dataVersion);
+      await loadScript(paper.data + '?v=' + dataVersion, () => Array.isArray(window.NATIONAL_PAPERS?.[paper.id]));
       const questions = window.NATIONAL_PAPERS?.[paper.id];
       if (!Array.isArray(questions) || questions.length !== paper.questionCount) throw new Error('这份真题暂时无法加载。');
       // 免费试做：英语每种题型只开放目录中首套含该题型卷子的第一组；作文不开放。其他科第一组或前 5 题。

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-knowledge-src="./knowledge.js?v=11">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,21 +24,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/elx-badge.svg">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261210c">
+  <link rel="stylesheet" href="./styles.css?v=20261210e">
   <script src="./print-help.js?v=1" defer></script>
-  <script src="./data/daily-questions-xiaosimen.js?v=7" defer></script>
-  <link rel="stylesheet" href="./referrals.css?v=20261210c">
-  <link rel="stylesheet" href="./national-exams.css?v=20261210b">
+  <link rel="stylesheet" href="./referrals.css?v=20261210c" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./national-exams.css?v=20261210b" media="print" onload="this.media='all'">
   <script src="./referrals.js?v=20261210c" defer></script>
   <script src="./share-offer.js?v=4" defer></script>
-  <script src="./national-exams.js?v=20261210d" defer></script>
-  <link rel="stylesheet" href="./knowledge.css?v=7">
-<link rel="stylesheet" href="./answer-tools.css?v=1">
-  <script src="./knowledge.js?v=11" defer></script>
-  <!-- 真题目录（早鸟卷、同步卷、小升初都靠它）和页面脚本同时下载，不用等脚本跑起来再下；版本号发布时自动填 -->
-  <link rel="preload" as="script" href="data/national-catalog.js?v=20261210d">
+  <script src="./national-exams.js?v=20261210e" defer></script>
+  <link rel="stylesheet" href="./knowledge.css?v=7" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./answer-tools.css?v=1" media="print" onload="this.media='all'">
   <script src="./answer-tools.js?v=1" defer></script>
-<script src="./app.js?v=20261210c" defer></script>
+<script src="./app.js?v=20261210e" defer onerror="this.onerror=null; const retry=document.createElement('script'); retry.src=this.src+'&amp;retry='+Date.now(); document.head.appendChild(retry);"></script>
   <!-- 第二次打开不用等网络：脚本、题库存在本机（sw.js），网页 3 秒没回来就用上次的版本 -->
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(function () {}); });</script>
 </head>
@@ -65,7 +61,16 @@
       </div>
     </header>
     <main id="view" class="page" tabindex="-1">
-      <div class="card loading-card" role="status">正在加载题库…<p class="boot-slow-hint" style="opacity:0;animation:bootHint .3s 4s forwards;max-width:420px;margin:24px auto;padding:12px 16px;border-radius:10px;background:#fff7ed;color:#7c2d12;font:15px/1.7 system-ui,sans-serif;text-align:center">网页打开有点慢？部分地区和网络运营商访问会比较慢，换个网络（Wi-Fi 和手机流量切换一下）或多刷新几次就好。</p><style>@keyframes bootHint{to{opacity:1}}</style></div>
+      <section class="home-boot card" aria-labelledby="bootTitle">
+        <h1 id="bootTitle">孩子不碰手机，家长打印 A4 就能练</h1>
+        <p class="muted" role="status">正在连接题库。也可直接打开这些入口。</p>
+        <nav class="home-boot-links" aria-label="题库直达">
+          <a class="btn" href="./key-points.html">考前必背与默写纸</a>
+          <a class="btn" href="./models.html">数理化压轴模型</a>
+          <a class="btn" href="./lab-x4m.html?tab=studio">历史考点演播室</a>
+        </nav>
+        <a class="btn text-button" href="./?reload=1">重新加载首页</a>
+      </section>
       <noscript><p class="card">请启用 JavaScript，然后刷新页面开始练习。</p></noscript>
     </main>
     <footer class="foot">

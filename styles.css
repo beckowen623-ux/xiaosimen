@@ -1139,3 +1139,7 @@ body { font-variant-numeric: tabular-nums; }
   .hero-stage-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; min-width: 0; }
   .hero-stage-chips .drill-chip { min-height: 40px; min-width: 0; padding-inline: 1px; white-space: normal; }
 }
+
+.home-boot { margin-block: 12px; }
+.home-boot h1 { margin-block: 0 8px; }
+.home-boot-links { display: flex; flex-wrap: wrap; gap: 8px; }

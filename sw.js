@@ -7,7 +7,7 @@
  * 要停用：把下面 ENABLED 改成 false 发布，访客下次打开时会自动注销并清空缓存。
  */
 const ENABLED = true;
-const CACHE = "elx-quiz-v19";
+const CACHE = "elx-quiz-v20";
 const PAGE_TIMEOUT_MS = 1800;
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -36,8 +36,13 @@ function hashed(url) {
   return /^[0-9a-f]{8,}$/i.test(url.searchParams.get("v") || "");
 }
 
-function cacheable(response) {
-  return response && response.ok && response.type === "basic" && !response.redirected;
+function cacheable(response, request) {
+  if (!response?.ok || response.type !== "basic" || response.redirected) return false;
+  const path = new URL(request.url).pathname;
+  const type = response.headers.get("Content-Type") || "";
+  if (path.endsWith(".js")) return /(?:javascript|ecmascript)/i.test(type);
+  if (path.endsWith(".css")) return /^text\/css\b/i.test(type);
+  return true;
 }
 
 // 同一个文件只留最新的一个版本，旧版本删掉，避免缓存越积越多
@@ -59,7 +64,7 @@ async function page(event) {
   key.search = "";
   key.hash = "";
   const network = fetch(event.request).then(async (response) => {
-    if (cacheable(response)) await cache.put(key.href, response.clone());
+    if (cacheable(response, event.request)) await cache.put(key.href, response.clone());
     return response;
   });
   const timeout = new Promise((resolve) => setTimeout(resolve, PAGE_TIMEOUT_MS, "timeout"));
@@ -78,7 +83,7 @@ async function asset(event, url) {
   const saved = await cache.match(event.request);
   if (saved && hashed(url)) return saved;
   const network = fetch(event.request).then(async (response) => {
-    if (cacheable(response)) await put(cache, event.request, response.clone());
+    if (cacheable(response, event.request)) await put(cache, event.request, response.clone());
     return response;
   });
   if (saved) {

@@ -3102,7 +3102,6 @@ function yyShowcaseCardHTML() {
 }
 
 function renderHome(focus = '') {
-  if (!nationalCatalog && !banks) { renderLiteHome(); return; }
   window.NationalExams?.leave();
   window.KnowledgeHub?.leave();
   document.body.classList.remove('practice');
@@ -3140,7 +3139,7 @@ function renderHome(focus = '') {
       </section>
     </div>
     <div class="home-tab-panel" data-tab-panel="kp" ${homeTab !== 'kp' ? 'hidden' : ''}>
-      ${window.KnowledgeHub?.homeCardHTML(state.stage) || ''}
+      ${window.KnowledgeHub?.homeCardHTML(state.stage) || `<section class="card" id="knowledgeHome"><h2>数理化补缺</h2><p class="muted" data-knowledge-status>按需加载数理化知识点和补缺卷。</p><a class="btn" href="./models.html">先看压轴模型 ›</a></section>`}
       <section class="card home-tab-hint">
         <div><b>语文古诗文容易写错字、英语作文写不出高分句？</b><span class="muted">点上方「📖 语英」体验 6 大语英提分工坊与 3 期女声听写磨耳朵。</span></div>
         <button type="button" class="btn" data-home-tab="yy">去看语英主线 ›</button>
@@ -3203,7 +3202,8 @@ function renderHome(focus = '') {
     </section>` : '')}
     <section class="card cross-bank-card">${accountingRecommendation()}</section>`;
   wireHome();
-  if (byId('knowledgeHome')) window.KnowledgeHub.wireHome(byId('knowledgeHome'));
+  if (byId('knowledgeHome')) window.KnowledgeHub?.wireHome(byId('knowledgeHome'));
+  loadHomeTab(homeTab);
   if (focus === 'homeTitle' && savedHomeReturn && savedHomeReturn.y > 0) {
     const targetY = savedHomeReturn.y;
     savedHomeReturn = null;
@@ -3266,7 +3266,8 @@ function wireTopCards() {
   });
   view.querySelectorAll('[data-national-open]').forEach(btn => btn.addEventListener('click', () => {
     rememberHomePosition();
-    void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
+    if (window.NationalExams) void window.NationalExams.open({ subject: btn.dataset.nationalOpen, mode: btn.dataset.nationalMode });
+    else toast('真题入口暂时无法加载，请刷新页面。');
   }));
   const sync = byId('sync');
   if (sync) {
@@ -3288,6 +3289,7 @@ function wireTopCards() {
     state.homeTab = b.dataset.homeTab;
     view.querySelectorAll('[data-home-tab][role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.homeTab === state.homeTab)));
     view.querySelectorAll('[data-tab-panel]').forEach(p => { p.hidden = p.dataset.tabPanel !== state.homeTab; });
+    loadHomeTab(state.homeTab);
     const target = b.dataset.homeTarget && byId(b.dataset.homeTarget);
     if (target) {
       target.setAttribute('tabindex', '-1');
@@ -3318,7 +3320,7 @@ function jumpToGoTarget() {
   const pt = (new URLSearchParams(location.search).get('pt') || '').trim();
   if (pt) {
     state.earlybirdJumped = true;
-    void window.KnowledgeHub?.open?.({ point: pt });
+    void loadKnowledgeHub().then(hub => hub.open({ point: pt })).catch(() => toast("知识点暂时无法加载，请稍后再试。"));
     return;
   }
   const go = new URLSearchParams(location.search).get('go');
@@ -3346,12 +3348,12 @@ function jumpToGoTarget() {
   if (!nationalCatalog) return;
   if (go === 'sprint7') {
     state.earlybirdJumped = true;
-    void window.KnowledgeHub?.openSprint7?.(state.stage);
+    void loadKnowledgeHub().then(hub => hub.openSprint7(state.stage)).catch(() => toast("知识点暂时无法加载，请稍后再试。"));
     return;
   }
   if (go === 'quick-diag') {
     state.earlybirdJumped = true;
-    void window.KnowledgeHub?.open?.({ stage: state.stage, action: 'quick' });
+    void loadKnowledgeHub().then(hub => hub.open({ stage: state.stage, action: 'quick' })).catch(() => toast('知识点暂时无法加载，请稍后再试。'));
     return;
   }
   if (go === 'weekly-poster') {
@@ -3366,34 +3368,6 @@ function jumpToGoTarget() {
   renderHome();
   // 不用 smooth：滚动动画进行中首页会再画一次（免费额度状态回来），动画会被打断，停在顶部
   byId(go)?.scrollIntoView({ block: 'start' });
-}
-// 轻首页：小四门题库（几 MB）还没下完时，先把学期、早鸟卷、同步卷画出来，家长不用干等
-function renderLiteHome() {
-  if (location.hash === '#national') return;
-  document.body.classList.remove('practice');
-  view.innerHTML = `
-    ${homeTopHTML()}
-    <div class="home-tab-panel" data-tab-panel="papers" ${state.homeTab !== 'papers' ? 'hidden' : ''}>
-      ${nationalShowcaseCardHTML()}
-      ${stageBarHTML()}
-      ${state.stage === '7-up' ? xscCardHTML() : ''}
-      ${earlybirdCardHTML()}
-      ${syncCardHTML()}
-    </div>
-    <div class="home-tab-panel" data-tab-panel="kp" ${state.homeTab !== 'kp' ? 'hidden' : ''}>
-      ${window.KnowledgeHub?.homeCardHTML(state.stage) || ''}
-    </div>
-    <section class="card loading-card" id="liteLoading" role="status">${state.banksFailed
-      ? '<p class="muted">按章节练、错题本、小四门等内容没加载下来（网络不稳）。上面的早鸟卷、同步章节卷、小升初衔接照常能用。</p><button class="btn" type="button" id="liteRetry">重新加载</button>'
-      : '<p class="muted">按章节练、错题本、小四门等内容还在加载，网络慢的话要多等几秒……</p>'}</section>`;
-  wireTopCards();
-  if (byId('knowledgeHome')) window.KnowledgeHub?.wireHome(byId('knowledgeHome'));
-  byId('liteRetry')?.addEventListener('click', event => {
-    event.currentTarget.disabled = true;
-    event.currentTarget.textContent = '正在加载…';
-    void init();
-  });
-  jumpToGoTarget();
 }
 function wireHome() {
   wireTopCards();
@@ -3483,16 +3457,7 @@ function wireHome() {
   });
   void doSearch();
   showReferralProfile();
-  if (!nationalCatalog && window.NationalExams?.catalog) {
-    window.NationalExams.catalog().then(list => {
-      nationalCatalog = list;
-      if (byId('subjectSections')) renderHome();
-      jumpToGoTarget();
-    }).catch(() => {
-      const box = byId('subjectSections');
-      if (box) box.innerHTML = '<section class="card"><p class="muted">分科目录加载失败，刷新页面再试。</p></section>';
-    });
-  }
+  loadHomeCatalog();
 }
 function wirePrintKind() {
   const kind = byId('printKind');
@@ -5048,12 +5013,52 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateLegacyCountdown();
 });
 
+let homeCatalogTask;
+function loadHomeCatalog() {
+  if (nationalCatalog || homeCatalogTask || !window.NationalExams) return;
+  homeCatalogTask = window.NationalExams.catalog().then(list => {
+    nationalCatalog = list;
+    if (isOnHomeView()) {
+      rerenderHomeInPlace();
+      jumpToGoTarget();
+    }
+  }).catch(() => {
+    const box = byId('subjectSections');
+    if (!box || !isOnHomeView()) return;
+    box.innerHTML = '<section class="card"><p>真题目录暂时无法加载。</p><button class="btn" type="button">重试目录</button></section>';
+    box.querySelector('button').onclick = loadHomeCatalog;
+  }).finally(() => { homeCatalogTask = null; });
+}
+
+let knowledgeAttached = false;
+let homeKnowledgeTask;
+function loadHomeTab(tab) {
+  if ((tab === 'x4m' || tab === 'review') && !banks) {
+    void startBanksBackgroundLoad();
+  }
+  if (tab !== 'kp' || homeKnowledgeTask || window.KNOWLEDGE_INDEX) return;
+  homeKnowledgeTask = loadKnowledgeHub().then(async hub => {
+    await hub.loadIndex();
+    if (!isOnHomeView()) return;
+    const target = byId('knowledgeHome');
+    if (!target) return;
+    target.outerHTML = hub.homeCardHTML(state.stage);
+    hub.wireHome(byId('knowledgeHome'));
+  }).catch(() => {
+    const target = byId('knowledgeHome');
+    if (target) target.innerHTML = '<p>知识点目录暂时无法加载。</p><button type="button" class="btn">重试</button> <a href="./models.html">查看压轴模型</a>';
+    target?.querySelector('button')?.addEventListener('click', () => loadHomeTab('kp'), { once: true });
+  }).finally(() => { homeKnowledgeTask = null; });
+}
+
 let loadBanksTask = null;
 function startBanksBackgroundLoad() {
   if (loadBanksTask) return loadBanksTask;
+  state.banksFailed = false;
   loadBanksTask = Promise.all([
     ensureBanks(SUBJECT_ORDER),
-    Promise.allSettled(SUBJECT_ORDER.map(key => loadScript(`./data/subjective-${key}.js?v=${SUBJECTIVE_VERSION}`)))
+    Promise.allSettled(SUBJECT_ORDER.map(key => loadScript(`./data/subjective-${key}.js?v=${SUBJECTIVE_VERSION}`))),
+    dailyQuestions().length ? null : loadScript('./data/daily-questions-xiaosimen.js?v=7').catch(console.warn),
   ]).then(async ([b]) => {
     banks = b;
     bankQuestions = allQuestions(banks, SUBJECT_ORDER);
@@ -5127,19 +5132,41 @@ function startBanksBackgroundLoad() {
   return loadBanksTask;
 }
 
+async function loadKnowledgeHub() {
+  if (!window.KnowledgeHub) await loadScript(document.documentElement.dataset.knowledgeSrc);
+  const hub = window.KnowledgeHub;
+  if (!hub) throw new Error('数理化资料暂时无法加载。');
+  if (!knowledgeAttached) {
+    hub.attach({
+      view,
+      home: () => renderHome('homeTitle'),
+      beforeLeaveHome: rememberHomePosition,
+      practice: questions => beginPractice(questions, 'knowledge'),
+      progress: loadProgress,
+      hasAccess: hasFullAccess,
+      isTrial: isTrialQuestion,
+      unlock: message => openUnlock(message),
+      toast,
+      stage: () => state.stage,
+      stageLabel: () => STAGE_MAP[state.stage]?.label || '',
+      track: trackVisit,
+      loadQrLib,
+      openWeeklyPoster,
+      openWrongPrint: mode => openWrongPrintSheet(mode),
+      startWrongMode: mode => startPractice(mode),
+    });
+    knowledgeAttached = true;
+  }
+  return hub;
+}
+
 async function init() {
   state.banksFailed = false;
   try {
     void restoreAccess();
     void loadPurchaseOptions();
 
-    // 目录（早鸟卷、同步卷、分科练习、真题全靠它）优先下载，仅 ~180KB
-    const catalogReady = window.NationalExams?.catalog
-      ? window.NationalExams.catalog().then(list => { nationalCatalog = list; return list; }).catch(() => null)
-      : Promise.resolve(null);
-    const loadDaily = dailyQuestions().length ? Promise.resolve() : loadScript('./data/daily-questions-xiaosimen.js?v=7').catch(console.warn);
-
-    window.NationalExams.attach({
+    window.NationalExams?.attach({
       view,
       home: () => renderHome('homeTitle'),
       practice: questions => beginPractice(questions, 'national'),
@@ -5159,39 +5186,13 @@ async function init() {
 
     prettifyGrades(view);
     new MutationObserver(list => { for (const m of list) m.addedNodes.forEach(prettifyGrades); }).observe(view, { childList: true, subtree: true });
-    window.KnowledgeHub?.attach({
-      view,
-      home: () => renderHome('homeTitle'),
-      beforeLeaveHome: rememberHomePosition,
-      practice: questions => beginPractice(questions, 'knowledge'),
-      progress: loadProgress,
-      hasAccess: hasFullAccess,
-      isTrial: isTrialQuestion,
-      unlock: message => openUnlock(message),
-      toast,
-      stage: () => state.stage,
-      stageLabel: () => STAGE_MAP[state.stage]?.label || '',
-      track: trackVisit,
-      loadQrLib,
-      openWeeklyPoster,
-      openWrongPrint: mode => openWrongPrintSheet(mode),
-      startWrongMode: mode => startPractice(mode),
-    });
-    // 知识点目录（约 15KB）到了就刷新首页的知识点卡片
-    void window.KnowledgeHub?.loadIndex().then(() => { if (byId('knowledgeHome') && !document.body.classList.contains('practice')) rerenderHomeInPlace('knowledgeHome'); }).catch(() => {});
-
-    const initialQuery = new URLSearchParams(location.search);
-    if (!location.hash && !initialQuery.has('go') && !initialQuery.has('print') && !initialQuery.has('pt') &&
-        !isOnHomeView() && !document.body.classList.contains('practice')) renderLiteHome();
-
-    // 目录一就位，首屏瞬间秒开；小四门 2.5MB 题库等首屏画完后再后台空闲拉取，避免与首屏抢带宽
-    await catalogReady;
-    await loadDaily;
-
-    if (location.hash === '#national') {
-      await window.NationalExams.open();
-    } else if (location.hash === '#knowledge' && window.KnowledgeHub) {
-      await window.KnowledgeHub.open();
+    if (location.hash === '#national' && window.NationalExams) {
+      void window.NationalExams.open();
+    } else if (location.hash === '#knowledge') {
+      void loadKnowledgeHub().then(hub => hub.open()).catch(() => {
+        renderHome();
+        toast('知识点暂时无法加载，请稍后再试。');
+      });
     } else if (!document.body.classList.contains('practice')) {
       const hasGoParam = new URLSearchParams(location.search).has('go');
       const storedReturn = hasGoParam ? null : readStoredHomeReturn();
@@ -5202,10 +5203,6 @@ async function init() {
       renderHome(storedReturn ? 'homeTitle' : '');
       jumpToGoTarget();
     }
-
-    const deferBanks = () => { void startBanksBackgroundLoad(); };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(deferBanks, { timeout: 1200 });
-    else setTimeout(deferBanks, 400);
 
     void refreshReferralProfile();
     void refreshFreeUses().then(() => {
@@ -5219,7 +5216,6 @@ async function init() {
     state.banksFailed = true;
     // 已经从轻首页点进做卷的，不打断；回首页时轻首页会显示“重新加载”
     if (document.body.classList.contains('practice')) return;
-    if (byId('liteLoading')) { renderLiteHome(); return; }
     view.innerHTML = '<section class="card loading-card"><h1>题库暂时无法加载</h1><p class="muted">检查网络后再试一次。</p><button class="btn primary" id="retryBtn">重新加载</button></section>';
     byId('retryBtn')?.addEventListener('click', async event => {
       event.currentTarget.disabled = true;
