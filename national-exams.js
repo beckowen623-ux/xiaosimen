@@ -9,8 +9,8 @@
   const state = { subject: 'all', region: '', year: '', mode: 'paper', paper: null, showAnswers: false };
   const pending = new Map();
   const papers = new Map();
-  const catalogUrl = './data/national-catalog.js?v=20261210c';
-  const dataVersion = (catalogUrl.match(/national-catalog-([a-f0-9]+)\.js(?:\?|$)/) || [null, '20261210c'])[1];
+  const catalogUrl = './data/national-catalog.js?v=20261210d';
+  const dataVersion = (catalogUrl.match(/national-catalog-([a-f0-9]+)\.js(?:\?|$)/) || [null, '20261210d'])[1];
   let catalog;
   let retiredPapers = [];
   // “全国中考真题”页只放真题：早鸟卷、同步章节卷、精编模拟卷在首页有自己的入口（本周一卷等仍会用到它们的题）
@@ -33,7 +33,8 @@
     if (pending.has(url)) return pending.get(url);
     const promise = (async () => {
       for (let attempt = 0; ; attempt++) {
-        try { return await loadScriptOnce(url); } catch (error) {
+        const source = attempt ? url + (url.includes("?") ? "&" : "?") + "retry=" + Date.now() : url;
+        try { return await loadScriptOnce(source); } catch (error) {
           if (attempt >= 2) { pending.delete(url); throw error; }
           await new Promise(r => setTimeout(r, attempt ? 3000 : 1000));
         }
