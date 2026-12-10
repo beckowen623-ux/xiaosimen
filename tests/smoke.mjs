@@ -277,6 +277,51 @@ check(piece.status === 206 && piece.headers.get('Content-Range') === 'bytes 2-5/
   showHead.status === 200 && blockedMedia.status === 404 && blockedQuestion.status === 404 && mediaCalls.length === 4,
   'R2 讲解视频支持分段播放、兼容演播室并拒绝任意路径', 'L3 或演播室的 R2 媒体路由异常');
 
+const finalPaperId = 'final-7up-math-l3-2026';
+const finalPaperScript = read('data/national/' + finalPaperId + '.js');
+const finalPaperRequest = (pathname, { session = false, expired = false, method = 'GET', body } = {}) => {
+  const env = {
+    ASSETS: { fetch: async () => new Response(finalPaperScript) },
+    DB: { prepare: () => ({ bind: () => ({ first: async () => ({
+      id: 1, expires_at: expired ? '2020-01-01T00:00:00Z' : null,
+    }) }) }) },
+  };
+  const headers = session ? { Cookie: 'xiaosimen_access=test-session' } : {};
+  return middlewareOnRequest({
+    request: new Request('https://x4m.cc.cd' + pathname, { headers, method, body }),
+    env, next: () => new Response('complete', { headers: { 'Cache-Control': 'public, max-age=86400' } }),
+  });
+};
+const previewPath = '/api/access/final-paper/' + finalPaperId;
+const guest = await finalPaperRequest(previewPath);
+const guestPaper = (await guest.json()).questions;
+const paid = await finalPaperRequest(previewPath, { session: true });
+const paidPaper = (await paid.json()).questions;
+const expiredPaper = (await (await finalPaperRequest(previewPath, {session: true, expired: true})).json()).questions;
+const freeFinal = await finalPaperRequest('/api/access/free-use', {
+  method: 'POST', body: JSON.stringify({ paperId: finalPaperId, kind: 'print' }),
+});
+check(guestPaper.length === 1 && guestPaper[0].explanation && !guestPaper[0].videoUrl && !guestPaper[0].videoScript &&
+  paidPaper.length === 9 && paidPaper[0].videoUrl && paid.headers.get('Cache-Control') === 'no-store' &&
+  expiredPaper.length === 1 && freeFinal.status === 403,
+  '冲刺样题有解析，整卷凭有效开通会话访问且不占用旧免费名额', '冲刺卷访问分层异常');
+
+const privatePaths = ['/data/national/' + finalPaperId + '-0123456789.js', '/data/national/' + finalPaperId + '.js',
+  '/api/media/shows/show-ls-06.mp4', '/api/media/videos/l3/final-7up-math-l3-2026-q01.mp4'];
+const privateSignals = await Promise.all(privatePaths.map(async pathname => {
+  const denied = await finalPaperRequest(pathname);
+  const allowed = await finalPaperRequest(pathname, { session: true });
+  return denied.status === 403 && allowed.ok && allowed.headers.get('Cache-Control') === 'private, no-store';
+}));
+const publicClip = await finalPaperRequest('/api/media/shows/show-ls-06-preview-180s.mp4');
+const studioSandbox = { window: {} };
+vm.runInNewContext(read('data/x4m-shows.js'), studioSandbox);
+const historyReady = studioSandbox.window.X4M_SHOWS.filter(s => s.subject === 'lishi' && s.status === 'ready');
+check(privateSignals.every(Boolean) && publicClip.ok && historyReady.length === 6 &&
+  historyReady.every(s => s.freePreviewSec === 180 && s.previewUrl?.endsWith('-preview-180s.mp4')) &&
+  JSON.parse(read('_routes.json')).include.includes('/data/national/final-*'),
+  '历史试看三分钟，完整媒体和旧试卷路径需登录', '完整试卷或视频路由授权失效');
+
 console.log(`SMOKE CHECKS: ${ok.length} 通过，${errors.length} 失败`);
 if (errors.length) {
   for (const e of errors) console.error(' - FAIL:', e);

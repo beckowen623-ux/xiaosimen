@@ -918,7 +918,7 @@ async function loadPurchaseOptions() {
   }
 }
 
-window.addEventListener?.('quiz-sprint-buy', () => openUnlock());
+window.addEventListener?.('quiz-sprint-buy', event => openUnlock(event.detail));
 // 买过的人回来兑换：兑换框在弹窗最底下，顶部给一个直达按钮
 byId('redeemJump')?.addEventListener('click', () => {
   const input = byId('accessCode');
@@ -1001,6 +1001,12 @@ function wirePrintCard() {
 }
 
 function purchaseCopy(context) {
+  if (context?.kind === 'sprint') {
+    return {
+      title: '解锁期末冲刺整卷',
+      reason: context.title ? '继续练《' + context.title + '》，打印整卷和独立解析页。' : '解锁整卷、独立解析页与 L3 理科讲解视频。',
+    };
+  }
   if (context?.kind === 'video') {
     return {
       title: context.title ? `《${context.title}》试看结束` : '继续观看考点演播室',
@@ -1416,7 +1422,7 @@ function accessNoticeHTML(days) {
     ? '<p class="muted"><b>🔒 你的 ¥19.9 体验卡已到期，刷题与错题记录已保留。</b>用原码补差价 ¥80 即可升级永久版。</p>'
     : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
-    <div>${expired}<p><b>免费送：</b>每个家庭 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）+ 1 次整卷打印（${freeUses.print ? '已用' : '未用'}），任选一套；其他卷子前 5 题免费，各地原卷免费看。</p>
+    <div>${expired}<p><b>免费送：</b>符合条件的练习卷可领 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）和 1 次整卷打印（${freeUses.print ? '已用' : '未用'}）。期末冲刺每卷免费试 1 题，各地真题原卷免费看、免费打印。</p>
     <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 7 天。</p></div>
     <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 体验 7 天）'}</button>
   </section>`;
@@ -1732,7 +1738,8 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
-  ['2026-12-09', '《🎬 考点演播室》重磅上架历史初二上第 6 课《戊戌变法》完整版（16 分 10 秒男女双主持，10 张高频考点自动弹横幅，涵盖公车上书、《时务报》《天演论》、百日维新四大措施、唯一保留成果京师大学堂、戊戌六君子与洋务vs戊戌对比大题，第 1–6 课全部前 10 分钟免费试看）。'],
+  ['2026-12-10', '期末冲刺每卷开放 1 道样题，可看答案与解析、试做或打印。完整版可打印整卷与独立答案页，并查看 L3 理科视频讲解。历史考点演播室每集开放前 3 分钟试看。'],
+  ['2026-12-09', '《🎬 考点演播室》重磅上架历史初二上第 6 课《戊戌变法》完整版（16 分 10 秒男女双主持，10 张高频考点自动弹横幅，涵盖公车上书、《时务报》《天演论》、百日维新四大措施、唯一保留成果京师大学堂、戊戌六君子与洋务vs戊戌对比大题，第 1–6 课均提供免费试看）。'],
   ['2026-12-09', '七上、八上、九上新增语文和英语 L1／L2／L3 微卷，共 18 套、180 题，覆盖课内基础、阅读理解和写作。首页按年级与难度选卷，可 A4 打印，答案另页。'],
   ['2026-12-09', '期末冲刺扩充七上数学、八上数物、九上数物化的 L1／L2／L3 微卷，共 18 套、216 题。8 张题图随 A4 试卷打印，L3 的 54 道题均配站内视频与文字讲解。'],
   ['2026-12-09', '期末冲刺新增 L2 经典压轴和 L3 学霸变式微卷各 6 套，共 36 题。七上可练数学，八上可练数学与物理，九上可练数理化。L3 的 18 道题配站内视频讲解与可打印文字稿。'],
@@ -1746,13 +1753,13 @@ const UPDATE_LOG = [
   ['2026-12-06', '全国中考真题库重磅扩容 ＋ 全年级开放免费 A4 打印！一次性新增 28 套高清可打印真题卷（含独立参考答案）：补齐地理 6 套（2026 山西、2025 福建/湖南/江西/苏州/成都，全库达 7 套）与生物 6 套（2026 山西、2025 福建/湖南/江西/成都/重庆，实现生物破零）；同步新增 2026 天津全 7 科官方卷、2026 山西全 6 科补齐（山西 2026 全 9 科集齐）、2026 苏州英语（苏州 2026 全 7 科集齐）及 2026 云南物理/化学原卷。全国真题卷现已取消“仅初三可见”限制，首页首屏、同步真题页与小四门专区均支持全年级 1 秒直达免费看原卷与 A4 打印。'],
   ['2026-12-01', '全科速记默写纸重磅上线「⭐ 考前必背」1 秒直达条并扩充至 335 条：新增八年级上册历史逐课考前必背 22 条（新统编 7 单元第 1–21 课完整覆盖，直接开背诵遮罩或一键打印 A4 挖空默写纸），同时为八上语文 30 条核心考点与《语英提分工坊》20 关必考新关统一标星，支持「⭐ 只看考前必背」一键过滤与收藏直达。'],
   ['2026-12-01', '语文主线重磅补强（八年级上册后半学期同步精讲与专题全覆盖）：全科速记默写纸新增 30 条语文核心考点（总计 313 条，语文达 90 条），涵盖第四/五单元 8 篇现代文易错字词/多音字/近义词与探究、第六单元《孟子》三章/《愚公移山》/《周亚夫军细柳》、课内外 9 首古诗词、新版必考名著《红岩》、病句盲区与句子排序、新闻/非连阅读及 6 单元写作与邀请函格式，速记页同步新增「专题筛选」下拉框；《语英提分工坊》同步扩容至 186 关（+20 关）＋ 10 期中英音频（新增《红岩》名著排雷与《富贵不能淫》文言精译开放免费试玩，新增第 6 期语文现代文高频字词女声听写）。'],
-  ['2026-11-28', '《🎬 考点演播室》重磅上架历史初二上第 5 课《甲午中日战争与列强瓜分中国狂潮》完整版（15 分 58 秒男女双主持，11 张高频考点自动弹横幅，涵盖黄海海战邓世昌、威海卫北洋舰队覆没、《马关条约》资本输出、三国干涉还辽与美国“门户开放”，第 1–5 课全部前 10 分钟免费试看）。'],
-  ['2026-11-27', '《🎬 考点演播室》重磅上架历史初二上第 4 课《洋务运动》完整版（22 分 14 秒男女双主持，16 张高频考点自动弹横幅，前 10 分钟免费试看）；全科速记默写再扩容至 283 条（语文补齐至 60 条：新增《诫子书》《生于忧患》《马说》《白雪歌》、古今异义 TOP 15、6 大必考名著速览、古诗赏析与中考一类文升格法；英语补齐至 60 条：新增冠词/数词/反意疑问句/高频易混词、短文填空 10 大秒杀口诀、情景交际、听力抢分与 5 大作文主题金句）；同步升级「晴空海盐蓝」清爽视觉界面，全套《考点冲刺卷》改为已购完整版即永久免费全解锁。'],
+  ['2026-11-28', '《🎬 考点演播室》重磅上架历史初二上第 5 课《甲午中日战争与列强瓜分中国狂潮》完整版（15 分 58 秒男女双主持，11 张高频考点自动弹横幅，涵盖黄海海战邓世昌、威海卫北洋舰队覆没、《马关条约》资本输出、三国干涉还辽与美国“门户开放”，第 1–5 课均提供免费试看）。'],
+  ['2026-11-27', '《🎬 考点演播室》重磅上架历史初二上第 4 课《洋务运动》完整版（22 分 14 秒男女双主持，16 张高频考点自动弹横幅，提供免费试看）；全科速记默写再扩容至 283 条（语文补齐至 60 条：新增《诫子书》《生于忧患》《马说》《白雪歌》、古今异义 TOP 15、6 大必考名著速览、古诗赏析与中考一类文升格法；英语补齐至 60 条：新增冠词/数词/反意疑问句/高频易混词、短文填空 10 大秒杀口诀、情景交际、听力抢分与 5 大作文主题金句）；同步升级「晴空海盐蓝」清爽视觉界面，全套《考点冲刺卷》改为已购完整版即永久免费全解锁。'],
   ['2026-11-27', '《语英提分工坊》重磅升级至 10 大实战台 166 关 ＋ 9 期中英双语真实音频：语文新增「📚 12 部中考必考名著导读排雷（附 A4 排雷手卡打印）」与 2 期女声听写（高频字音字形＋16 篇文言古今异义）；英语新增「🗣️ 12 关情景交际与补全对话」、4 期美式标准男女双声 MP3（不规则动词韵律/易混词/15 分作文金句跟读/6 大情景微对话），且全部英语实战台顶部常驻 🔊 朗读按钮，微信与手机端随时点听。'],
   ['2026-11-27', '《语英提分工坊》V2 扩容定型至 8 大实战台 142 关：新增语文「📜 中考 16 篇文言必考句精译」（逐词踩中古今异义/活用/倒装采分点，支持一键印 A4 精译手卡）与英语「📰 短文语法填空 & 还原句子（五选五）12 篇实战微短文」（配衔接线索高亮与英文朗读），全站语文 4 台 + 英语 4 台全题型打通。'],
   ['2026-11-27', '学习进度备份、云端同步与《本周孩子补缺战报》全面接入《小四门反死记硬背实验室》（57 关）和《语英提分工坊》（142 关）通关进度，换手机或平板恢复云端备份时两座实验室的闯关记录也会一并保留。'],
   ['2026-11-27', '重磅上线首页第 3 大主线「📖 语英主线」与《语英提分工坊》（lab-yy.html）：语文含 30 篇古诗文易错字“火眼金睛”排雷、18 个阅读采分点公式（1 分答案 vs 满分答案同屏对比＋A4 公式速查卡打印）、18 关文言一字多面与病句手术台、3 期专属女声古诗文易错字听写磨耳朵；英语含 18 组词形与固定搭配点读快刷、18 关语法与微完形“线索词破案”、12 大中考作文 10→15 分三级升格工坊（支持英文朗读＋A4 金句手卡打印）；同时为 90 条语英速记考点全部补齐 1 行秒记口诀，全站 253 条速记默写 100% 带口诀。'],
-  ['2026-11-26', '首屏 C 位升级为「🎯 提分双主线」并正式上线《🎬 考点演播室》节目剧场：一进首页即可直接试听专属女声历史故事、一键直达 4 科 57 关反死记硬背闯关与 253 条带口诀 A4 默写纸；演播室支持 15–20 分钟男女双主持视频节目（讲到考点自动弹横幅＋下方可点击考点书签 1 秒跳转重看，每集前 10 分钟免费试看）。'],
+  ['2026-11-26', '首屏 C 位升级为「🎯 提分双主线」并正式上线《🎬 考点演播室》节目剧场：一进首页即可直接试听专属女声历史故事、一键直达 4 科 57 关反死记硬背闯关与 253 条带口诀 A4 默写纸；演播室支持 15–20 分钟男女双主持视频节目（讲到考点自动弹横幅＋下方可点击考点书签 1 秒跳转重看，历史课提供免费试看）。'],
   ['2026-11-26', '重磅上线《🎮 小四门反死记硬背实验室》（lab-x4m.html）＋全科速记权威勘误扩容至 253 条：历史「专属女声故事磨耳朵＋12 关时间轴排雷」、道法「18 关 30 秒生活小判官」、地理「15 关因果多米诺推导」、生物「12 关红细胞/原尿/米饭生命流程大冒险」（共 57 关每科前 3 关免费＋6 期专属女声故事前 4 期免费）；小四门 123 条旧考点全量复核并全部加配「💡 一句话秒记口诀」，补齐 40 条中考/会考高频漏点。'],
   ['2026-11-26', '上线《🏆 初中数理化 59 大名师压轴模型速查图鉴》（models.html）：数学 32 / 物理 13 / 化学 14 一页速查，全量免费在线浏览并支持开启零透字背诵遮罩、单模型 1 秒直达 4 步微课（?pt= 深链）与一键打印《A4 压轴口诀速查手册》（前 10 大镇站模型免费预览）；解锁弹窗新增买前 3 个常见疑问速答。'],
   ['2026-11-26', '新增 10 大全国中考名师压轴模型与 9 张高清矢量图，并彻底升级搜索引擎：数学补齐婆罗摩笈多模型、阿氏圆、费马点、十字架＋赵爽弦图、鸡爪＋对角互补、12345 模型、逆等线、平行线猪蹄/铅笔拐点＋建系斜化直；物理补齐杠杆最小力与动态杠杆；化学补齐万能瓶（多功能瓶）与气体制取净化全流程。全初中升级至 395 个知识点与名师模型（数学 241 / 物理 98 / 化学 56）、125 道规范解答大题、129 套名师详讲；搜索新增全文关键词索引与 60+ 组名师模型/易错字别名（搜“婆罗摩笈多、安阻法、滤液滤渣、多档位、一线三垂直、万能瓶”全部 1 秒直达）。'],
@@ -2060,7 +2067,7 @@ function homeTopHTML() {
     </section>
     <a class="home-print-card home-studio-link" href="./lab-x4m.html?tab=studio">
       <strong>历史考点演播室 ›</strong>
-      <span>双主持讲历史 · 每集前 10 分钟免费试看</span>
+      <span>双主持讲历史 · 每集前 3 分钟免费试看</span>
     </a>
   </section>
   ${finalSprintCardHTML()}
@@ -2648,7 +2655,7 @@ function finalSprintCardHTML() {
       ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier)}
     </div>
     <div class="final-sprint-footer">
-      <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 答案与讲题步骤另页</span>
+      <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 每卷免费试 1 题</span>
     </div>
   </section>`;
 }
@@ -2874,7 +2881,7 @@ function printCardHTML() {
       </span>
       <button class="btn primary" type="button" id="printPaper">生成并打印</button>
     </div>
-    ${hasFullAccess() ? '' : `<p class="muted">${freeUses.print ? `免费整卷打印已用在《${esc(freeUses.print.title)}》上，这一套可以反复打印。` : '每个家庭可以免费打印 1 次整卷（任选一套），之后的卷子可打印前 5 题。'}</p>`}
+    ${hasFullAccess() ? '' : `<p class="muted">${freeUses.print ? `免费整卷打印已用在《${esc(freeUses.print.title)}》上，这一套可以反复打印。` : '符合条件的练习卷可免费打印 1 套整卷。期末冲刺每卷开放 1 道样题。'}</p>`}
   </details>`;
 }
 async function claudePaperAction(id, action) {
@@ -2882,9 +2889,14 @@ async function claudePaperAction(id, action) {
     const paper = await window.NationalExams.findPaper(id);
     if (!paper) { toast('这份试卷暂时无法加载。'); return; }
     const all = [...await window.NationalExams.loadPaper(paper.id)].sort((a, b) => a.number - b.number);
+    if (paper.finalSprint && all.length < paper.questionCount) {
+      const sample = paperFromQuestions(paper.title + ' · 免费样题', all.map(q => ({ ...q, section: '试做样题' })));
+      const remaining = paper.questionCount - all.length;
+      window.QuizReferrals.showPapers([sample], { print: action !== 'phone', showAnswers: true, paidSample: { title: paper.title, remaining, hasVideo: paper.hasVideo } });
+      return;
+    }
     const kind = action === 'phone' ? 'phone' : 'print';
-    const previousClaim = paper.replacesPaperId && freeUses[kind]?.paperId === paper.replacesPaperId;
-    const claim = await claimFree(kind, previousClaim ? paper.replacesPaperId : paper.legacyPaperId || paper.id, paper.title);
+    const claim = paper.finalSprint ? 'full' : await claimFree(kind, paper.legacyPaperId || paper.id, paper.title);
     if (claim === 'cancel') return;
     const list = claim === 'full' ? all : all.filter(q => q.preview);
     if (action === 'phone') beginPractice(list, paper?.sync ? 'sync' : 'paper');
@@ -2971,7 +2983,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <a class="x4m-ml-more" href="./lab-x4m.html?tab=studio">进入完整实验室 →</a>
     </div>
     <h2>《考点演播室》＋ 故事磨耳朵 ＋ 57 关趣味闯关</h2>
-    <p class="x4m-ml-lead">历史听故事排时间轴、道法当 30 秒生活小判官、地理推因果多米诺、生物变身红细胞大冒险；更有<b>男女双主持《考点演播室》视频节目</b>（每集 15–20 分钟，讲到考点自动弹高亮横幅，<b>前 10 分钟免费试看</b>）！</p>
+    <p class="x4m-ml-lead">历史听故事排时间轴、道法当 30 秒生活小判官、地理推因果多米诺、生物变身红细胞大冒险；更有<b>男女双主持《考点演播室》视频节目</b>（每集 15–20 分钟，讲到考点自动弹高亮横幅，<b>历史课每集前 3 分钟免费试看</b>）！</p>
     <div class="x4m-ml-audio-bar">
       <div class="x4m-ml-audio-info">
         <b>🎧 首页 1 秒免费试听：历史故事第 1 期</b>
@@ -2980,7 +2992,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <audio class="x4m-ml-mini-audio" controls preload="none" src="${resolveMediaUrl('./assets/audio/x4m-ep01.mp3')}"></audio>
     </div>
     <div class="x4m-ml-grid">
-      <a class="x4m-ml-tile is-studio" href="./lab-x4m.html?tab=studio"><b>🎬 考点演播室</b><small>男女双主持 · 前 10 分钟免费</small></a>
+      <a class="x4m-ml-tile is-studio" href="./lab-x4m.html?tab=studio"><b>🎬 考点演播室</b><small>男女双主持 · 历史课前 3 分钟免费</small></a>
       <a class="x4m-ml-tile" href="./lab-x4m.html?tab=history"><b>📜 历史时间轴</b><small>12 关排雷 · 前 3 关免费</small></a>
       <a class="x4m-ml-tile" href="./lab-x4m.html?tab=politics"><b>⚖️ 道法小判官</b><small>18 关断案 · 前 3 关免费</small></a>
       <a class="x4m-ml-tile" href="./lab-x4m.html?tab=geography"><b>🌍 地理多米诺</b><small>15 关推导 · 前 3 关免费</small></a>
@@ -2988,7 +3000,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <a class="x4m-ml-tile is-audio" href="./lab-x4m.html?tab=audio"><b>🎧 故事磨耳朵</b><small>6 期专属女声 · 前 4 期免费</small></a>
     </div>
     <div class="x4m-ml-foot">
-      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–6 课已上线）· 每集前 10 分钟免费 →</a>
+      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–6 课已上线）· 每集前 3 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 537 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
@@ -3244,7 +3256,7 @@ function wireTopCards() {
     state.sprintTier = tier;
     sprintTierButtons.forEach(option => option.setAttribute('aria-pressed', String(option === btn)));
     sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, tier);
-    sprintCard.querySelector('[data-sprint-tier-note]').textContent = SPRINT_TIERS[tier][1] + ' · 答案与讲题步骤另页';
+    sprintCard.querySelector('[data-sprint-tier-note]').textContent = SPRINT_TIERS[tier][1] + ' · 每卷免费试 1 题';
   }));
   sprintPapers?.addEventListener('click', event => {
     const button = event.target.closest('[data-sprint-print]');

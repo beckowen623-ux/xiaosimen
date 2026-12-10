@@ -54,13 +54,20 @@
   }
 
   async function getQuestions(paper) {
+    if (paper.finalSprint) {
+      const response = await fetch("/api/access/final-paper/" + encodeURIComponent(paper.id), { cache: "no-store" });
+      if (!response.ok) throw new Error("这份冲刺卷暂时无法加载。");
+      const { questions } = await response.json();
+      if (!Array.isArray(questions) || (questions.length !== 1 && questions.length !== paper.questionCount)) throw new Error("这份冲刺卷暂时无法加载。");
+      return questions.map((question, i) => ({ ...question, preview: i === 0 }));
+    }
     if (!papers.has(paper.id)) {
       await loadScript(paper.data + '?v=' + dataVersion);
       const questions = window.NATIONAL_PAPERS?.[paper.id];
       if (!Array.isArray(questions) || questions.length !== paper.questionCount) throw new Error('这份真题暂时无法加载。');
       // 免费试做：英语每种题型只开放目录中首套含该题型卷子的第一组；作文不开放。其他科第一组或前 5 题。
       const previewIds = new Set();
-      if (paper.claude || paper.sync || paper.finalSprint) {
+      if (paper.claude || paper.sync) {
         // 精编模拟卷：免费看前 5 题（手机做、打印体验卷都只含这 5 题）。
         [...questions].sort((a, b) => a.number - b.number).slice(0, 5).forEach(q => previewIds.add(q.id));
       } else if (paper.subject === 'english') {

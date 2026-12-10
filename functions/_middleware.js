@@ -13,6 +13,9 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const HASH_PREFIX = "sha256:";
 const FULL_SCOPE = "full";
 const MAX_DEVICES = 3;
+const FINAL_PAPER_ID = /^final-[789]up-[a-z]+-(?:v2|l2-v2|l[123])-2026$/;
+const FINAL_PAPER_ASSET = /^\/data\/national\/final-[789]up-[a-z]+-(?:v2|l2-v2|l[123])-2026(?:-[a-f0-9]{10})?(?:\.js)?$/i;
+const FULL_LESSON = /^\/api\/media\/(?:shows\/(?:show-01|show-ls-0[2-6])\.mp4|videos\/l3\/[^/]+\.mp4)$/i;
 const PUBLIC_API_PATHS = new Set(["/api/access/redeem", "/api/access/status", "/api/access/referral",
   "/api/access/reward-choice", "/api/access/sprint", "/api/access/sprint-preview", "/api/access/cash-qr", "/api/access/cash-proof", "/api/access/friend-offer", "/api/access/upload", "/api/access/my-uploads",
   "/api/access/free-status", "/api/access/free-use", "/api/access/backup"]);
@@ -23,9 +26,19 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   if (url.pathname.startsWith("/api/share/")) return handleShare(context, SITE);
   if (url.pathname.startsWith("/api/pay/")) return handlePay(context, { site: SITE, maxDevices: MAX_DEVICES, hashAccessCode: sha256, activateCodeSession, getCurrentSession: accessSessionRaw });
-  if (!PUBLIC_API_PATHS.has(url.pathname)) return context.next();
+  const finalPaperRequest = url.pathname.startsWith("/api/access/final-paper/");
+  const restricted = FINAL_PAPER_ASSET.test(url.pathname) || FULL_LESSON.test(url.pathname);
+  if (!finalPaperRequest && !restricted && !PUBLIC_API_PATHS.has(url.pathname)) return context.next();
 
   try {
+    if (finalPaperRequest) return await finalPaper(context, url);
+    if (restricted) {
+      if (!await accessSession(context)) return json({ ok: false, reason: "PAID_ONLY" }, 403);
+      const upstream = await context.next();
+      const response = new Response(upstream.body, upstream);
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
     if (url.pathname === "/api/access/redeem") return await redeem(context);
     if (url.pathname === "/api/access/referral") return await accessReferral(context);
     if (url.pathname === "/api/access/reward-choice") return await rewardChoice(context);
@@ -48,6 +61,22 @@ export async function onRequest(context) {
     console.error("Access database request failed", SITE, error.message);
     return json({ ok: false, reason: "UNAVAILABLE", message: "Access service unavailable." }, 503);
   }
+}
+
+async function finalPaper(context, url) {
+  if (context.request.method !== "GET") return json({ ok: false }, 405);
+  const id = url.pathname.slice("/api/access/final-paper/".length);
+  if (!FINAL_PAPER_ID.test(id)) return json({ ok: false }, 404);
+  const asset = await context.env.ASSETS.fetch(new URL("/data/national/" + id + ".js", url).href);
+  if (!asset.ok) return json({ ok: false }, asset.status);
+  const script = await asset.text();
+  const start = script.indexOf(" = [");
+  if (start < 0 || !script.trimEnd().endsWith("];")) return json({ ok: false }, 404);
+  const questions = JSON.parse(script.slice(start + 3, script.lastIndexOf(";")));
+  if (await accessSession(context)) return json({ questions });
+  // 先给一道短样题，免费答案仍带完整步骤。视频与讲解稿随完整版提供。
+  const { videoUrl, videoScript, videoNote, ...sample } = questions[0];
+  return json({ questions: [{ ...sample, preview: true }] });
 }
 
 // ---- 免费整卷：每个网络打印 1 次整卷、手机做 1 套整卷；同一套可反复用 ----
@@ -100,6 +129,7 @@ async function freeUse({ request, env }) {
   const kind = String(body.kind || "");
   const paperId = String(body.paperId || "").slice(0, 120);
   const title = String(body.title || "").slice(0, 80);
+  if (FINAL_PAPER_ID.test(paperId)) return json({ ok: false, reason: "PAID_ONLY" }, 403);
   if (!FREE_KINDS.has(kind) || !/^[\w.:-]{3,120}$/.test(paperId)) return json({ ok: false, reason: "INVALID" }, 400);
   const net = await networkHash(request, env);
   const dev = await deviceHash(body);

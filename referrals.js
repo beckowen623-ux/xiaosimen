@@ -670,6 +670,7 @@
 
   function showSprint(papers, mode = {}) {
     const preview = Boolean(mode.preview);
+    const { paidSample } = mode;
     const fullCount = mode.fullCount || papers.length;
     previewHint = mode.unlocked
       ? "完整卷子：把“🎁 邀请好友”里的专属链接发给朋友，有 1 位用它买了题库，就永久解锁全部卷子和以后的每次更新（每月至少一次，考前加密）。"
@@ -707,14 +708,25 @@
     answerToggle.hidden = practice;
     printButton.hidden = practice;
     if (!practice) modeToggle.textContent = "在线做题";
+    const sheet = node("article", "", "sprint-paper");
+    const scoreBar = node("div", "", "sp-score");
+    overlay.append(bar, printHelp, sheet, scoreBar);
     const close = () => { overlay.remove(); document.body.classList.remove("sprint-printing"); };
+    const unlockSample = () => {
+      close();
+      window.dispatchEvent(new CustomEvent("quiz-sprint-buy", { detail: { kind: "sprint", title: paidSample.title } }));
+    };
+    if (paidSample) {
+      const offer = node("div", "", "sprint-sample-offer");
+      offer.append(node("b", "免费样题 · 含答案与解析"),
+        node("p", "开通后继续练其余 " + paidSample.remaining + " 题，打印整卷与独立答案页。" + (paidSample.hasVideo ? " 本卷另有逐题视频讲解。" : "")),
+        button("查看开通方案", unlockSample));
+      bar.after(offer);
+    }
     // 只有一套卷时（早鸟卷、小升初卷、同步卷打印）两个下拉框没有可选的，显示出来是两个空框
     groupSelect.hidden = groups.length < 2;
     paperSelect.hidden = papers.length < 2;
     bar.append(groupSelect, paperSelect, modeToggle, answerToggle, printButton, button("关闭", close));
-    const sheet = node("article", "", "sprint-paper");
-    const scoreBar = node("div", "", "sp-score");
-    overlay.append(bar, printHelp, sheet, scoreBar);
     const current = () => papers.find(p => p.id === paperSelect.value) || papers[0];
     const fillPapers = () => {
       const selected = paperSelect.value;
@@ -734,6 +746,7 @@
       const finish = sheet.querySelector("[data-finish]");
       if (!finish || !total || done < total) return;
       const pct = Math.round((right / total) * 100) + "%";
+      if (paidSample) return;
       if (!preview) saveScore(paper.id, pct);
       finish.innerHTML = "";
       const box = node("div", "", "sp-finish-box");

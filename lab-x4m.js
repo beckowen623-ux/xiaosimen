@@ -442,7 +442,7 @@
           <div class="lx-studio-bar-head">
             <div>
               <h2>🎬 考点演播室 · 已更新 <em>${readyAll.length}</em> 集可看</h2>
-              <p>男女双主持拆解中考底层逻辑，讲到考点自动弹高亮横幅 · 每集前 10 分钟免费试看</p>
+              <p>双主持讲考点，重点自动弹横幅 · 历史课每集前 3 分钟免费试看</p>
             </div>
           </div>
           <div class="lx-filter-row" role="tablist" aria-label="演播室剧集筛选">
@@ -463,13 +463,18 @@
       ? '本集免费全片看'
       : (paidAccess ? '完整版已解锁全片' : `免费试看前 ${previewMin} 分钟`);
 
+    const historyPreview = !paidAccess && cur.previewUrl;
+    const src = historyPreview || (cur.previewUrl ? cur.videoUrl : resolveMediaUrl(cur.videoUrl));
+    const visibleHighlights = (cur.highlights || []).filter(h => !historyPreview || h.t < cur.freePreviewSec);
+    const lockedHighlights = (cur.highlights?.length || 0) - visibleHighlights.length;
+
     const curIdx = SHOWS.findIndex(s => s.id === cur.id);
     const prevShow = curIdx > 0 ? SHOWS[curIdx - 1] : null;
     const nextShow = curIdx >= 0 && curIdx + 1 < SHOWS.length ? SHOWS[curIdx + 1] : null;
 
     const stageMediaHtml = isReady
       ? `<div class="lx-video-wrap">
-           <video id="lxStudioVideo" controls playsinline preload="metadata" ${cur.poster ? `poster="${esc(cur.poster)}"` : ''} src="${esc(resolveMediaUrl(cur.videoUrl))}"></video>
+           <video id="lxStudioVideo" controls playsinline preload="metadata" ${cur.poster ? `poster="${esc(cur.poster)}"` : ''} src="${esc(src)}"></video>
            ${state.showLockedHit && !paidAccess && !cur.free ? `
              <div class="lx-video-lock-overlay">
                <h3>已免费试看前 ${previewMin} 分钟</h3>
@@ -495,19 +500,20 @@
            </div>
          </div>`;
 
-    const hlHtml = (cur.highlights && cur.highlights.length) ? `
+    const hlHtml = (visibleHighlights.length || lockedHighlights) ? `
       <details class="lx-hl-box">
         <summary class="lx-hl-head">
           <span>🔖 本集 ${cur.highlights.length} 个考点横幅书签（点此展开 · ${isReady ? '1 秒跳转重看' : '抢先看得分点'}）</span>
           <span class="lx-hl-caret">展开 ▾</span>
         </summary>
         <div class="lx-hl-list">
-          ${cur.highlights.map((h, i) => `
-            <button type="button" class="lx-hl-item" data-hl-idx="${i}" data-hl-sec="${h.t}">
+          ${visibleHighlights.map(h => `
+            <button type="button" class="lx-hl-item" data-hl-sec="${h.t}">
               <span class="lx-hl-time">${fmtSec(h.t)}</span>
               <span class="lx-hl-badge">${esc(h.badge || '考点')}</span>
               <span>${esc(h.text)}</span>
             </button>`).join('')}
+          ${lockedHighlights ? `<p>开通后可跳转其余 ${lockedHighlights} 个考点书签。</p>` : ''}
         </div>
       </details>` : '';
 
@@ -616,6 +622,9 @@
         videoEl.playbackRate = state.showRate;
         videoEl.addEventListener('play', () => track('x4m_studio_play'), { once: true });
         const limitSec = (!paidAccess && !cur.free) ? (cur.freePreviewSec || 600) : 0;
+        if (cur.previewUrl && limitSec) videoEl.addEventListener('ended', () => {
+          if (!state.showLockedHit) { state.showLockedHit = true; render(); }
+        });
         const hlBtns = [...stageEl.querySelectorAll('[data-hl-sec]')];
         videoEl.addEventListener('timeupdate', () => {
           const t = videoEl.currentTime || 0;

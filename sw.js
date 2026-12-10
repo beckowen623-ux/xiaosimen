@@ -7,7 +7,7 @@
  * 要停用：把下面 ENABLED 改成 false 发布，访客下次打开时会自动注销并清空缓存。
  */
 const ENABLED = true;
-const CACHE = "elx-quiz-v16";
+const CACHE = "elx-quiz-v17";
 const PAGE_TIMEOUT_MS = 1800;
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -28,7 +28,7 @@ function skip(url, request) {
   if (request.method !== "GET" || url.origin !== self.location.origin) return true;
   if (request.headers.has("range")) return true;
   const path = url.pathname;
-  return path.startsWith("/api/") || path.startsWith("/cdn-cgi/") || path.startsWith("/admin") ||
+  return path.startsWith("/api/") || path.startsWith("/data/national/final-") || path.startsWith("/cdn-cgi/") || path.startsWith("/admin") ||
     path === "/sw.js" || path.startsWith("/assets/video/") || path.endsWith(".mp4") || path.startsWith("/media/");
 }
 
