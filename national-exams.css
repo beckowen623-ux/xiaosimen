@@ -71,6 +71,7 @@
   .national-selects select { width: 100%; min-width: 0; }
 }
 @media print {
+  body:not(.national-printing) #nationalPrintArea { display: none !important; }
   body.national-printing { background: white; }
   body.national-printing .topbar, body.national-printing .foot, body.national-printing .national-header,
   body.national-printing .national-reader-bar, body.national-printing .national-reader-title,

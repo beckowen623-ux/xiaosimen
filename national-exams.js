@@ -111,8 +111,8 @@
     app.view.innerHTML = `
       <div class="national-header">
         <button type="button" class="btn text-button" data-national="home">← 返回首页</button>
-        <h1 id="nationalTitle" tabindex="-1">全国中考真题卷 · 免费 A4 打印</h1>
-        <p class="muted">对标纸质真题汇编：全 9 科高清原卷免费看、直接 A4 打印（试题与参考答案分离），初一初二可提前练会考与见真题，初三直接刷冲刺。</p>
+        <h1 id="nationalTitle" tabindex="-1">全国中考真题卷 · 查看与 A4 打印</h1>
+        <p class="muted">对标纸质真题汇编：全 9 科原卷免费查看，试题和参考答案可分开打印。每个家庭可选 1 套免费试印。</p>
       </div>${content}`;
     app.view.querySelector('[data-national="home"]').addEventListener('click', goBack);
   }
@@ -157,7 +157,7 @@
           ? '试做体验（免费整卷已领）'
           : '手机做整卷（免费 1 套）';
     return `<article class="card national-paper-card">
-      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span><span class="is-subj">${escape(labels[paper.subject] || paper.subjectLabel || '')}</span>${images ? '<span class="is-print">免费 A4 打印</span>' : ''}${paper.audio ? '<span class="is-audio">🎧 含真题听力</span>' : ''}</div>
+      <div class="national-paper-meta"><span>${escape(paper.region)}</span><span>${paper.year}</span><span class="is-subj">${escape(labels[paper.subject] || paper.subjectLabel || '')}</span>${images ? '<span class="is-print">A4 原卷</span>' : ''}${paper.audio ? '<span class="is-audio">🎧 含真题听力</span>' : ''}</div>
       <h2>${escape(paper.title)}</h2><p class="muted">${escape(description)}</p>
       <div class="national-actions">
         <button class="btn ${questionCount && state.mode === 'short' ? '' : 'primary'}" type="button" data-read="${paper.id}">${readBtnLabel}</button>
@@ -202,7 +202,7 @@
       <h2>${escape(type)}</h2><p class="muted">${escape(hint)} · 共 ${count(type)} 题，来自 ${papersHere.filter(p => p.sections?.[type]).length} 套真题</p>
       <div class="national-actions"><button class="btn primary" type="button" data-type="${escape(type)}">${app.hasAccess() ? '练一组' : type === '书面表达' ? '完整版可练' : '免费试一组'}</button></div></article>`).join('');
     const note = app.hasAccess() ? '按中考题型练，每题都有中文解析。想直接看原卷或打印，切到「🖨️ 按原卷看 / 打印」。'
-      : '原卷免费看、免费打印（切到「🖨️ 按原卷看 / 打印」）。在线刷题和中文解析属于完整版权益；每种题型先免费试一组。';
+      : '原卷免费看，可选 1 套免费打印（切到「🖨️ 按原卷看 / 打印」）。在线刷题和中文解析属于完整版权益；每种题型先免费试一组。';
     return cards ? `<p class="national-status muted">${note}</p><div class="national-paper-grid">${cards}</div>` : '';
   }
   async function startType(button) {
@@ -223,7 +223,7 @@
         all = lists.flat().filter(q => q.section === type);
         pool = all.filter(q => q.preview);
       }
-      if (!pool.length) { app.unlock?.(`「${type}」在线刷题属于完整版权益，原卷可以免费看、免费打印。`); return; }
+      if (!pool.length) { app.unlock?.(`「${type}」在线刷题属于完整版权益，原卷可以免费查看，家庭可选 1 套免费打印。`); return; }
       const progress = app.progress();
       const fresh = pool.filter(q => !progress.banks[q.id]?.done);
       const source = fresh.length ? fresh : pool;
@@ -267,9 +267,9 @@
     }
     shell(`${drawFilters(allExams)}
       ${sprintPaperListHTML()}
-      <p class="national-status muted" role="status">${app.hasAccess() ? '已解锁完整版：全 9 科高清原卷随时免费看与 A4 打印，在线真题也能随便刷。' : app?.freePhonePaper?.() ? `全 9 科高清原卷免费看、免费打印（打印默认不含答案）。您已领取的免费整卷为《${escape(app.freePhonePaper().title || '')}》，其他真题每种题型可先免费试做一组。` : '全 9 科高清原卷免费看、免费 A4 打印（默认印空白原卷，点「显示答案」可看参考答案）。手机在线刷整卷每人可免费试 1 套，完整版解锁全部在线刷题与解析。'}</p>
+      <p class="national-status muted" role="status">${app.hasAccess() ? '已解锁完整版：全 9 科高清原卷随时免费看与 A4 打印，在线真题也能随便刷。' : app?.freePhonePaper?.() ? `全 9 科原卷免费看，每个家庭可选 1 套免费打印。您已领取的手机练习整卷为《${escape(app.freePhonePaper().title || '')}》，其他真题每种题型可先免费试做一组。` : '全 9 科原卷免费看，每个家庭可选 1 套免费 A4 打印。手机在线刷整卷每人可免费试 1 套，完整版解锁全部在线刷题与解析。'}</p>
       <div class="national-paper-grid">${practice.length ? practice.map(paperCard).join('') :
-        `<section class="card national-empty"><h2>${filtered.length ? '这科目前提供高清原卷与参考答案' : '当前筛选下暂无试卷'}</h2><p class="muted">${filtered.length ? '切换「🖨️ 按原卷看 / 打印」即可直接查看和 A4 打印。' : '可以切换科目、地区或年份再看看。'}</p>${filtered.length ? '<button type="button" class="btn primary" id="switchToPapers">查看并打印原卷</button>' : ''}</section>`}</div>`);
+        `<section class="card national-empty"><h2>${filtered.length ? '这科目前提供高清原卷与参考答案' : '当前筛选下暂无试卷'}</h2><p class="muted">${filtered.length ? '切换「🖨️ 按原卷看 / 打印」即可查看原卷和选择打印。' : '可以切换科目、地区或年份再看看。'}</p>${filtered.length ? '<button type="button" class="btn primary" id="switchToPapers">查看并打印原卷</button>' : ''}</section>`}</div>`);
     wireFilters();
     document.getElementById('switchToPapers')?.addEventListener('click', () => { state.mode = 'paper'; render(); });
     app.view.querySelectorAll('[data-sprint-list-print]').forEach(button => button.addEventListener('click', () => {
@@ -306,8 +306,8 @@
       if (!pool.length) {
         const used = app.freePhonePaper?.();
         const msg = used
-          ? `免费手机做整卷机会已用在《${used.title || '另一套试卷'}》上。开通完整版可在线刷全部科目真题与解析；高清原卷随时免费看、免费打印。`
-          : '在线刷题属于完整版权益，原卷随时免费看、免费打印。';
+          ? `免费手机做整卷机会已用在《${used.title || '另一套试卷'}》上。开通完整版可在线刷全部科目真题与解析；高清原卷可免费查看，家庭可选 1 套免费打印。`
+          : '在线刷题属于完整版权益，原卷随时免费看，家庭可选 1 套免费打印。';
         app.unlock?.(msg);
         return;
       }
@@ -411,7 +411,7 @@
       };
       const audioBar = paper.audio ? `<div class="national-audio-bar"><div class="national-audio-head"><b>🎧 本卷真题听力音频（支持边听边做）</b><div class="national-audio-speeds"><button type="button" class="btn sm" data-audio-rate="0.85">0.85×</button><button type="button" class="btn sm primary" data-audio-rate="1">1.0×</button><button type="button" class="btn sm" data-audio-rate="1.2">1.2×</button></div></div><audio id="nationalAudio" controls preload="none" src="${escape(resolveAudio(paper.audio))}"></audio></div>` : '';
       const draw = () => {
-        shell(`<div class="national-reader-bar"><button type="button" class="btn" id="nationalBack">← 返回列表</button>${paper.pages?.length && !paper.answerPages?.length ? '' : `<button type="button" class="btn" id="nationalAnswers">${state.showAnswers ? '收起答案' : '显示答案'}</button>`}<button type="button" class="btn" id="nationalPrint">打印</button></div>
+        shell(`<div class="national-reader-bar"><button type="button" class="btn" id="nationalBack">← 返回列表</button>${paper.pages?.length && !paper.answerPages?.length ? '' : `<button type="button" class="btn" id="nationalAnswers">${state.showAnswers ? '收起答案' : '显示答案'}</button>`}<button type="button" class="btn" id="nationalPrint">${app.printPaperLabel(paper)}</button></div>
           ${window.X4MPrintHelp?.html() || ''}
           <h2 class="national-reader-title">${escape(paper.title)}</h2>${audioBar}<div class="national-reader" id="nationalPrintArea">${readerContent(paper, questions)}</div>`);
         document.getElementById('nationalBack').onclick = () => { revision++; render(); };
@@ -446,6 +446,13 @@
           button.disabled = true;
           button.textContent = '正在准备…';
           try {
+            const claim = await app.claimPrintPaper(paper);
+            if (state.paper?.id !== id || !opened || claim === 'cancel') return;
+            if (claim !== 'full') {
+              const used = app.freePrintPaper()?.title || '另一套试卷';
+              app.unlock(`免费打印额度已用在《${used}》上。开通后可打印《${paper.title}》，试题和答案可分开印。`);
+              return;
+            }
             const images = [...document.querySelectorAll('#nationalPrintArea img')].filter(img => !img.closest('[hidden]'));
             images.forEach(img => { img.loading = 'eager'; });
             await Promise.all(images.map(img => img.decode().catch(() => {})));
@@ -455,7 +462,7 @@
             if (window.QuizReferrals?.print) window.QuizReferrals.print(location.origin + '/#national');
             else window.print();
           } catch { app.toast('原卷图片尚未加载完成，请稍后重试。'); }
-          finally { button.disabled = false; button.textContent = '打印'; }
+          finally { button.disabled = false; button.textContent = app.printPaperLabel(paper); }
         };
       };
       draw();

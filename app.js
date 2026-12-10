@@ -1422,8 +1422,8 @@ function accessNoticeHTML(days) {
     ? '<p class="muted"><b>🔒 你的 ¥19.9 体验卡已到期，刷题与错题记录已保留。</b>用原码补差价 ¥80 即可升级永久版。</p>'
     : legacyTrialStartedAt() !== null ? '<p class="muted">7 天完整版体验已结束，原答题记录已保留。</p>' : '';
   return `<section class="card mini-card access-notice slim-notice">
-    <div>${expired}<p><b>免费送：</b>符合条件的练习卷可领 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）和 1 次整卷打印（${freeUses.print ? '已用' : '未用'}）。期末冲刺每卷免费试 1 题，各地真题原卷免费看、免费打印。</p>
-    <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 7 天。</p></div>
+    <div>${expired}<p><b>免费体验：</b>符合条件的试卷可领 1 套手机整卷（${freeUses.phone ? '已用' : '未用'}）和 1 套免费整卷打印（含中考原卷，${freeUses.print ? '已用' : '未用'}）。中考原卷可免费查看，期末冲刺每卷免费试 1 题。</p>
+    <p class="muted access-value-line"><b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科。</b>完整版可打印全部中考原卷、同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。也可先用 ¥19.9 体验 7 天。</p></div>
     <button class="btn primary" type="button" id="openUnlock">${trialMeta.expired ? '补差价升级永久版' : '开通完整版 ¥99.9（可先 ¥19.9 体验 7 天）'}</button>
   </section>`;
 }
@@ -1738,6 +1738,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-10', '中考真题原卷和参考答案可免费查看。每个家庭可从原卷与符合条件的练习卷中选 1 套免费打印，选中的同一套可重复打印。'],
   ['2026-12-10', '期末冲刺每卷开放 1 道样题，可看答案与解析、试做或打印。完整版可打印整卷与独立答案页，并查看 L3 理科视频讲解。历史考点演播室每集开放前 3 分钟试看。'],
   ['2026-12-09', '《🎬 考点演播室》重磅上架历史初二上第 6 课《戊戌变法》完整版（16 分 10 秒男女双主持，10 张高频考点自动弹横幅，涵盖公车上书、《时务报》《天演论》、百日维新四大措施、唯一保留成果京师大学堂、戊戌六君子与洋务vs戊戌对比大题，第 1–6 课均提供免费试看）。'],
   ['2026-12-09', '七上、八上、九上新增语文和英语 L1／L2／L3 微卷，共 18 套、180 题，覆盖课内基础、阅读理解和写作。首页按年级与难度选卷，可 A4 打印，答案另页。'],
@@ -1941,10 +1942,10 @@ function confirmFreeClaim(message) {
     dlg.showModal();
   });
 }
-async function claimFree(kind, paperId, title) {
+async function claimFree(kind, paperId, title, { preview = true } = {}) {
   if (freeOpen(kind, paperId)) return 'full';
   if (freeUses[kind]) {
-    toast(`免费${FREE_KIND_LABEL[kind]}已用在《${freeUses[kind].title || '另一套卷子'}》上；这套先为您开启试做体验。`);
+    if (preview) toast(`免费${FREE_KIND_LABEL[kind]}已用在《${freeUses[kind].title || '另一套卷子'}》上；这套先为您开启试做体验。`);
     return 'preview';
   }
   const again = kind === 'print' ? '打印' : '做';
@@ -1959,7 +1960,7 @@ async function claimFree(kind, paperId, title) {
     if (response.ok && data.ok) { trackVisit(`free_${kind}`); return 'full'; }
     if (data.reason === 'USED') {
       const usedTitle = freeUses[kind]?.title || data.free?.[kind]?.title || '另一套卷子';
-      toast(`这台手机或网络已领过免费${FREE_KIND_LABEL[kind]}（《${usedTitle}》），这套先为您开启试做。`);
+      if (preview) toast(`这台手机或网络已领过免费${FREE_KIND_LABEL[kind]}（《${usedTitle}》），这套先为您开启试做。`);
       return 'preview';
     }
     toast('领取失败，请稍后再试。');
@@ -2053,7 +2054,7 @@ function homeTopHTML() {
       <div class="home-print-grid">
         <button type="button" class="home-print-card is-primary" data-home-tab="papers" data-home-target="nationalShowcaseTitle">
           <strong>全国中考真题与同步章节卷</strong>
-          <span>高清 A4 原卷，参考答案可分开打印。符合条件的同步卷，每个家庭可免费试印 1 套整卷。</span>
+          <span>原卷免费看，参考答案另页。每个家庭可从中考原卷或符合条件的练习卷中选 1 套免费打印。</span>
         </button>
         <a class="home-print-card" href="./key-points.html">
           <strong>全科 537 条 A4 默写纸</strong>
@@ -2662,7 +2663,7 @@ function finalSprintCardHTML() {
 function nationalShowcaseCardHTML() {
   const allReal = (nationalCatalog || []).filter(p => !p.claude && !p.earlybird && !p.sync && !p.finalSprint);
   if (!allReal.length) return `<section class="card national-showcase">
-    <h2 id="nationalShowcaseTitle" tabindex="-1">全国真题免费 A4 打印</h2>
+    <h2 id="nationalShowcaseTitle" tabindex="-1">全国真题 · 免费试印 1 套</h2>
     <button type="button" class="btn primary" data-national-open="all" data-national-mode="paper">选择原卷打印</button>
   </section>`;
   const countOf = key => allReal.filter(p => p.subject === key).length;
@@ -2671,11 +2672,11 @@ function nationalShowcaseCardHTML() {
   ).join('');
   return `<section class="card national-showcase" aria-labelledby="nationalShowcaseTitle">
     <div class="x4m-ml-head">
-      <span class="national-showcase-badge">🏆 王牌亮点 · 全年级开放 · 免费 A4 打印</span>
+      <span class="national-showcase-badge">🏆 王牌亮点 · 全年级开放 · 免费试印 1 套</span>
       <button type="button" class="btn sm primary" data-national-open="all" data-national-mode="paper">查看全部 ${allReal.length} 套真题 →</button>
     </div>
     <h2 id="nationalShowcaseTitle" tabindex="-1">全国中考真题汇编（全 9 科 · 含 2026 最新卷与地理/生物会考）</h2>
-    <p class="x4m-ml-lead">同款纸质真题汇编书动辄四五十元，这里 <b>${allReal.length} 套全国高清原卷永久免费看、直接连打印机 A4 出卷</b>（默认只印空白试题，参考答案独立分页）。初一初二就能提前练地理/生物会考与见真题，初三直接刷冲刺！</p>
+    <p class="x4m-ml-lead">同款纸质真题汇编书动辄四五十元，这里 <b>${allReal.length} 套全国高清原卷免费查看</b>。每个家庭可选 1 套免费 A4 打印，参考答案独立分页。初一初二就能提前练地理/生物会考与见真题，初三直接刷冲刺！</p>
     <div class="national-subj-chips" role="group" aria-label="按科目直达可打印真题卷">${chips}</div>
   </section>`;
 }
@@ -2694,8 +2695,8 @@ function subjectSectionsHTML() {
       const meta = [real.length ? `真题 ${real.length} 套（可打印）` : '', claude.length ? `精编模拟卷 ${claude.length} 套` : '', count ? `${count} 道可在线刷` : ''].filter(Boolean).join(' · ');
       return `<details class="card subject-section" data-subject-section="${key}" ${opened.has(key) ? 'open' : ''}>
         <summary><b>${emoji} ${label}</b><span>${meta || '即将上线'}</span></summary>
-        <div class="paper-rows"><p class="row-title">全国中考真题 <span class="sprint-tag">免费 A4 打印</span></p>
-          ${real.length ? `<div class="paper-row"><span>看高清原卷 · 直接打印<small>免费 · ${[...new Set(real.map(p => p.region))].slice(0, 5).join('、')}${real.length > 5 ? ' 等' : ''}</small></span><button class="btn primary" type="button" data-national-open="${key}" data-national-mode="paper">🖨️ 看原卷 / 打印 →</button></div>` : '<p class="muted">真题整理中。</p>'}
+        <div class="paper-rows"><p class="row-title">全国中考真题 <span class="sprint-tag">免费试印 1 套</span></p>
+          ${real.length ? `<div class="paper-row"><span>看高清原卷 · A4 打印<small>免费看 · ${[...new Set(real.map(p => p.region))].slice(0, 5).join('、')}${real.length > 5 ? ' 等' : ''}</small></span><button class="btn primary" type="button" data-national-open="${key}" data-national-mode="paper">🖨️ 看原卷 / 打印 →</button></div>` : '<p class="muted">真题整理中。</p>'}
           ${practicable.length ? `<div class="paper-row"><span>手机在线刷真题<small>${key === 'english' ? '按中考题型练，每题有中文解析' : '逐题判分'}</small></span><button class="btn" type="button" data-national-open="${key}" data-national-mode="short">去刷题 →</button></div>` : ''}
         </div>
         ${claude.length ? `<div class="paper-rows"><p class="row-title">精编模拟卷 <span class="sprint-tag hot">变式题</span></p>${claude.map(p => `<div class="paper-row">
@@ -2868,7 +2869,7 @@ function printCardHTML() {
   const claude = (nationalCatalog || []).filter(p => p.claude);
   return `<details class="card fold-row print-card" id="printFold" ${state.printOpen ? 'open' : ''}>
     <summary><b>🖨 打印练习卷</b><span>本周一卷 · 精编卷 · 小四门 ›</span></summary>
-    <p class="muted">答案单独一页，带“姓名 / 用时 / 得分”栏。各地真题原卷在上面分科里点“看原卷”，免费打印。</p>
+    <p class="muted">答案单独一页，带“姓名 / 用时 / 得分”栏。各地真题可在分科入口免费查看，也可选作家庭免费打印的 1 套。</p>
     <div class="print-row">
       <select id="printKind" aria-label="打印什么">
         <optgroup label="本周一卷">${weeklySubjectsNow().map(([key, label]) => `<option value="weekly:${key}">本周一卷 · ${label}</option>`).join('')}</optgroup>
@@ -2930,7 +2931,7 @@ function originCardHTML() {
     <p><b>会用工具，但每题自己把关：</b>整理和编写时我会借助 AI 工具提高效率，但考什么、怎么考、哪道题该留，都由我自己判断。每套卷子上线前，我都从头到尾亲自做一遍，有错误、有歧义的题一律剔除。不押题、不保过，只帮孩子多练手、查漏补缺、稳步提分。</p>
     <p>说句实在话：孩子自己不花时间，再多的书和题也只是摆设。我们能做的，是让他的每一分钟都花在值得做的题上。</p>
     <p><b>手机党、纸笔党都照顾到：</b>每张卷子都能打印，答案单独一页。纸上做完，回来在“本周一卷”里点出错题号，错题本照样记着，到时间提醒复习。</p>
-    <p><b>为什么收费：</b>整理全科题库、制作《考点演播室》视频与中英双语音频、维护云端服务器都要持续投入精力与成本。各地原卷永远免费看、免费打印；完整版 ¥99.9 一次买断，初一用到初三。先免费试，孩子用得上再买。</p>
+    <p><b>为什么收费：</b>整理全科题库、制作《考点演播室》视频与中英双语音频、维护云端服务器都要持续投入精力与成本。各地原卷免费查看，每个家庭可选 1 套免费打印。完整版 ¥99.9 一次买断，初一用到初三。先免费试，孩子用得上再买。</p>
     <p>有想要的科目、地区、题型，到作者主页留言，我会按大家的需要加题。</p>
   </details>`;
 }
@@ -3002,7 +3003,7 @@ function x4mShowcaseCardHTML(compact = true) {
     <div class="x4m-ml-foot">
       <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–6 课已上线）· 每集前 3 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 537 条带口诀 A4 默写纸</a>
-      <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷免费打印</button>
+      <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷 · 查看与打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
     </div>
   </section>`;
@@ -3195,7 +3196,7 @@ function renderHome(focus = '') {
     ${accessNotice || (!paidAccess ? `<section class="card home-bottom-buy">
       <div>
         <b>开通完整版 ¥99.9 · 一次买断，初一用到初三，全 9 科</b>
-        <span>全国真题免费打印，完整版可打印全部同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。</span>
+        <span>完整版可打印全部中考原卷、同步卷、默写纸与数理化补缺卷，支持 3 台设备共用。</span>
       </div>
       <button class="btn primary" type="button" id="openUnlock">开通完整版 / 输入兑换码</button>
     </section>` : '')}
@@ -5143,6 +5144,8 @@ async function init() {
       progress: loadProgress,
       hasAccess: hasFullAccess,
       claimPaper: paper => claimFree('phone', paper.id, paper.title),
+      claimPrintPaper: paper => claimFree('print', paper.id, paper.title, { preview: false }),
+      printPaperLabel: paper => freeButtonLabel('print', paper.id, ['打印原卷', '免费打印本卷', '开通后打印']),
       printSprintPaper: id => claudePaperAction(id, 'print'),
       paperOpen: paper => freeOpen('phone', paper.id),
       unlock: message => openUnlock(message),
