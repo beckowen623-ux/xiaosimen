@@ -1738,6 +1738,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 13 课《五四运动》完整版（14 分 43 秒男女双主持，涵盖 1919 巴黎和会导火线、“外争主权，内除国贼”双性质口号、火烧赵家楼、6 月 5 日上海工人“三罢”转折、三大成果与“初步胜利≠彻底胜利”高危避坑及新民主主义革命开端，第 1–13 课均提供前 3 分钟免费试看）。'],
   ['2026-12-10', '七至九上新增道法、历史、地理和生物分层卷 30 套、300 题，附 4 张 A4 配图。上册各年级现有 66 套 L1／L2／L3 冲刺卷，L3 解析可展开查看核心考点和易错提醒。'],
   ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 12 课《新文化运动》完整版（16 分 22 秒男女双主持，第四单元开篇，涵盖 1915 上海《青年杂志》避坑、蔡元培北大“兼容并包”、德先生与赛先生、胡“改”陈“革”鲁“狂人”文学革命及中国近代化探索四步曲大闭环，第 1–12 课均提供前 3 分钟免费试看）。'],
   ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 11 课《北洋政府的统治与军阀割据》完整版（22 分 51 秒男女双主持，第三单元收官，涵盖宋教仁案与二次革命、两部约法一字之差避坑、“二十一条”、护国战争 83 天梦碎与直皖奉滇桂军阀割据，第 1–11 课均提供前 3 分钟免费试看）。'],
@@ -3006,7 +3007,7 @@ function x4mShowcaseCardHTML(compact = true) {
       <a class="x4m-ml-tile is-audio" href="./lab-x4m.html?tab=audio"><b>🎧 故事磨耳朵</b><small>6 期专属女声 · 前 4 期免费</small></a>
     </div>
     <div class="x4m-ml-foot">
-      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–12 课已上线）· 每集前 3 分钟免费 →</a>
+      <a class="btn primary" href="./lab-x4m.html?tab=studio">▶ 试看历史演播室（第 1–13 课已上线）· 每集前 3 分钟免费 →</a>
       <a class="btn" href="./key-points.html">📝 537 条带口诀 A4 默写纸</a>
       <button type="button" class="btn" data-national-open="dili" data-national-mode="paper">🖨️ 地理/生物/史道真题卷 · 查看与打印</button>
       ${compact ? '<button type="button" class="btn" data-home-tab="x4m">刷小四门题库 ›</button>' : ''}
