@@ -577,6 +577,8 @@
   function paperHTML(paper, showAnswers) {
     let n = 0;
     const answers = [];
+    const followUps = [];
+    const followUpAnswers = [];
     const body = paper.sections.map(section => {
       const items = section.items.map(item => {
         n += 1;
@@ -596,6 +598,10 @@
           answers.push(`<li><b>${n}. ${esc(item.answer.join("；"))}</b> ${esc(item.explanation)}</li>`);
           return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.stem)}${scoreLabel}</p></li>`;
         }
+        if (item.followUp) {
+          followUps.push(`<li class="sprint-q"><p>对应第 ${n} 题。 ${esc(item.followUp.stem)}</p><div class="sprint-lines"></div></li>`);
+          followUpAnswers.push(`<li><b>对应第 ${n} 题。</b> ${esc(item.followUp.answer)}</li>`);
+        }
         const points = (item.points || []).map(p => `${esc(p?.text || '')}${p?.score != null ? `（${p.score}分）` : ''}`).join("；");
         answers.push(`<li><b>${n}. ${points ? '得分点：' : '参考答案：'}</b>${points}${item.sample ? `${points ? '<br>参考答案：' : ''}${esc(item.sample)}` : ""}${item.printDetails ? `<div>${esc(item.printDetails)}</div>` : ''}${item.source ? `<small>（${esc(item.source)}）</small>` : ""}${sprintMediaHTML(item, true)}${sprintReviewHTML(item)}</li>`);
         return `<li class="sprint-q">${lead}<p>${n}. ${esc(item.kind || "主观题")}${scoreLabel}${tag}</p>${item.material ? `<blockquote>${esc(item.material)}</blockquote>` : ""}<p>${esc(item.stem)}</p><div class="sprint-lines"></div></li>`;
@@ -603,8 +609,10 @@
       return `<section><h3>${esc(section.title)}</h3>${section.note ? `<p class="sprint-note">${esc(section.note)}</p>` : ""}<ol class="sprint-list">${items}</ol></section>`;
     }).join("");
     const lock = paper.preview ? `<div class="sprint-lock">这是样题（前 5 题）。${previewHint}</div>` : "";
-    return `<header class="sprint-head"><h2>${esc(paper.title)}</h2><p class="sprint-byline">${esc(BYLINE)}</p><p>姓名________ 用时________ 得分________</p></header>${body}${lock}` +
-      `<section class="sprint-answers${showAnswers ? "" : " hidden-answers"}"><h3>参考答案与解析</h3><ol class="sprint-key">${answers.join("")}</ol></section>`;
+    const practice = followUps.length ? `<section><h3>同类复练（不计入卷面总分）</h3><ul class="sprint-list">${followUps.join("")}</ul></section>` : "";
+    const practiceAnswers = followUpAnswers.length ? `<h3>同类复练答案</h3><ul class="sprint-key">${followUpAnswers.join("")}</ul>` : "";
+    return `<header class="sprint-head"><h2>${esc(paper.title)}</h2><p class="sprint-byline">${esc(BYLINE)}</p><p>姓名________ 用时________ 得分________</p></header>${body}${practice}${lock}` +
+      `<section class="sprint-answers${showAnswers ? "" : " hidden-answers"}"><h3>参考答案与解析</h3><ol class="sprint-key">${answers.join("")}</ol>${practiceAnswers}</section>`;
   }
 
   // ---- 在线做题：点选即判对错、看解析，底部计分；做完给出下一步 ----
@@ -651,7 +659,8 @@
         const head = item.type === "essay" ? essayHead : `${n}. ${esc(item.stem)} ${item.multi ? '<span class="sprint-tag">多选</span>' : ""}${tag}`;
         const lead = (item.passage ? `<blockquote class="sprint-passage">${esc(item.passage).replace(/\n/g, "<br>")}</blockquote>` : "") +
           (item.image ? `<img class="sprint-fig" src="${esc(item.image)}" alt="题目配图">` : "");
-        return `<li class="sprint-q">${lead}<p>${head} ${mark}</p>${control}${reveal}</li>`;
+        const followUp = s.done && item.followUp ? `<div class="sp-explain"><b>同类复练</b><p>${esc(item.followUp.stem)}</p><details><summary>查看复练答案</summary><p>${esc(item.followUp.answer)}</p></details></div>` : "";
+        return `<li class="sprint-q">${lead}<p>${head} ${mark}</p>${control}${reveal}${followUp}</li>`;
       }).join("");
       return `<section><h3>${esc(section.title)}</h3>${section.note ? `<p class="sprint-note">${esc(section.note)}</p>` : ""}<ol class="sprint-list">${items}</ol></section>`;
     }).join("");

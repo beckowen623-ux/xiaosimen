@@ -21,9 +21,9 @@ window.NATIONAL_PAPERS["final-8up-math-l2-2026"] = [
     "score": 15,
     "kp": "双等边手拉手全等模型、8字形倒角求夹角、全等三角形等面积法证角平分线",
     "trap": "第（3）问强行找全等证角相等导致辅助线卡死，想不到“作双高 + 全等面积相等 → 角平分线逆定理”",
-    "stem": "已知点 B、C、D 在同一条直线上，以 BC、CD 为边在直线 BD 同侧分别作等边 △ABC 和等边 △CDE，连接 AD、BE 交于点 P。\n（1）求证：△ACD ≌ △BCE，并得出 AD = BE；（5 分）\n（2）求 ∠APB 的度数；（5 分）\n（3）连接 PC，求证：PC 平分 ∠BPD。（5 分）",
-    "explanation": "【怎么想到这一步】这是初中几何含金量最高的母题——“手拉手模型”！怎么一眼看穿？两个等边三角形手拉着公共顶点 C，把小等边 △CDE 的左顶点 C 固定，顺时针旋转 60° 时，AC 刚好转到 BC、CD 刚好转到 CE，所以“左手拉左手”连出的 △ACD 和“右手拉右手”连出的 △BCE 天生就是旋转全等！\n第（2）问求两条旋转线段 AD、BE 的夹角，记住“8 字形倒角”铁律：两直线夹角永远等于旋转角 60°（或补角 120°）！\n第（3）问最让普通同学绝望——怎么证 PC 平分 ∠BPD？记住一句让你拍案叫绝的大招：“凡是两个全等三角形，不仅对应边相等，对应边上的高也一定相等！”从点 C 分别向 AD、BE 作垂线 CM、CN，因为 △ACD ≌ △BCE 且 AD = BE，由面积相等瞬间推出高 CM = CN！点 C 到 ∠BPD 两边距离相等，由角平分线逆定理直接秒杀！\n【满分步骤与答案】见标准答案。\n【90% 同学卡在哪】写第（3）问辅助线时，务必说明“由 △ACD ≌ △BCE 得 S△ACD = S△BCE 且 AD = BE，故对应边上的高 CM = CN”，千万别跳过面积直接空口写 CM = CN！",
-    "sample": "（1）证明：因为 △ABC 和 △CDE 都是等边三角形，所以 AC = BC，CD = CE，∠ACB = ∠DCE = 60°。\n因此 ∠ACB + ∠ACE = ∠DCE + ∠ACE，即 ∠BCE = ∠ACD（2 分）。\n在 △ACD 和 △BCE 中，AC = BC，∠ACD = ∠BCE，CD = CE，所以 △ACD ≌ △BCE（SAS）（2 分）。\n因此 AD = BE（1 分）。\n（2）由（1）知 △ACD ≌ △BCE，所以 ∠CAD = ∠CBE（2 分）。\n设 BE 交 AC 于点 M，在 △AMP 与 △BMC 中，∠AMP = ∠BMC（对顶角相等），∠MAP = ∠MBC。\n由三角形内角和可知 ∠APB = ∠ACB = 60°（3 分）。\n（3）证明：过点 C 作 CM ⊥ AD 于 M，CN ⊥ BE 于 N（1 分）。\n因为 △ACD ≌ △BCE，所以 S△ACD = S△BCE 且 AD = BE（2 分）。\n由 1/2·AD·CM = 1/2·BE·CN，得 CM = CN（1 分）。\n又因为 CM ⊥ AD，CN ⊥ BE，所以点 C 在 ∠BPD 的平分线上，即 PC 平分 ∠BPD（1 分）。",
+    "stem": "已知点 B、C、D 依次在同一条直线上（C 在 B、D 之间，如图），以 BC、CD 为边在直线 BD 同侧分别作等边 △ABC 和等边 △CDE，连接 AD、BE 交于点 P。\n（1）求证：△ACD ≌ △BCE，并得出 AD = BE；（5 分）\n（2）求 ∠APB 的度数；（5 分）\n（3）连接 PC，求证：PC 平分 ∠BPD。（5 分）",
+    "explanation": "先用等边三角形的边、角性质，按 SAS 证出 △ACD ≌ △BCE。求 ∠APB 时，用全等得到 ∠CAD = ∠CBE，再引入 BE 与 AC 的交点 F，通过对顶角和三角形内角和求角。\n证角平分线时，由全等得到面积相等、AD = BE，从而推出 C 到 AD、BE 的距离相等。由题设 C 在 B、D 之间，所以 C 在 ∠BPD 内，可用角平分线的判定。",
+    "sample": "（1）证明：因为 △ABC 和 △CDE 都是等边三角形，所以 AC = BC，CD = CE，∠ACB = ∠DCE = 60°。\n因此 ∠ACB + ∠ACE = ∠DCE + ∠ACE，即 ∠BCE = ∠ACD（2 分）。\n在 △ACD 和 △BCE 中，AC = BC，∠ACD = ∠BCE，CD = CE，所以 △ACD ≌ △BCE（SAS）（2 分）。\n因此 AD = BE（1 分）。\n（2）由（1）知 △ACD ≌ △BCE，所以 ∠CAD = ∠CBE（2 分）。\n设 BE 交 AC 于点 F。在 △AFP 与 △BFC 中，∠AFP = ∠BFC（对顶角），∠FAP = ∠FBC。\n由三角形内角和可知 ∠APB = ∠BCF = 60°（3 分）。\n（3）证明：过点 C 作 CM ⊥ AD 于 M，CN ⊥ BE 于 N（1 分）。\n因为 △ACD ≌ △BCE，所以 S△ACD = S△BCE 且 AD = BE（2 分）。\n由 1/2·AD·CM = 1/2·BE·CN，得 CM = CN（1 分）。\n又因为 CM ⊥ AD，CN ⊥ BE，且 C 在线段 BD 内部，位于 ∠BPD 内，所以 C 在该角的平分线上，即 PC 平分 ∠BPD（1 分）。",
     "points": [
       {
         "score": 2,
@@ -64,7 +64,8 @@ window.NATIONAL_PAPERS["final-8up-math-l2-2026"] = [
     "videoUrl": "",
     "sprintTier": "L2",
     "tierLabel": "L2 · 中上游提分压轴",
-    "preview": true
+    "preview": true,
+    "imageUrl": "./assets/diagrams/diag_8up_math_l2_q01.png"
   },
   {
     "id": "national-final-8up-math-l2-v2-2026-q02",
@@ -130,7 +131,11 @@ window.NATIONAL_PAPERS["final-8up-math-l2-2026"] = [
     "videoUrl": "",
     "sprintTier": "L2",
     "tierLabel": "L2 · 中上游提分压轴",
-    "preview": true
+    "preview": true,
+    "followUp": {
+      "stem": "在等边三角形 ABC 中，AD 是 BC 边上的高，E 是 AC 的中点。P 在线段 AD 上运动。已知 AD = 12，求 PC + PE 的最小值，并求取到最小值时 PE 的长度。",
+      "answer": "AD 垂直平分 BC，所以 PC = PB。连接 BE，PC + PE = PB + PE ≥ BE。P 为 BE 与 AD 的交点时取等号。BE 也是等边三角形的高，故最小值为 BE = AD = 12。此时 ∠PAB = ∠ABP = 30°，故 PA = PB；在直角三角形 AEP 中，∠EAP = 30°，所以 PE = PA / 2。由 BE = PB + PE = 3PE，得 PE = 4。"
+    }
   },
   {
     "id": "national-final-8up-math-l2-v2-2026-q03",
@@ -201,7 +206,11 @@ window.NATIONAL_PAPERS["final-8up-math-l2-2026"] = [
     "videoUrl": "",
     "sprintTier": "L2",
     "tierLabel": "L2 · 中上游提分压轴",
-    "preview": true
+    "preview": true,
+    "followUp": {
+      "stem": "关于 x 的分式方程 (kx − 2)/(x − 3) − 4/(3 − x) = 2 无解，求所有可能的 k。",
+      "answer": "先写限制 x ≠ 3。去分母得 kx + 2 = 2(x − 3)，即 (k − 2)x = −8。若 k = 2，整式方程无解；若 k ≠ 2，只有整式方程的解等于 3 时原方程才无解。由 3(k − 2) = −8 得 k = −2/3。因此 k = 2 或 −2/3。"
+    }
   },
   {
     "id": "national-final-8up-math-l2-2026-q04",
@@ -245,7 +254,11 @@ window.NATIONAL_PAPERS["final-8up-math-l2-2026"] = [
         "keys": []
       }
     ],
-    "preview": true
+    "preview": true,
+    "followUp": {
+      "stem": "在直角梯形 ABCD 中，AD ∥ BC，AB ⟂ BC，AD = 3 cm，CD = 11 cm。∠ADC 与 ∠BCD 的平分线交于 AB 上的点 E。求 ∠DEC 和 BC 的长度。",
+      "answer": "由 AD ∥ BC，∠ADC 与 ∠BCD 互补。两个半角之和为 90°，所以 ∠DEC = 90°。过 E 作 EF ⟂ CD 于 F。角平分线上的点到角两边的距离相等，故 EA = EF = EB。Rt△ADE ≌ Rt△FDE（斜边、直角边），得 DF = AD = 3 cm。同理，Rt△BCE ≌ Rt△FCE，得 CF = BC。F 在 CD 上，所以 BC = CD − DF = 8 cm。"
+    }
   },
   {
     "id": "national-final-8up-math-l2-2026-q05",

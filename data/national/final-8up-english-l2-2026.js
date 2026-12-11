@@ -22,9 +22,9 @@ window.NATIONAL_PAPERS["final-8up-english-l2-2026"] = [
     "score": 10,
     "kp": "复合不定代词+形容词后置 & How often/How long 辨析",
     "trap": "把 something interesting 错写成 interesting something",
-    "stem": "单项/改错填空：(1) Did you buy ______ (anything special / special anything) during your trip? (2) —______ do you exercise? —Three times a week. (3) Although he was tired, ______ he still finished his homework. (找出并改正句中一处错误)",
-    "explanation": "(1) 形容词修饰复合不定代词必须后置，疑问句用 anything special。(2) 对频率提问用 How often。(3) 英文中 although 与 but 绝不能连用，删去 but（此处若原句有 but 需删去，无则留空）。",
-    "sample": "(1) anything special (2) How often (3) 牢记 although 与 but 不能同时出现，空处不填任何词。",
+    "stem": "选择、填空与改错：(1) Did you buy ______ (anything special / special anything) during your trip? (2) —______ do you exercise? —Three times a week. (3) Although he was tired, but he still finished his homework. (找出并改正句中一处错误)",
+    "explanation": "(1) 形容词修饰复合不定代词时后置，本题选 anything special。(2) Three times a week 表示频率，用 How often 提问。(3) Although 已经引出让步从句，主句前删去 but。",
+    "sample": "(1) anything special. (2) How often. (3) 删除 but，改为 Although he was tired, he still finished his homework.",
     "points": [
       {
         "text": "形容词后置",
@@ -37,7 +37,7 @@ window.NATIONAL_PAPERS["final-8up-english-l2-2026"] = [
         "keys": []
       },
       {
-        "text": "although不与but连用",
+        "text": "正确删去 but",
         "score": 3,
         "keys": []
       }

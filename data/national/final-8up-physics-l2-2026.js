@@ -120,7 +120,11 @@ window.NATIONAL_PAPERS["final-8up-physics-l2-2026"] = [
     "videoUrl": "",
     "sprintTier": "L2",
     "tierLabel": "L2 · 中上游提分压轴",
-    "preview": true
+    "preview": true,
+    "followUp": {
+      "stem": "同一凸透镜在物距 32 cm 时成倒立缩小的实像，在物距 18 cm 时成倒立放大的实像。求焦距 f 的范围。若实测 f = 12 cm，将物距调到 10 cm，能用光屏接到像吗？说明理由。",
+      "answer": "缩小实像要求 32 > 2f；放大实像要求 f < 18 < 2f。联立得 9 cm < f < 16 cm。若 f = 12 cm，物距 10 cm 小于焦距，成正立放大的虚像，光屏接不到。"
+    }
   },
   {
     "id": "national-final-8up-physics-l2-v2-2026-q03",
@@ -181,7 +185,11 @@ window.NATIONAL_PAPERS["final-8up-physics-l2-2026"] = [
     "videoUrl": "",
     "sprintTier": "L2",
     "tierLabel": "L2 · 中上游提分压轴",
-    "preview": true
+    "preview": true,
+    "followUp": {
+      "stem": "一只铝球质量为 54 g，外部体积为 32 cm³。铝的密度为 2.7 g/cm³，水的密度为 1.0 g/cm³。判断球是否空心并求空腔体积。把球完全浸没在盛满水的溢水杯中，球内始终密封，求溢出水的质量。",
+      "answer": "铝的体积为 54 ÷ 2.7 = 20 cm³，小于外部体积，所以球是空心的，空腔体积为 32 − 20 = 12 cm³。完全浸没的密封球排水体积等于球的外部体积 32 cm³，溢出水的质量为 32 g。"
+    }
   },
   {
     "id": "national-final-8up-physics-l2-2026-q04",
@@ -214,7 +222,11 @@ window.NATIONAL_PAPERS["final-8up-physics-l2-2026"] = [
         "score": 15,
         "keys": []
       }
-    ]
+    ],
+    "followUp": {
+      "stem": "乙车以 8 m/s 经过路标后，甲车晚 8 s 从同一路标出发，以 12 m/s 同向匀速行驶。以乙车经过路标为计时起点，求甲车追上乙车的时刻，以及第 30 s 时两车的位置关系。",
+      "answer": "设乙车出发后 t 秒被追上，甲车此时行驶了 t − 8 秒。追上时路程相等，12(t − 8) = 8t，得 t = 24 s。第 30 s 时，甲车在路标前方 12 × 22 = 264 m 处，乙车在前方 8 × 30 = 240 m 处，甲车领先 24 m。"
+    }
   },
   {
     "id": "national-final-8up-physics-l2-2026-q05",

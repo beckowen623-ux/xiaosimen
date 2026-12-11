@@ -589,6 +589,13 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     const legacyPaperId = tier === 'L2' && stem ? sprintId(stage, subject, 'l2-v2-2026') : undefined;
     if (paper?.legacyPaperId !== legacyPaperId || (legacyPaperId && papers.some(p => p.id === legacyPaperId))) fail(`${id}: L2 旧卷兼容路径错误`);
     if (hasVideo && paper?.videoCount !== count) fail(`${id}: 视频目录题数不符`);
+    if (stage === '8-up' && tier === 'L2' && ['math', 'physics'].includes(subject)) {
+      const followUps = qs.filter(q => q.followUp);
+      if (String(followUps.map(q => q.number)) !== '2,3,4' ||
+          followUps.some(q => !q.followUp.stem?.trim() || !q.followUp.answer?.trim())) {
+        fail(`${id}: 第 2 至 4 题应分别提供复练题与参考答案`);
+      }
+    }
     if (expanded && language) languageCount += qs.length;
     if (expanded && stem) stemCount += qs.length;
     if (expanded && !stem && !language) otherCount += qs.length;
@@ -631,7 +638,7 @@ console.log(`合计: ${total} 道 + 每日一题 ${daily ? daily.questions.lengt
     console.log(`${id}: ${qs.length} 题，${totalScore} 分`);
   }
   if (stemCount !== 216 || languageCount !== 180 || otherCount !== 300) fail('扩容卷应为数理化 216 题、语英 180 题、政史地生 300 题');
-  if (imageUrls.size !== 12) fail('扩容卷必须包含 12 张独立题图');
+  if (imageUrls.size !== 13) fail('扩容卷必须包含 13 张独立题图');
   if (videoUrls.size !== 54) fail('L3 必须包含 54 条独立视频');
   const grade7Chinese = nationalPapers['final-7up-chinese-l1-2026'];
   const quotedIdioms = ['喜出望外', '咄咄逼人', '见异思迁', '杞人忧天'];

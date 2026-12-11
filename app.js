@@ -1738,6 +1738,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-11', '期末冲刺修正八上数学和英语 L2 样题。八上数学、物理 L2 各增加 3 道同类复练，支持随卷打印，参考解答另页。'],
   ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 13 课《五四运动》完整版（14 分 43 秒男女双主持，涵盖 1919 巴黎和会导火线、“外争主权，内除国贼”双性质口号、火烧赵家楼、6 月 5 日上海工人“三罢”转折、三大成果与“初步胜利≠彻底胜利”高危避坑及新民主主义革命开端，第 1–13 课均提供前 3 分钟免费试看）。'],
   ['2026-12-10', '七至九上新增道法、历史、地理和生物分层卷 30 套、300 题，附 4 张 A4 配图。上册各年级现有 66 套 L1／L2／L3 冲刺卷，L3 解析可展开查看核心考点和易错提醒。'],
   ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 12 课《新文化运动》完整版（16 分 22 秒男女双主持，第四单元开篇，涵盖 1915 上海《青年杂志》避坑、蔡元培北大“兼容并包”、德先生与赛先生、胡“改”陈“革”鲁“狂人”文学革命及中国近代化探索四步曲大闭环，第 1–12 课均提供前 3 分钟免费试看）。'],
@@ -2139,6 +2140,7 @@ function paperFromQuestions(title, questions, note = '') {
       if (item.type === 'essay') {
         item.material = '';
         item.printDetails = item.explanation;
+        if (q.followUp) item.followUp = q.followUp;
         if (q.videoUrl) {
           item.videoUrl = q.videoUrl;
           item.videoScript = q.videoScript;
@@ -2628,7 +2630,7 @@ function sprintMustHref(stage) {
   const topic = SPRINT_STAGES[stage] + (stage === '7-up' ? '期末必背' : '语文期末必背');
   return './key-points.html?' + new URLSearchParams({book: stage, must: '1', topic});
 }
-function sprintPaperButtonsHTML(stage, tier = 'L1') {
+function sprintPaperButtonsHTML(stage, tier = 'L1', fullAccess = false) {
   const detailsByTier = { L1: '16 题 · 80 分', L2: '8 题 · 80 分', L3: '6 题 · 90 分' };
   return SPRINT_SUBJECTS_BY_STAGE[stage].map(subject => {
     const label = SPRINT_SUBJECT_LABELS[subject];
@@ -2636,7 +2638,8 @@ function sprintPaperButtonsHTML(stage, tier = 'L1') {
     const stem = ['math', 'physics', 'chemistry'].includes(subject);
     const hasVideo = tier === 'L3' && stem;
     const details = stem ? (tier === 'L1' ? '18 题 · 90 分' : '9 题 · 135 分') : detailsByTier[tier];
-    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="打印${label}${hasVideo ? '（内含讲解视频）' : ''}"><b>打印${subject === 'daode' ? '道法' : label}</b><small>${details}</small>${hasVideo ? '<span class="sprint-video-badge">有讲解视频</span>' : ''}</button>`;
+    const action = fullAccess ? '打印' : '试印';
+    return `<button class="national-subj-chip" type="button" data-sprint-print="${paperId}" aria-label="${action}${label}${fullAccess ? '整卷' : ' 1 道样题'}${hasVideo ? '（完整版含讲解视频）' : ''}"><b>${action}${subject === 'daode' ? '道法' : label}</b><small>${details}</small>${hasVideo ? '<span class="sprint-video-badge">有讲解视频</span>' : ''}</button>`;
   }).join('');
 }
 function finalSprintCardHTML() {
@@ -2658,7 +2661,7 @@ function finalSprintCardHTML() {
       </button>`).join('')}
     </div>
     <div class="national-subj-chips" data-sprint-papers role="group" aria-label="选择 A4 冲刺卷">
-      ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier)}
+      ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier, hasFullAccess())}
     </div>
     <div class="final-sprint-footer">
       <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 每卷免费试 1 题</span>
@@ -3253,7 +3256,7 @@ function wireTopCards() {
     sprintCard.querySelectorAll('[data-sprint-stage]').forEach(option => {
       option.setAttribute('aria-pressed', String(option === btn));
     });
-    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, state.sprintTier);
+    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, state.sprintTier, hasFullAccess());
     sprintCard.querySelector('[data-sprint-must]').href = sprintMustHref(state.sprintStage);
   }));
   const sprintTierButtons = sprintCard?.querySelectorAll('[data-sprint-tier]');
@@ -3262,7 +3265,7 @@ function wireTopCards() {
     if (state.sprintTier === tier) return;
     state.sprintTier = tier;
     sprintTierButtons.forEach(option => option.setAttribute('aria-pressed', String(option === btn)));
-    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, tier);
+    sprintPapers.innerHTML = sprintPaperButtonsHTML(state.sprintStage, tier, hasFullAccess());
     sprintCard.querySelector('[data-sprint-tier-note]').textContent = SPRINT_TIERS[tier][1] + ' · 每卷免费试 1 题';
   }));
   sprintCard?.addEventListener('click', event => {
