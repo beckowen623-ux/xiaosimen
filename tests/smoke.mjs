@@ -306,6 +306,19 @@ check(guestPaper.length === 1 && guestPaper[0].explanation && !guestPaper[0].vid
   expiredPaper.length === 1 && freeFinal.status === 403,
   '冲刺样题有解析，整卷凭有效开通会话访问且不占用旧免费名额', '冲刺卷访问分层异常');
 
+const studyPrefix = '/api/media/study/mechanics-v1/';
+const studyOpen = await Promise.all(['01.mp4', '02.mp4', 'sample.pdf'].map(file => finalPaperRequest(studyPrefix + file)));
+const studyPaidFiles = ['03.mp4', '10.mp4', 'practice.pdf', 'review.pdf', 'answers.pdf'];
+const studyLocked = await Promise.all(studyPaidFiles.map(file => finalPaperRequest(studyPrefix + file)));
+const studyPaid = await Promise.all(studyPaidFiles.map(file => finalPaperRequest(studyPrefix + file, { session: true })));
+const studyExpired = await finalPaperRequest(studyPrefix + '10.mp4', { session: true, expired: true });
+const studyRange = await mediaGet(mediaContext('study/mechanics-v1/01.mp4', { headers: { Range: 'bytes=0-3' } }));
+const studyUnknown = await mediaGet(mediaContext('study/mechanics-v1/11.mp4'));
+check(studyOpen.every(r => r.status === 200) && studyLocked.every(r => r.status === 403) &&
+  studyPaid.every(r => r.status === 200 && r.headers.get('Cache-Control') === 'private, no-store') &&
+  studyExpired.status === 403 && studyRange.status === 206 && studyUnknown.status === 404,
+  '从零自学的试听、付费短课、讲练权限及分段视频正确', '从零自学媒体路径或访问权限异常');
+
 const studioSandbox = { window: {} };
 vm.runInNewContext(read('data/x4m-shows.js'), studioSandbox);
 const historyReady = studioSandbox.window.X4M_SHOWS.filter(s => s.subject === 'lishi' && s.status === 'ready');

@@ -11,6 +11,7 @@ const home = 'https://x4m.cc.cd/';
 const returnPath = '/key-points?subject=yingyu&book=8-up&must=1';
 const entry = (back, action = 'plans') => home + '?' + new URLSearchParams({ buy: action, back });
 assert.equal(readPurchaseEntry(entry(returnPath)).back, returnPath);
+assert.equal(readPurchaseEntry(entry('/sprint-study.html')).back, '/sprint-study.html');
 assert.equal(readPurchaseEntry(entry(returnPath, 'claim')).action, 'claim');
 assert.equal(readPurchaseEntry(home), null);
 assert.equal(readPurchaseEntry(entry(returnPath, 'invalid')), null);

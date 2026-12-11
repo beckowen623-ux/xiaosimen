@@ -41,6 +41,7 @@ const pages = [
   "manifest.webmanifest", "_routes.json", "_headers", "sw.js",
   "national-exams.js", "national-exams.css", "knowledge.js", "knowledge.css",
   "answer-tools.js", "answer-tools.css",
+  "sprint-study.html", "sprint-study.js",
 ];
 mkdirSync(output);
 writeFileSync(join(output, "index.html"), index.replace(dateMeta, `name="xiaosimen-paid-launch-date" content="${launchDate}"`));
@@ -97,7 +98,7 @@ const knowledgeScript = join(output, "knowledge.js");
 writeFileSync(knowledgeScript, readFileSync(knowledgeScript, "utf8").replace("__KNOWLEDGE_VERSION__", knowledgeHash.digest("hex").slice(0, 12)));
 
 // 每次发布按文件内容生成版本号（?v=内容哈希），文件一改，访客浏览器就会拿新文件。
-for (const page of ["index.html", "key-points.html", "models.html", "lab-x4m.html", "lab-yy.html"]) {
+for (const page of ["index.html", "key-points.html", "models.html", "lab-x4m.html", "lab-yy.html", "sprint-study.html"]) {
   const file = join(output, page);
   const html = readFileSync(file, "utf8").replace(/(["'])\.\/([\w./-]+\.(?:js|css))\?v=[\w-]+\1/g, (match, quote, path) => {
     const target = join(output, path);

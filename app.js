@@ -762,7 +762,7 @@ function readPurchaseEntry(href) {
   const raw = current.searchParams.get('back') || '';
   if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) {
     const target = new URL(raw, current.origin);
-    const allowed = /^\/(key-points|lab-yy|lab-x4m)(\.html)?$/.test(target.pathname);
+    const allowed = /^\/(key-points|lab-yy|lab-x4m|sprint-study)(\.html)?$/.test(target.pathname);
     if (target.origin === current.origin && allowed && !target.searchParams.has('buy')) {
       back = target.pathname + target.search + target.hash;
     }
@@ -1738,6 +1738,7 @@ function reviewCardsHTML(progress) {
 }
 // 首页“更新日志”（折叠），新内容加在最前面。
 const UPDATE_LOG = [
+  ['2026-12-11', '期末冲刺新增「从零自学」八上物理机械运动，10 条短课配 A4 讲练、隔天复测及家长答案。第 01–02 课与配套讲练可免费试学。'],
   ['2026-12-11', '期末冲刺修正八上数学和英语 L2 样题。八上数学、物理 L2 各增加 3 道同类复练，支持随卷打印，参考解答另页。'],
   ['2026-12-11', '《🎬 考点演播室》重磅上架历史初二上第 13 课《五四运动》完整版（14 分 43 秒男女双主持，涵盖 1919 巴黎和会导火线、“外争主权，内除国贼”双性质口号、火烧赵家楼、6 月 5 日上海工人“三罢”转折、三大成果与“初步胜利≠彻底胜利”高危避坑及新民主主义革命开端，第 1–13 课均提供前 3 分钟免费试看）。'],
   ['2026-12-10', '七至九上新增道法、历史、地理和生物分层卷 30 套、300 题，附 4 张 A4 配图。上册各年级现有 66 套 L1／L2／L3 冲刺卷，L3 解析可展开查看核心考点和易错提醒。'],
@@ -2664,6 +2665,7 @@ function finalSprintCardHTML() {
       ${sprintPaperButtonsHTML(state.sprintStage, state.sprintTier, hasFullAccess())}
     </div>
     <div class="final-sprint-footer">
+      <a class="btn text-button" href="./sprint-study.html">从零自学 · 八上物理 ›</a>
       <span class="muted" data-sprint-tier-note>${SPRINT_TIERS[state.sprintTier][1]} · 每卷免费试 1 题</span>
       <button class="btn text-button sprint-flagship" type="button" data-sprint-print="final-8up-physics-l3-2026">八上物理 L3 旗舰体验 ›</button>
     </div>

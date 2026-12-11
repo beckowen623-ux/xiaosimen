@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="爱丽克丝期末冲刺从零自学。八上物理机械运动，10 条短课配套 A4 讲练、答案与章末复测。">
+  <title>机械运动 · 从零自学 · 爱丽克丝期末冲刺</title>
+  <style>
+    :root { color-scheme: light; --ink:#182a26; --muted:#4b5e56; --line:#cfded4; --paper:#fffefa; --green:#155440; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--ink); background:#f4f5ee; font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif; }
+    main { width:min(100% - 32px,940px); margin:0 auto 48px; }
+    header { margin:22px 0 17px; }
+    header a { color:var(--green); }
+    h1 { font-size:clamp(29px,6vw,48px); line-height:1.1; margin:9px 0; }
+    h2 { font-size:19px; margin:0 0 10px; }
+    p { margin:0 0 10px; }
+    .subtitle,.hint { color:var(--muted); }
+    .panel { border:1px solid var(--line); background:var(--paper); padding:clamp(12px,2.3vw,20px); border-radius:14px; margin:12px 0; }
+    .files,.lessons { display:flex; flex-wrap:wrap; gap:8px; }
+    button,.action { font:inherit; min-height:44px; border:1px solid #aac3b5; border-radius:8px; padding:8px 12px; color:var(--green); background:white; cursor:pointer; }
+    a.action { display:inline-flex; align-items:center; text-decoration:none; }
+    .action.primary,button[aria-pressed="true"] { color:white; background:var(--green); border-color:var(--green); }
+    .lessons { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); }
+    .lessons button { text-align:left; }
+    .player video { display:block; width:100%; max-height:63vh; aspect-ratio:16/9; background:#112331; border-radius:8px; }
+    .player { scroll-margin-top:10px; }
+    #studyOffer { margin-top:9px; }
+    :focus-visible { outline:3px solid #ad5316; outline-offset:2px; }
+  </style>
+  <script src="./sprint-study.js?v=20261211" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">← 爱丽克丝中考题库</a>
+      <p class="subtitle">期末冲刺 · 从零自学</p>
+      <h1>八上物理 · 机械运动</h1>
+      <p>先印讲练，按编号看一条、做一题。完成本章后，隔天独立做复测卷。</p>
+    </header>
+    <section class="panel" aria-labelledby="studyPapers">
+      <h2 id="studyPapers">A4 讲练与复测</h2>
+      <div class="files">
+        <a class="action primary" href="/api/media/study/mechanics-v1/sample.pdf" target="_blank" rel="noopener">第一课讲练与答案 · 免费</a>
+        <a class="action" href="/api/media/study/mechanics-v1/practice.pdf" data-paid-file target="_blank" rel="noopener">第 03–10 课讲练</a>
+        <a class="action" href="/api/media/study/mechanics-v1/review.pdf" data-paid-file target="_blank" rel="noopener">章末复测卷</a>
+        <a class="action" href="/api/media/study/mechanics-v1/answers.pdf" data-paid-file target="_blank" rel="noopener">家长答案与补看路线</a>
+      </div>
+      <p class="hint" id="studyAccess" role="status">第 01–02 课及第一课讲练开放试听。开通后可使用后续课程与整章资料。</p>
+      <a class="action" id="studyOffer" href="./?buy=plans&amp;from=sprint-study&amp;back=%2Fsprint-study.html&amp;preview=八上物理机械运动" hidden>查看开通方案</a>
+    </section>
+    <section class="panel player" id="studyPlayer" aria-labelledby="studyVideoTitle" hidden>
+      <h2 id="studyVideoTitle"></h2>
+      <video id="studyVideo" controls playsinline preload="metadata" aria-labelledby="studyVideoTitle"></video>
+      <p class="hint" id="studyVideoError" role="status" hidden>视频暂时无法播放，请重试这节课。</p>
+    </section>
+    <section class="panel" aria-labelledby="studyBasics">
+      <h2 id="studyBasics">基础过关</h2>
+      <div class="lessons">
+        <button type="button" data-lesson="01">01 读刻度 · 试听</button>
+        <button type="button" data-lesson="02">02 从非零处量长度 · 试听</button>
+        <button type="button" data-lesson="03">03 读经过的时间</button>
+        <button type="button" data-lesson="04">04 选参照物判断运动</button>
+        <button type="button" data-lesson="05">05 速度的单位换算</button>
+        <button type="button" data-lesson="06">06 算速度、路程和时间</button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="studyCombined">
+      <h2 id="studyCombined">综合提分</h2>
+      <div class="lessons">
+        <button type="button" data-lesson="07">07 求全程平均速度</button>
+        <button type="button" data-lesson="08">08 斜面小车实验读表</button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="studyChallenge">
+      <h2 id="studyChallenge">拔尖挑战</h2>
+      <div class="lessons">
+        <button type="button" data-lesson="09">09 含停留的行程题</button>
+        <button type="button" data-lesson="10">10 同向追赶</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
