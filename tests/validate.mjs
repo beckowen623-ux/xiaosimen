@@ -5,10 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { validateStudyManifest } from './validate-study-manifest.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 const fail = (msg) => errors.push(msg);
+validateStudyManifest(root).forEach(fail);
 const STAGE_GRADE = { '7-up': '七上', '7-down': '七下', '8-up': '八上', '8-down': '八下', '9-up': '九上', '9-down': '九下' };
 
 function loadDataFile(rel) {
@@ -20,7 +22,7 @@ function loadDataFile(rel) {
 }
 
 // 前端脚本先过一遍语法：只编译不运行，防止一个没转义的引号把整站弄坏
-for (const rel of ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'referrals.js', 'share-offer.js', 'qrcode.js']) {
+for (const rel of ['app.js', 'national-exams.js', 'knowledge.js', 'key-points.js', 'referrals.js', 'share-offer.js', 'qrcode.js', 'sprint-study.js']) {
   const file = path.join(root, rel);
   if (!fs.existsSync(file)) continue;
   try { new vm.Script(fs.readFileSync(file, 'utf8'), { filename: rel }); }

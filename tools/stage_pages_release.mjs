@@ -53,6 +53,12 @@ cpSync(join(project, "assets"), join(output, "assets"), { recursive: true });
 const data = join(project, "data");
 const publicData = join(output, "data");
 mkdirSync(publicData);
+const studyManifest = readFileSync(join(data, "study-chapters.json"));
+writeFileSync(join(publicData, "study-chapters.json"), studyManifest);
+const studyHash = createHash("sha256").update(studyManifest).digest("hex").slice(0, 10);
+const studyScript = join(output, "sprint-study.js");
+writeFileSync(studyScript, readFileSync(studyScript, "utf8")
+  .replace(/(study-chapters\.json\?v=)[\w-]+/, (_, prefix) => prefix + studyHash));
 const LEGACY_DATA_FILES = new Set(["figures.js", "figures-2.js"]);
 for (const file of readdirSync(data, { withFileTypes: true })) {
   if (file.isFile() && file.name.endsWith(".js") && !LEGACY_DATA_FILES.has(file.name)) {

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11",
+  "defaultChapterId": "mechanics-v1",
+  "chapters": [
+    {
+      "id": "mechanics-v1",
+      "gradeSubject": "八上物理",
+      "title": "机械运动",
+      "subtitle": "期末冲刺 · 从零自学",
+      "description": "先只打印学生页（不含答案），按编号看一条、做一题；家长用手机看答案页核对。完成本章后，隔天独立做复测卷。",
+      "mediaBase": "/api/media/study/mechanics-v1",
+      "previewParam": "八上物理机械运动",
+      "freeHint": "第 01–02 课视频及免费学生页/家长答案开放试学。开通后可看全部视频并打印整章资料。",
+      "paidHint": "已开通。可以观看本章全部 10 节课并打开整章讲练与复测资料。",
+      "printTip": "手机打印提示：只需打印【学生讲练】和【章末复测卷】；【家长答案】直接用手机看即可，避免孩子提前看到答案。",
+      "files": [
+        {
+          "id": "sample-student",
+          "label": "第 01–02 课学生讲练与隔天复测（仅印这两页）· 免费",
+          "filename": "sample-student.pdf",
+          "free": true,
+          "primary": true,
+          "audience": "student"
+        },
+        {
+          "id": "sample-answers",
+          "label": "第 01–02 课家长答案与试学记录（手机看）· 免费",
+          "filename": "sample-answers.pdf",
+          "free": true,
+          "primary": false,
+          "audience": "parent"
+        },
+        {
+          "id": "practice",
+          "label": "第 03–10 课学生讲练（打印）",
+          "filename": "practice.pdf",
+          "free": false,
+          "primary": false,
+          "audience": "student"
+        },
+        {
+          "id": "review",
+          "label": "20 分章末复测卷（隔天盲测）",
+          "filename": "review.pdf",
+          "free": false,
+          "primary": false,
+          "audience": "student"
+        },
+        {
+          "id": "answers",
+          "label": "第 03–10 课家长答案与补看路线（手机看）",
+          "filename": "answers.pdf",
+          "free": false,
+          "primary": false,
+          "audience": "parent"
+        }
+      ],
+      "stages": [
+        {
+          "id": "basics",
+          "title": "基础过关",
+          "note": "先把单步读数、参照物与基本公式做稳，全部独立做对再进下一阶",
+          "lessons": [
+            {
+              "id": "01",
+              "title": "读刻度",
+              "durationSec": 90,
+              "free": true,
+              "pdfRef": "sample-student.pdf · P1",
+              "remediationTargets": []
+            },
+            {
+              "id": "02",
+              "title": "从非零处量长度",
+              "durationSec": 90,
+              "free": true,
+              "pdfRef": "sample-student.pdf · P1–P2",
+              "remediationTargets": ["01"]
+            },
+            {
+              "id": "03",
+              "title": "读经过的时间",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 03 课",
+              "remediationTargets": ["01"]
+            },
+            {
+              "id": "04",
+              "title": "选参照物判断运动",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 04 课",
+              "remediationTargets": []
+            },
+            {
+              "id": "05",
+              "title": "速度的单位换算",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 05 课",
+              "remediationTargets": ["06"]
+            },
+            {
+              "id": "06",
+              "title": "算速度、路程和时间",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 06 课",
+              "remediationTargets": ["05"]
+            }
+          ]
+        },
+        {
+          "id": "combined",
+          "title": "综合提分",
+          "note": "基础 6 课独立过关后再进，重点练多步拆解与实验读表",
+          "lessons": [
+            {
+              "id": "07",
+              "title": "求全程平均速度",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 07 课",
+              "remediationTargets": ["05", "06"]
+            },
+            {
+              "id": "08",
+              "title": "斜面小车实验读表",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 08 课",
+              "remediationTargets": ["02", "03", "07"]
+            }
+          ]
+        },
+        {
+          "id": "challenge",
+          "title": "拔尖挑战",
+          "note": "选学 · 冲高分变式压轴，校内段位需配合章末卷与整卷验收",
+          "lessons": [
+            {
+              "id": "09",
+              "title": "含停留的行程题",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 09 课",
+              "remediationTargets": ["06", "07"]
+            },
+            {
+              "id": "10",
+              "title": "同向追赶",
+              "durationSec": 90,
+              "free": false,
+              "pdfRef": "practice.pdf · 第 10 课",
+              "remediationTargets": ["06", "09"]
+            }
+          ]
+        }
+      ],
+      "backlogPlannedLessons": [
+        {
+          "suggestedId": "07b",
+          "title": "看懂 s-t 路程-时间图像",
+          "stage": "combined",
+          "priority": "P0",
+          "reason": "八上物理期末必考高频题型，常与平均速度、停留及追赶结合考查"
+        },
+        {
+          "suggestedId": "paper-supplement-01",
+          "title": "常见长度时间估测 + 多次测量求平均（去坏值）",
+          "stage": "basics",
+          "priority": "P1",
+          "format": "A4 纸面速记卡 + 5 题判断填空（无需单拍视频）"
+        }
+      ]
+    }
+  ]
+}
